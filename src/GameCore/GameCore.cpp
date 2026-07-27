@@ -9,9 +9,9 @@ GameCore::GameCore(GameData gamedata, bool isDebug) {
         if (content[i][0].compare("program") == 0)
             _window = std::make_unique<Window>(content[i], isDebug);
         if (content[i][0].compare("menu") == 0)
-            std::cout << "menu to add";
+            _menu = std::make_unique<Menu>(content[i], isDebug);
         if (content[i][0].compare("menu_button") == 0)
-            std::cout << "menu button to add";
+            _menu->pushButton(content[i], isDebug);
         if (content[i][0].compare("weapon") == 0)
             std::cout << "weapons to add";
         if (content[i][0].compare("map") == 0)

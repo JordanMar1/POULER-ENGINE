@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Window/Window.hpp"
+#include "../Menu/Menu.hpp"
 #include <memory>
 class GameCore {
     public:
@@ -10,4 +11,5 @@ class GameCore {
         Window& getWindow();
     private:
         std::unique_ptr<Window> _window;
+        std::unique_ptr<Menu> _menu;
 };
