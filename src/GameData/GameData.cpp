@@ -38,7 +38,7 @@ void GameData::setupGameArray(std::ifstream &file)
         if (!row.empty())
             gameArr.push_back(row);
     }
-    GameArray = gameArr;
+    _GameArray = gameArr;
 }
 
 GameData::GameData(std::string filepath)
@@ -53,10 +53,10 @@ GameData::GameData(std::string filepath)
 }
 
 GameData::~GameData() {
-    GameArray.clear();
+    _GameArray.clear();
 }
 
 std::vector<std::vector<std::string>> GameData::getGameArray() const
 {
-    return GameArray;
+    return _GameArray;
 }

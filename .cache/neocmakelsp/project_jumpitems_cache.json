@@ -1,0 +1,22 @@
+{
+  "date": "2026-07-27T15:45:19.794404318+02:00",
+  "data": {
+    "SFML_STATIC_LIBRARIES": {
+      "location": {
+        "uri": "file:///home/odranj/POULER-ENGINE-V2/CMakeLists.txt",
+        "range": {
+          "start": {
+            "line": 5,
+            "character": 4
+          },
+          "end": {
+            "line": 5,
+            "character": 25
+          }
+        }
+      },
+      "document_info": "defined variable\nfrom: /home/odranj/POULER-ENGINE-V2/CMakeLists.txt",
+      "is_function": false
+    }
+  }
+}

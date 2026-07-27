@@ -1,0 +1,43 @@
+{
+  "date": "2026-07-27T15:45:19.794342177+02:00",
+  "data": {
+    "/home/odranj/POULER-ENGINE-V2/CMakeLists.txt": [
+      {
+        "label": "SFML::3",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package from: SFML"
+      },
+      {
+        "label": "SFML::Graphics",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package from: SFML"
+      },
+      {
+        "label": "SFML::Window",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package from: SFML"
+      },
+      {
+        "label": "SFML::System",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package from: SFML"
+      },
+      {
+        "label": "SFML_LIBRARIES",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: SFML"
+      },
+      {
+        "label": "SFML_INCLUDE_DIRS",
+        "kind": 6,
+        "detail": "Variable",
+        "documentation": "package: SFML"
+      }
+    ]
+  }
+}

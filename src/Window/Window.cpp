@@ -9,10 +9,13 @@
 #include <vector>
 #include <iostream>
 
+Window::Window()
+{}
+
 Window::Window(GameData gameData, bool isDebug) {
     std::vector<std::vector<std::string>> content = gameData.getGameArray();
-    windowName = "I don't have a name";
-    image = sf::Image{};
+    _windowName = "Please Rename me it's ridiculous";
+    _icon = sf::Image{};
 
     for (int i = 0; i < content.size(); i++) {
         if (content[i][0].compare("program") == 0) {
@@ -20,37 +23,56 @@ Window::Window(GameData gameData, bool isDebug) {
                 if (content[i][j].compare("icon") == 0 && j + 1 < content[i].size()) {
                     if (isDebug)
                         std::cout << "FOUND ICON : " << content[i][j + 1] << std::endl;
-                    if (!image.loadFromFile(content[i][j + 1])) {
+                    if (!_icon.loadFromFile(content[i][j + 1])) {
                         if (isDebug)
-                            std::cerr << "Unable to load image";
+                            std::cerr << "Unable to icon";
                         throw Error::FileFailureException();
                     }
                 }
                 if (content[i][j].compare("name") == 0 && j + 1 < content[i].size()) {
                     if (isDebug)
                         std::cout << "FOUND TITLE : " << content[i][j + 1] << std::endl;
-                    windowName = content[i][j + 1];
+                    _windowName = content[i][j + 1];
                 }
             }
         }
     }
-    window.create(sf::VideoMode::getDesktopMode(), windowName, sf::Style::Default, sf::State::Fullscreen);
-    window.setIcon(image.getSize(), image.getPixelsPtr());
-    window.setTitle(windowName);
-    window.setFramerateLimit(60);
+    _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default, sf::State::Fullscreen);
+    _window.setIcon(_icon.getSize(), _icon.getPixelsPtr());
+    _window.setTitle(_windowName);
+    _window.setFramerateLimit(60);
 }
 
 Window::~Window() {
 }
 
+Window::Window(std::vector<std::string> content, bool isDebug) {
+    for (int j = 0; j < content.size(); j++) {
+        if (content[j].compare("icon") == 0 && j + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "FOUND ICON : " << content[j + 1] << std::endl;
+            if (!_icon.loadFromFile(content[j + 1])) {
+                if (isDebug)
+                    std::cerr << "Unable to icon";
+                throw Error::FileFailureException();
+            }
+        }
+        if (content[j].compare("name") == 0 && j + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "FOUND TITLE : " << content[j + 1] << std::endl;
+            _windowName = content[j + 1];
+        }
+    }
+}
+
 sf::RenderWindow& Window::getWindow()
 {
-    return window;
+    return _window;
 }
 
 const sf::RenderWindow& Window::getWindow() const
 {
-    return window;
+    return _window;
 }
 
 void Window::toggleFullscreen(bool isDebug)
@@ -58,16 +80,16 @@ void Window::toggleFullscreen(bool isDebug)
     if (fullscreenClock.getElapsedTime() < sf::milliseconds(150))
         return;
     if (!fullscreen) {
-        window.create(sf::VideoMode::getDesktopMode(), windowName, sf::Style::Default, sf::State::Fullscreen);
+        _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default, sf::State::Fullscreen);
         fullscreen = true;
     }
     else {
-        window.create(sf::VideoMode::getDesktopMode(), windowName, sf::Style::Default, sf::State::Windowed);
+        _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default, sf::State::Windowed);
         fullscreen = false;
     }
-    window.setIcon(image.getSize(), image.getPixelsPtr());
-    window.setTitle(windowName);
-    window.setFramerateLimit(60);
+    _window.setIcon(_icon.getSize(), _icon.getPixelsPtr());
+    _window.setTitle(_windowName);
+    _window.setFramerateLimit(60);
     if (isDebug)
         std::cout << (fullscreen ? "ENABLED: Fullscreen" : "DISABLED: Fullscreen") << std::endl;
     fullscreenClock.restart();

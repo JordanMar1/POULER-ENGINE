@@ -8,6 +8,6 @@ class GameData {
         ~GameData();
         std::vector<std::vector<std::string>> getGameArray() const;
     private:
-        std::vector<std::vector<std::string>> GameArray;
+        std::vector<std::vector<std::string>> _GameArray;
         void setupGameArray(std::ifstream &file);
 };
