@@ -1,11 +1,22 @@
 cmake_minimum_required(VERSION 3.23)
 
-project(poulerEngine)
+project(poulerEngine LANGUAGES CXX)
+
 add_executable(poulerEngine)
 
-target_sources(poulerEngine
-    PRIVATE
+target_sources(poulerEngine PRIVATE
     src/main.cpp
     src/Error/ErrorHandler.cpp
     src/GameData/GameData.cpp
+    src/Window/Window.cpp
+)
+
+target_compile_features(poulerEngine PRIVATE cxx_std_17)
+
+find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
+
+target_link_libraries(poulerEngine PRIVATE
+    SFML::Graphics
+    SFML::Window
+    SFML::System
 )

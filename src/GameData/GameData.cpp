@@ -2,6 +2,8 @@
 #include "../Error/Error.hpp"
 #include <fstream>
 #include <sstream>
+#include <string>
+#include <vector>
 
 void GameData::setupGameArray(std::ifstream &file)
 {
@@ -52,4 +54,9 @@ GameData::GameData(std::string filepath)
 
 GameData::~GameData() {
     GameArray.clear();
+}
+
+std::vector<std::vector<std::string>> GameData::getGameArray() const
+{
+    return GameArray;
 }
