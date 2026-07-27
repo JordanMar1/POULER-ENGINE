@@ -15,6 +15,7 @@ int main(int argc, char *argv[])
                 window.getWindow().close();
             }
         }
+        window.getWindow().display();
     }
     return 0;
 }

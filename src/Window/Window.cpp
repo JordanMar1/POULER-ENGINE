@@ -34,6 +34,8 @@ Window::Window(GameData gameData, bool isDebug) {
     }
     window.create(sf::VideoMode::getDesktopMode(), windowName, sf::Style::Default, sf::State::Fullscreen);
     window.setIcon(image.getSize(), image.getPixelsPtr());
+    window.setTitle(windowName);
+    window.setFramerateLimit(60);
 }
 
 Window::~Window() {
