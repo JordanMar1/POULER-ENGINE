@@ -1,5 +1,7 @@
 #include "Window.hpp"
 #include "../Error/Error.hpp"
+#include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/System/Time.hpp>
 #include <SFML/Window/VideoMode.hpp>
 #include <SFML/Window/Window.hpp>
 #include <SFML/Window/WindowEnums.hpp>
@@ -41,12 +43,32 @@ Window::Window(GameData gameData, bool isDebug) {
 Window::~Window() {
 }
 
-sf::Window& Window::getWindow()
+sf::RenderWindow& Window::getWindow()
 {
     return window;
 }
 
-const sf::Window& Window::getWindow() const
+const sf::RenderWindow& Window::getWindow() const
 {
     return window;
+}
+
+void Window::toggleFullscreen(bool isDebug)
+{
+    if (fullscreenClock.getElapsedTime() < sf::milliseconds(150))
+        return;
+    if (!fullscreen) {
+        window.create(sf::VideoMode::getDesktopMode(), windowName, sf::Style::Default, sf::State::Fullscreen);
+        fullscreen = true;
+    }
+    else {
+        window.create(sf::VideoMode::getDesktopMode(), windowName, sf::Style::Default, sf::State::Windowed);
+        fullscreen = false;
+    }
+    window.setIcon(image.getSize(), image.getPixelsPtr());
+    window.setTitle(windowName);
+    window.setFramerateLimit(60);
+    if (isDebug)
+        std::cout << (fullscreen ? "ENABLED: Fullscreen" : "DISABLED: Fullscreen") << std::endl;
+    fullscreenClock.restart();
 }
