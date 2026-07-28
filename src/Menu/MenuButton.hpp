@@ -1,16 +1,16 @@
 #pragma once
 
-#include <tuple>
-#include <utility>
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/System/Vector2.hpp>
 #include <string>
 class MenuButton {
     public:
-        std::pair<int, int> _pos;
-        std::pair<int, int> _size;
-        std::tuple<int, int, int> _color;
-        std::tuple<int, int, int> _textColor;
+        sf::Vector2f _pos;
+        sf::Vector2f _size;
+        sf::Color _color;
+        sf::Color _textColor;
         std::string _text;
         int _textSize;
         int id;
-        double scale;
+        sf::Vector2f scale;
 };

@@ -32,6 +32,8 @@ Window::Window(std::vector<std::string> content, bool isDebug) {
             _windowName = content[j + 1];
         }
     }
+    _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default, sf::State::Fullscreen);
+    _window.setIcon(_icon);
 }
 
 sf::RenderWindow& Window::getWindow()
