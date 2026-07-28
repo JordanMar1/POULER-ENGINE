@@ -14,11 +14,13 @@ class Window {
         ~Window();
         sf::RenderWindow& getWindow();
         const sf::RenderWindow& getWindow() const;
+        const bool getFps() const;
         void toggleFullscreen(bool isDebug);
+        void toggleFps(bool isDebug);
     private:
         std::string _windowName;
         sf::Image _icon;
         sf::RenderWindow _window;
-        bool fullscreen = true;
-        sf::Clock fullscreenClock;
+        bool _fullscreen = true;
+        bool _fps = false;
 };

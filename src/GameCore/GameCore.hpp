@@ -10,6 +10,7 @@ class GameCore {
         GameCore(GameData gamedata, bool isDebug);
         ~GameCore();
         void runMenu(bool isDebug);
+        void checkMenuEvents(bool isDebug);
     private:
         std::unique_ptr<Window> _window;
         std::unique_ptr<Menu> _menu;

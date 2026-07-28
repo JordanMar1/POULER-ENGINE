@@ -4,6 +4,7 @@
 #include <SFML/Audio/Music.hpp>
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/Image.hpp>
+#include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <string>
 #include <vector>
@@ -16,6 +17,9 @@ class Menu {
         void playMusic();
         void drawBackground(sf::RenderWindow &win);
         void drawButtons(sf::RenderWindow &win);
+        void drawFps(sf::RenderWindow &win, bool isFps, int Fc);
+        int checkButtonClick(sf::RenderWindow &win, sf::RectangleShape rect, int id, bool clicked);
+        int checkButtons(sf::RenderWindow &win, bool clicked);
     private:
         sf::Image _image;
         std::optional<sf::Music> _music;

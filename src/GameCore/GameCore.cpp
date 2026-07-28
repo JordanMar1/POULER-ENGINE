@@ -32,18 +32,50 @@ GameCore::GameCore(GameData gamedata, bool isDebug) {
 GameCore::~GameCore() {
 }
 
+void GameCore::checkMenuEvents(bool isDebug)
+{
+    bool clicked = false;
+    while (const std::optional event = _window.get()->getWindow().pollEvent()) {
+        if (event->is<sf::Event::Closed>())
+            _window.get()->getWindow().close();
+        if (const auto *key = event->getIf<sf::Event::KeyPressed>()) {
+            if (key->code == sf::Keyboard::Key::F3)
+                _window->toggleFps(isDebug);
+            if (key->code == sf::Keyboard::Key::F11)
+                _window->toggleFullscreen(isDebug);
+        }
+        if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
+            if (mouse->button == sf::Mouse::Button::Left)
+                clicked = true;
+        }
+    }
+    int res = _menu.get()->checkButtons(_window.get()->getWindow(), clicked);
+    switch (res) {
+        case 3:
+            _window.get()->getWindow().close(); break;
+        case 2:
+            std::cout << "Options to add"; break;
+        case 1:
+            std::cout << "Level Choice to add"; break;
+        default:
+            break;
+    }
+}
+
 void GameCore::runMenu(bool isDebug) {
     _menu.get()->playMusic();
+    sf::Clock fpsClock;
+    float smoothedFps = 0.f;
+    const float smoothing = 0.9f;
     while (_window.get()->getWindow().isOpen()) {
+        sf::Time dt = fpsClock.restart();
+        float currentFps = 1.f / dt.asSeconds();
+        smoothedFps = smoothing * smoothedFps + (1.f - smoothing) * currentFps;
+        checkMenuEvents(isDebug);
         _window.get()->getWindow().clear();
-        while (const std::optional event = _window.get()->getWindow().pollEvent()) {
-            if (event->is<sf::Event::Closed>())
-                _window.get()->getWindow().close();
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::F11))
-                _window.get()->toggleFullscreen(isDebug);
-        }
         _menu.get()->drawBackground(_window.get()->getWindow());
         _menu.get()->drawButtons(_window.get()->getWindow());
+        _menu.get()->drawFps(_window.get()->getWindow(), _window.get()->getFps(), static_cast<int>(smoothedFps));
         _window.get()->getWindow().display();
     }
 }

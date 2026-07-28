@@ -34,6 +34,7 @@ Window::Window(std::vector<std::string> content, bool isDebug) {
     }
     _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default, sf::State::Fullscreen);
     _window.setIcon(_icon);
+    _window.setFramerateLimit(60);
 }
 
 sf::RenderWindow& Window::getWindow()
@@ -48,20 +49,27 @@ const sf::RenderWindow& Window::getWindow() const
 
 void Window::toggleFullscreen(bool isDebug)
 {
-    if (fullscreenClock.getElapsedTime() < sf::milliseconds(150))
-        return;
-    if (!fullscreen) {
+    if (!_fullscreen) {
         _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default, sf::State::Fullscreen);
-        fullscreen = true;
+        _fullscreen = true;
     }
     else {
         _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default, sf::State::Windowed);
-        fullscreen = false;
+        _fullscreen = false;
     }
     _window.setIcon(_icon.getSize(), _icon.getPixelsPtr());
     _window.setTitle(_windowName);
     _window.setFramerateLimit(60);
     if (isDebug)
-        std::cout << (fullscreen ? "ENABLED: Fullscreen" : "DISABLED: Fullscreen") << std::endl;
-    fullscreenClock.restart();
+        std::cout << (_fullscreen ? "ENABLED: Fullscreen" : "DISABLED: Fullscreen") << std::endl;
+}
+
+void Window::toggleFps(bool isDebug) {
+    _fps = !_fps;
+    if (isDebug)
+        std::cout << (_fullscreen ? "ENABLED: Fps" : "DISABLED: Fps") << std::endl;
+}
+
+const bool Window::getFps() const {
+    return _fps;
 }
