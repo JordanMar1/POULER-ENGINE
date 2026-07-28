@@ -6,6 +6,7 @@
 GameCore::GameCore(GameData gamedata, bool isDebug) {
     std::vector<std::vector<std::string>> content = gamedata.getGameArray();
 
+    _map = std::make_unique<Map>();
     for (int i = 0; i < content.size(); i++) {
         if (content[i][0].compare("program") == 0)
             _window = std::make_unique<Window>(content[i], isDebug);
@@ -16,7 +17,7 @@ GameCore::GameCore(GameData gamedata, bool isDebug) {
         if (content[i][0].compare("weapon") == 0)
             std::cout << "weapons to add" << std::endl;
         if (content[i][0].compare("map") == 0)
-            std::cout << "map to add" << std::endl;
+            _map->pushMap(content[i], isDebug);
         if (content[i][0].compare("player") == 0)
             std::cout << "player to add" << std::endl;
         if (content[i][0].compare("enemy") == 0)

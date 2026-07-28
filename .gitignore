@@ -9,3 +9,6 @@ cmake_install.cmake
 
 #Cache
 .cache
+
+#vgcore files
+vgcore.*
