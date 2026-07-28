@@ -9,14 +9,17 @@ target_sources(poulerEngine PRIVATE
     src/Error/ErrorHandler.cpp
     src/GameData/GameData.cpp
     src/Window/Window.cpp
+    src/GameCore/GameCore.cpp
+    src/Menu/Menu.cpp
 )
 
 target_compile_features(poulerEngine PRIVATE cxx_std_17)
 
-find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
+find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System Audio)
 
 target_link_libraries(poulerEngine PRIVATE
     SFML::Graphics
     SFML::Window
     SFML::System
+    SFML::Audio
 )
