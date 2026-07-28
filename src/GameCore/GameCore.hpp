@@ -2,7 +2,9 @@
 
 #include "../Window/Window.hpp"
 #include "../Menu/Menu.hpp"
+#include "../Map/map.hpp"
 #include <memory>
+
 class GameCore {
     public:
         GameCore(GameData gamedata, bool isDebug);
@@ -11,4 +13,5 @@ class GameCore {
     private:
         std::unique_ptr<Window> _window;
         std::unique_ptr<Menu> _menu;
+        std::unique_ptr<Map> _map;
 };

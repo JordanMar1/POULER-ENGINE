@@ -11,6 +11,8 @@ target_sources(poulerEngine PRIVATE
     src/Window/Window.cpp
     src/GameCore/GameCore.cpp
     src/Menu/Menu.cpp
+    src/Map/map.cpp
+    src/Map/mapContent.cpp
 )
 
 target_compile_features(poulerEngine PRIVATE cxx_std_17)
