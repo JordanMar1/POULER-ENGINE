@@ -15,7 +15,7 @@ Window::Window()
 Window::~Window() {
 }
 
-Window::Window(std::vector<std::string> content, bool isDebug) {
+Window::Window(std::vector<std::string> content, bool isDebug, Binds binds) {
     for (int j = 0; j < content.size(); j++) {
         if (content[j].compare("icon") == 0 && j + 1 < content.size()) {
             if (isDebug)
@@ -32,9 +32,10 @@ Window::Window(std::vector<std::string> content, bool isDebug) {
             _windowName = content[j + 1];
         }
     }
-    _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default, sf::State::Fullscreen);
+    sf::VideoMode vm({binds.windowWidth, binds.windowHeight}, 32);
+    _window.create(vm, _windowName, sf::Style::Default, sf::State::Fullscreen);
     _window.setIcon(_icon);
-    _window.setFramerateLimit(60);
+    _window.setFramerateLimit(binds.fps);
 }
 
 sf::RenderWindow& Window::getWindow()

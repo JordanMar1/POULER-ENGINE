@@ -3,6 +3,7 @@
 #include "../Window/Window.hpp"
 #include "../Menu/Menu.hpp"
 #include "../Map/map.hpp"
+#include "../Binds/Binds.hpp"
 #include <memory>
 
 enum class GameState {
@@ -27,6 +28,7 @@ class GameCore {
         void runOptions(bool isDebug);
         void runLevelChoice(bool isDebug);
         GameState _state = GameState::Menu;
+        Binds _binds;
         std::unique_ptr<Window> _window;
         std::unique_ptr<Menu> _menu;
         std::unique_ptr<Map> _map;

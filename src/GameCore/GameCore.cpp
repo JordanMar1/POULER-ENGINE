@@ -9,7 +9,7 @@ GameCore::GameCore(GameData gamedata, bool isDebug) {
     _map = std::make_unique<Map>();
     for (int i = 0; i < content.size(); i++) {
         if (content[i][0].compare("program") == 0)
-            _window = std::make_unique<Window>(content[i], isDebug);
+            _window = std::make_unique<Window>(content[i], isDebug, _binds);
         if (content[i][0].compare("menu") == 0)
             _menu = std::make_unique<Menu>(content[i], isDebug);
         if (content[i][0].compare("menu_button") == 0)
@@ -33,17 +33,16 @@ GameCore::~GameCore() {
 }
 
 //MAIN LOOP
-
 void GameCore::run(bool isDebug)
 {
+    _binds.load();
     while (_window.get()->getWindow().isOpen() && _state != GameState::Exit) {
         switch (_state) {
             case GameState::Menu:
                 runMenu(isDebug);
                 break;
             case GameState::Options:
-                // runOptions(isDebug);
-                _state = GameState::Menu;
+                runOptions(isDebug);
                 break;
             case GameState::LevelChoice:
                 runLevelChoice(isDebug);
@@ -63,7 +62,53 @@ void GameCore::run(bool isDebug)
     }
 }
 
-//WEAPON CHOICE'S LOOP
+//OPTIONS'S LOOP
+void GameCore::checkOptionsEvents(bool isDebug) {
+    while (const std::optional event = _window.get()->getWindow().pollEvent()) {
+        if (event->is<sf::Event::Closed>()) {
+            _binds.save();
+            _window.get()->getWindow().close();
+            _state = GameState::Exit;
+            continue;
+        }
+        if (_binds.isRebinding()) {
+            _binds.handleEvent(*event);
+            continue;
+        }
+        if (const auto *key = event->getIf<sf::Event::KeyPressed>()) {
+            if (key->code == sf::Keyboard::Key::F3)
+                _window->toggleFps(isDebug);
+            if (key->code == sf::Keyboard::Key::F11)
+                _window->toggleFullscreen(isDebug);
+            if (key->code == sf::Keyboard::Key::Escape) {
+                _binds.save();
+                _state = GameState::Menu;
+            }
+        }
+        _binds.handleEvent(*event);
+    }
+}
+
+void GameCore::runOptions(bool isDebug) {
+    _menu.get()->stopMusic();
+    sf::Clock fpsClock;
+    float smoothedFps = 0.f;
+    const float smoothing = 0.9f;
+
+    while (_window.get()->getWindow().isOpen() && _state == GameState::Options) {
+        sf::Time dt = fpsClock.restart();
+        float currentFps = 1.f / dt.asSeconds();
+        smoothedFps = smoothing * smoothedFps + (1.f - smoothing) * currentFps;
+        checkOptionsEvents(isDebug);
+        _window.get()->getWindow().clear();
+        _menu.get()->drawBackground(_window.get()->getWindow());
+        _menu.get()->drawFps(_window.get()->getWindow(), _window.get()->getFps(), static_cast<int>(smoothedFps));
+        _binds.displayBinds(_window.get()->getWindow(), _menu.get()->getFont());
+        _window.get()->getWindow().display();
+    }
+}
+
+//LEVEL CHOICE'S LOOP
 void GameCore::checkLevelChoiceEvents(bool isDebug) {
     while (const std::optional event = _window.get()->getWindow().pollEvent()) {
         if (event->is<sf::Event::Closed>()) {
@@ -81,8 +126,10 @@ void GameCore::checkLevelChoiceEvents(bool isDebug) {
                 _choosedLevel = (_choosedLevel + 1) % _map.get()->getNbLvl();
             if (key->code == sf::Keyboard::Key::Enter)
                 _state = GameState::WeaponChoice;
-            if (key->code == sf::Keyboard::Key::Escape)
+            if (key->code == sf::Keyboard::Key::Escape) {
+                _choosedLevel = 0;
                 _state = GameState::Menu;
+            }
         }
     }
 }

@@ -5,11 +5,12 @@
 #include <SFML/System/Clock.hpp>
 #include <SFML/Window/Window.hpp>
 #include "../GameData/GameData.hpp"
+#include "../Binds/Binds.hpp"
 
 class Window {
     public:
         Window();
-        Window(std::vector<std::string> content, bool isDebug);
+        Window(std::vector<std::string> content, bool isDebug, Binds binds);
         Window(GameData gameData, bool isDebug);
         ~Window();
         sf::RenderWindow& getWindow();
