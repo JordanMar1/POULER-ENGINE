@@ -187,14 +187,14 @@ WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
 :music:assets/sounds/menu.ogg:
 #player:
 :hp:100:
-:maxhp:150:
+:max_hp:150:
 :height:1:
 :crouch_height:0.75:
 :stamina:100:
 :speed:12.0:
 :sprint_speed:16.0:
 :stamina_cooldown:30:
-:max_weapons:3:
+:max_weapons:2:
 #interface_item:
 :info:stamina:
 :image:assets/images/heart.png:

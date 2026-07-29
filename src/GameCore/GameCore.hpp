@@ -5,6 +5,7 @@
 #include "../Map/map.hpp"
 #include "../Weapons/Weapon.hpp"
 #include "../Binds/Binds.hpp"
+#include "../Player/Player.hpp"
 #include <memory>
 #include <vector>
 
@@ -34,6 +35,7 @@ class GameCore {
         std::unique_ptr<Window> _window;
         std::unique_ptr<Menu> _menu;
         std::unique_ptr<Map> _map;
+        std::unique_ptr<Player> _player;
         std::vector<Weapon> _weapons;
         int _choosedLevel = 0;
 };
