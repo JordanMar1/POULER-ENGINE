@@ -1,10 +1,13 @@
 #include "Menu.hpp"
 #include "../Error/Error.hpp"
 #include "MenuButton.hpp"
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Text.hpp>
+#include <SFML/Window/Mouse.hpp>
 #include <iostream>
 
 Menu::Menu(std::vector<std::string> content, bool isDebug)
@@ -77,7 +80,7 @@ void Menu::pushButton(std::vector<std::string> content, bool isDebug) {
             button.scale = sf::Vector2f(std::atof(content[i + 1].c_str()), std::atof(content[i + 1].c_str()));
     }
     if (isDebug) {
-        std::cout << "ADDED MENU BUTTON :" << std::endl;
+        std::cout << "FOUND MENU BUTTON :" << std::endl;
         std::cout << "X = " << button._pos.x << " Y = " << button._pos.y << std::endl;
         std::cout << "R = " << button._color.r << " G = " << button._color.g << " B = " << button._color.b << std::endl;
         std::cout << "Width = " << button._size.x << " Height = " << button._size.y;
@@ -93,6 +96,13 @@ void Menu::playMusic() {
     if (_music.has_value()) {
         _music.value().setLooping(true);
         _music.value().play();
+    }
+}
+
+void Menu::stopMusic() {
+    if (_music.has_value()) {
+        _music.value().setLooping(false);
+        _music.value().stop();
     }
 }
 
@@ -127,4 +137,40 @@ void Menu::drawButtons(sf::RenderWindow &win) {
         });
         win.draw(text);
     }
+}
+
+int Menu::checkButtonClick(sf::RenderWindow &win, sf::RectangleShape rect, int id, bool clicked)
+{
+    sf::Vector2f mousePos = win.mapPixelToCoords(sf::Mouse::getPosition(win));
+    if (clicked && rect.getGlobalBounds().contains(mousePos))
+        return id;
+    return 0;
+}
+
+int Menu::checkButtons(sf::RenderWindow &win, bool clicked) {
+    for (int i = 0; i < _buttons.size(); i++) {
+        sf::RectangleShape rect;
+        rect.setSize(_buttons[i]._size);
+        rect.setPosition(_buttons[i]._pos);
+        rect.setScale(_buttons[i].scale);
+        rect.setFillColor(_buttons[i]._color);
+        if (checkButtonClick(win, rect, _buttons[i].id, clicked) != 0) {
+            return _buttons[i].id;
+        }
+    }
+    return 0;
+}
+
+void Menu::drawFps(sf::RenderWindow &win, bool isFps, int Fc) {
+    if (!isFps)
+        return;
+    sf::Text fpsText(_font, "FPS: ", 20);
+    fpsText.setString("FPS: " + std::to_string(Fc));
+    fpsText.setFillColor(sf::Color::Green);
+    fpsText.setPosition({10, 10});
+    win.draw(fpsText);
+}
+
+sf::Font Menu::getFont() const {
+    return _font;
 }

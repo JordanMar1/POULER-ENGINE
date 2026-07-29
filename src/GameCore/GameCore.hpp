@@ -3,15 +3,34 @@
 #include "../Window/Window.hpp"
 #include "../Menu/Menu.hpp"
 #include "../Map/map.hpp"
+#include "../Binds/Binds.hpp"
 #include <memory>
+
+enum class GameState {
+    Menu,
+    Options,
+    LevelChoice,
+    WeaponChoice,
+    Playing,
+    Exit
+};
 
 class GameCore {
     public:
         GameCore(GameData gamedata, bool isDebug);
         ~GameCore();
-        void runMenu(bool isDebug);
+        void run(bool isDebug);
     private:
+        void checkMenuEvents(bool isDebug);
+        void checkOptionsEvents(bool isDebug);
+        void checkLevelChoiceEvents(bool isDebug);
+        void runMenu(bool isDebug);
+        void runOptions(bool isDebug);
+        void runLevelChoice(bool isDebug);
+        GameState _state = GameState::Menu;
+        Binds _binds;
         std::unique_ptr<Window> _window;
         std::unique_ptr<Menu> _menu;
         std::unique_ptr<Map> _map;
+        int _choosedLevel = 0;
 };

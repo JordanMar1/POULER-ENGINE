@@ -12,3 +12,6 @@ cmake_install.cmake
 
 #vgcore files
 vgcore.*
+
+#bindings
+binds.cfg
