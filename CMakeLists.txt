@@ -13,6 +13,7 @@ target_sources(poulerEngine PRIVATE
     src/Menu/Menu.cpp
     src/Map/map.cpp
     src/Map/mapContent.cpp
+    src/Weapons/Weapon.cpp
 )
 
 target_compile_features(poulerEngine PRIVATE cxx_std_17)

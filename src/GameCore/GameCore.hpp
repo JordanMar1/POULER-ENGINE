@@ -3,7 +3,9 @@
 #include "../Window/Window.hpp"
 #include "../Menu/Menu.hpp"
 #include "../Map/map.hpp"
+#include "../Weapons/Weapon.hpp"
 #include <memory>
+#include <vector>
 
 class GameCore {
     public:
@@ -15,4 +17,5 @@ class GameCore {
         std::unique_ptr<Window> _window;
         std::unique_ptr<Menu> _menu;
         std::unique_ptr<Map> _map;
+        std::vector<Weapon> _weapons;
 };

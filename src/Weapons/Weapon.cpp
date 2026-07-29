@@ -1,0 +1,135 @@
+#include "Weapon.hpp"
+#include "../Error/Error.hpp"
+#include <iostream>
+
+std::string get_field(const std::vector<std::string> &block, const std::string &key)
+{
+    for (size_t i = 0; i < block.size(); ++i) {
+        if (block[i] == key) {
+            if (i + 1 < block.size())
+                return block[i + 1];
+            return "";
+        }
+    }
+    return "";
+}
+
+static std::vector<int> parse_int_list(const std::string &s, char sep = '-')
+{
+    std::vector<int> result;
+    if (s.empty()) return result;
+    std::stringstream ss(s);
+    std::string token;
+    while (std::getline(ss, token, sep)) {
+        if (!token.empty())
+            result.push_back(std::stoi(token));
+    }
+    return result;
+}
+
+static std::vector<std::pair<int,int>> parse_anim_frames(const std::string &s)
+{
+    std::vector<std::pair<int,int>> frames;
+    if (s.empty()) return frames;
+    std::stringstream ss(s);
+    std::string token;
+    while (std::getline(ss, token, '-')) {
+        auto comma = token.find(',');
+        if (comma == std::string::npos) continue;
+        int x = std::stoi(token.substr(0, comma));
+        int y = std::stoi(token.substr(comma + 1));
+        frames.push_back({x, y});
+    }
+    return frames;
+}
+
+
+Weapon::Weapon(std::vector<std::string> block, bool isDebug)
+{
+    try {
+        name = get_field(block, "name");
+        std::string sprite_path = get_field(block, "sprite");
+        std::string x_str = get_field(block, "x");
+        x = x_str.empty() ? 800.f : std::stof(x_str);
+        std::string y_str = get_field(block, "y");
+        y = y_str.empty() ? 800.f : std::stof(y_str);
+        std::string scale_x_str = get_field(block, "scale_x");
+        scaleX = scale_x_str.empty() ? 3.5f : std::stof(scale_x_str);
+        std::string scale_y_str = get_field(block, "scale_y");
+        scaleY = scale_y_str.empty() ? 3.5f : std::stof(scale_y_str);
+        std::string dmg_str = get_field(block, "dmg");
+        dmg = dmg_str.empty() ? 0 : std::stoi(dmg_str);
+        std::string ammo_str = get_field(block, "ammo");
+        ammo = ammo_str.empty() ? 0 : std::stoi(ammo_str);
+        maxAmmo = ammo;
+        std::string mag_str = get_field(block, "mag");
+        mag = mag_str.empty() ? 0 : std::stoi(mag_str);
+        maxMag = mag;
+        std::string fr_str = get_field(block, "firerate");
+        firerate = fr_str.empty() ? 0.f : std::stof(fr_str);
+        std::string fd_str = get_field(block, "fire_distance");
+        fireDistance = fd_str.empty() ? 0.f : std::stof(fd_str);
+        spriteX   = parse_int_list(get_field(block, "SP_x"));
+        spriteY   = parse_int_list(get_field(block, "SP_y"));
+        shootAnim = parse_anim_frames(get_field(block, "SH_AM"));
+        checkAnim = parse_anim_frames(get_field(block, "CH_AM"));
+        std::string check_time_str = get_field(block, "CH_TIME");
+        checkTime = check_time_str.empty() ? 0.f : std::stof(check_time_str);
+        std::string sh_sd_path = get_field(block, "SH_SD");
+        if (!sh_sd_path.empty()) {
+            shootBuffer.emplace();
+            if (shootBuffer->loadFromFile(sh_sd_path))
+                shootSound.emplace(*shootBuffer);
+            else {
+                shootBuffer.reset();
+                if (isDebug)
+                    std::cerr << "[Weapon] echec chargement son de tir: " << sh_sd_path << std::endl;
+            }
+        }
+        std::string st_str = get_field(block, "SH_TIME");
+        shootTime = st_str.empty() ? 0.f : std::stof(st_str);
+        reloadAnim = parse_anim_frames(get_field(block, "RD_AM"));
+        std::string rd_sd_path = get_field(block, "RD_SD");
+        if (!rd_sd_path.empty()) {
+            reloadBuffer.emplace();
+            if (reloadBuffer->loadFromFile(rd_sd_path))
+                reloadSound.emplace(*reloadBuffer);
+            else {
+                reloadBuffer.reset();
+                if (isDebug)
+                    std::cerr << "[Weapon] echec chargement son de rechargement: " << rd_sd_path << std::endl;
+            }
+        }
+        std::string rt_str = get_field(block, "RD_TIME");
+        reloadTime = rt_str.empty() ? 0.f : std::stof(rt_str);
+    } catch (const std::exception &e) {
+        if (isDebug)
+            std::cerr << "[Weapon] erreur de parsing du bloc arme: " << e.what() << std::endl;
+        throw Error::FileContentFailureException();
+    }
+    if (isDebug) {
+        std::cout << "WEAPON FOUND: " << name << "\n"
+                  << "    position     = (" << x << ", " << y << ")\n"
+                  << "    scale        = (" << scaleX << ", " << scaleY << ")\n"
+                  << "    dmg          = " << dmg << "\n"
+                  << "    ammo         = " << ammo << " / " << maxAmmo << "\n"
+                  << "    mag          = " << mag << " / " << maxMag << "\n"
+                  << "    firerate     = " << firerate << "\n"
+                  << "    fire_distance= " << fireDistance << "\n"
+                  << "    shoot_time   = " << shootTime << "\n"
+                  << "    reload_time  = " << reloadTime << "\n"
+                  << "    check_time   = " << checkTime << "\n"
+                  << "    shoot_sound  = " << (shootSound.has_value() ? "OK" : "absent") << "\n"
+                  << "    reload_sound = " << (reloadSound.has_value() ? "OK" : "absent") << std::endl << std::endl;
+    }
+}
+
+static std::string get_field(char **block, const std::string &key)
+{
+    if (!block) return "";
+    for (int i = 0; block[i]; i += 1) {
+        if (std::string(block[i]) == key && block[i + 1])
+            return std::string(block[i + 1]);
+    }
+    return "";
+}
