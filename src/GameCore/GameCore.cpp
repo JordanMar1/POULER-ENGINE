@@ -1,5 +1,6 @@
 #include "GameCore.hpp"
 #include <SFML/Window/Keyboard.hpp>
+#include <memory>
 #include <vector>
 #include <iostream>
 
@@ -21,7 +22,7 @@ GameCore::GameCore(GameData gamedata, bool isDebug) {
         if (content[i][0].compare("map") == 0)
             _map->pushMap(content[i], isDebug);
         if (content[i][0].compare("player") == 0)
-            std::cout << "player to add" << std::endl;
+            _player = std::make_unique<Player>(content[i], isDebug);
         if (content[i][0].compare("enemy") == 0)
             std::cout << "enemies to add" << std::endl;
         if (content[i][0].compare("interface_item") == 0)

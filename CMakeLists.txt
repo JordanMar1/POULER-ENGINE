@@ -15,6 +15,7 @@ target_sources(poulerEngine PRIVATE
     src/Map/mapContent.cpp
     src/Weapons/Weapon.cpp
     src/Binds/Binds.cpp
+    src/Player/Player.cpp
 )
 
 target_compile_features(poulerEngine PRIVATE cxx_std_17)
