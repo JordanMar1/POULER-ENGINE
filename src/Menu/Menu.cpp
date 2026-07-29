@@ -2,6 +2,7 @@
 #include "../Error/Error.hpp"
 #include "MenuButton.hpp"
 #include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
@@ -98,6 +99,13 @@ void Menu::playMusic() {
     }
 }
 
+void Menu::stopMusic() {
+    if (_music.has_value()) {
+        _music.value().setLooping(false);
+        _music.value().stop();
+    }
+}
+
 void Menu::drawBackground(sf::RenderWindow &win) {
     sf::Texture texture;
     if (!texture.loadFromImage(_image))
@@ -161,4 +169,8 @@ void Menu::drawFps(sf::RenderWindow &win, bool isFps, int Fc) {
     fpsText.setFillColor(sf::Color::Green);
     fpsText.setPosition({10, 10});
     win.draw(fpsText);
+}
+
+sf::Font Menu::getFont() const {
+    return _font;
 }

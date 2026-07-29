@@ -10,6 +10,6 @@ int main(int argc, char *argv[])
     ErrorHandler errorHandler(argc, argv);
     GameData gameData(errorHandler.getFilepath());
     GameCore gameCore(gameData, errorHandler.getDebug());
-    gameCore.runMenu(errorHandler.getDebug());
+    gameCore.run(errorHandler.getDebug());
     return 0;
 }
