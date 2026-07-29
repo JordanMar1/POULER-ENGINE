@@ -27,9 +27,11 @@ class GameCore {
         void checkMenuEvents(bool isDebug);
         void checkOptionsEvents(bool isDebug);
         void checkLevelChoiceEvents(bool isDebug);
+        void checkWeaponChoiceEvents(bool isDebug);
         void runMenu(bool isDebug);
         void runOptions(bool isDebug);
         void runLevelChoice(bool isDebug);
+        void runWeaponChoice(bool isDebug);
         GameState _state = GameState::Menu;
         Binds _binds;
         std::unique_ptr<Window> _window;

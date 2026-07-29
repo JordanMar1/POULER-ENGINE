@@ -1,5 +1,7 @@
 #include "GameCore.hpp"
+#include <SFML/System/Time.hpp>
 #include <SFML/Window/Keyboard.hpp>
+#include <SFML/System/Sleep.hpp>
 #include <memory>
 #include <vector>
 #include <iostream>
@@ -51,8 +53,7 @@ void GameCore::run(bool isDebug)
                 runLevelChoice(isDebug);
                 break;
             case GameState::WeaponChoice:
-                //runWeaponChoice(isDebug);
-                _state = GameState::Menu;
+                runWeaponChoice(isDebug);
                 break;
             case GameState::Playing:
                 // runGame(isDebug);
@@ -64,6 +65,49 @@ void GameCore::run(bool isDebug)
         }
     }
 }
+
+// WEAPON CHOICE'S LOOP
+
+void GameCore::checkWeaponChoiceEvents(bool isDebug) {
+    while (const std::optional event = _window.get()->getWindow().pollEvent()) {
+        if (event->is<sf::Event::Closed>()) {
+            _window.get()->getWindow().close();
+            _state = GameState::Exit;
+            continue;
+        }
+        if (_binds.isRebinding()) {
+            _binds.handleEvent(*event);
+            continue;
+        }
+        if (const auto *key = event->getIf<sf::Event::KeyPressed>()) {
+            if (key->code == sf::Keyboard::Key::F3)
+                _window->toggleFps(isDebug);
+            if (key->code == sf::Keyboard::Key::F11)
+                _window->toggleFullscreen(isDebug);
+            if (key->code == sf::Keyboard::Key::Escape)
+                _state = GameState::LevelChoice;
+        }
+        _binds.handleEvent(*event);
+    }
+}
+
+void GameCore::runWeaponChoice(bool isDebug) {
+    sf::Clock fpsClock;
+    float smoothedFps = 0.f;
+    const float smoothing = 0.9f;
+
+    while (_window.get()->getWindow().isOpen() && _state == GameState::WeaponChoice) {
+        sf::Time dt = fpsClock.restart();
+        float currentFps = 1.f / dt.asSeconds();
+        smoothedFps = smoothing * smoothedFps + (1.f - smoothing) * currentFps;
+        checkWeaponChoiceEvents(isDebug);
+        _window.get()->getWindow().clear();
+        _menu.get()->drawBackground(_window.get()->getWindow());
+        _menu.get()->drawFps(_window.get()->getWindow(), _window.get()->getFps(), static_cast<int>(smoothedFps));
+        _window.get()->getWindow().display();
+    }
+}
+
 
 //OPTIONS'S LOOP
 void GameCore::checkOptionsEvents(bool isDebug) {
