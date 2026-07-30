@@ -2,6 +2,7 @@
 
 #include "MenuButton.hpp"
 #include <SFML/Audio/Music.hpp>
+#include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/Image.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
@@ -22,7 +23,10 @@ class Menu {
         int checkButtonClick(sf::RenderWindow &win, sf::RectangleShape rect, int id, bool clicked);
         int checkButtons(sf::RenderWindow &win, bool clicked);
         const sf::Font getFont(int ind) const;
+        const sf::Color getColor(int ind) const;
+        const sf::Color getBColor(int ind) const;
     private:
+        void setupColors(std::vector<std::string>, bool isDebug);
         sf::Image _bg;
         sf::Image _options;
         sf::Image _lvlSelect;
@@ -32,5 +36,11 @@ class Menu {
         sf::Font  _optFont = _menuFont;
         sf::Font  _lvlFont = _menuFont;
         sf::Font  _wpFont = _menuFont;
+        sf::Color _optionsColor = sf::Color::White;
+        sf::Color _optionsBColor = sf::Color::Black;
+        sf::Color _weaponsColor = sf::Color::White;
+        sf::Color _weaponsBColor = sf::Color::Black;
+        sf::Color _levelColor = sf::Color::White;
+        sf::Color _levelBColor = sf::Color::Black;
         std::vector<MenuButton> _buttons;
 };

@@ -157,7 +157,9 @@ void GameCore::drawPlayButton() {
     button.setOutlineThickness(2.f);
     const sf::Font& font = _menu.get()->getFont(4);
     sf::Text text(font, "Play", 24);
-    text.setFillColor(sf::Color::Black);
+    text.setFillColor(_menu.get()->getColor(4));
+    text.setOutlineColor(_menu.get()->getBColor(4));
+    text.setOutlineThickness(1.0f);
     sf::FloatRect textBounds = text.getLocalBounds();
     text.setOrigin(sf::Vector2f(textBounds.position.x + textBounds.size.x / 2.f, textBounds.position.y + textBounds.size.y / 2.f));
     text.setPosition(sf::Vector2f(buttonPos.x + buttonWidth / 2.f, buttonPos.y + buttonHeight / 2.f));
@@ -226,7 +228,7 @@ void GameCore::runOptions(bool isDebug) {
         _window.get()->getWindow().clear();
         _menu.get()->drawImage(_window.get()->getWindow(), 2);
         _menu.get()->drawFps(_window.get()->getWindow(), _window.get()->getFps(), static_cast<int>(smoothedFps));
-        _binds.displayBinds(_window.get()->getWindow(), _menu.get()->getFont(2));
+        _binds.displayBinds(_window.get()->getWindow(), _menu.get()->getFont(2), _menu.get()->getColor(2), _menu.get()->getBColor(2));
         _window.get()->getWindow().display();
     }
 }
@@ -271,7 +273,7 @@ void GameCore::runLevelChoice(bool isDebug) {
         _window.get()->getWindow().clear();
         _menu.get()->drawImage(_window.get()->getWindow(), 3);
         _menu.get()->drawFps(_window.get()->getWindow(), _window.get()->getFps(), static_cast<int>(smoothedFps));
-        _map.get()->displayMaps(isDebug, _choosedLevel, _window.get()->getWindow(), _menu.get()->getFont(3));
+        _map.get()->displayMaps(isDebug, _choosedLevel, _window.get()->getWindow(), _menu.get()->getFont(3), _menu.get()->getColor(3), _menu.get()->getBColor(3));
         _window.get()->getWindow().display();
     }
 }

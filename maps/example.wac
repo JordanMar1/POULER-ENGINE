@@ -7,8 +7,8 @@
 :options_text_r:255:
 :options_text_g:162:
 :options_text_b:0:
-:options_text_or:255:
-:options_text_og:162:
+:options_text_or:0:
+:options_text_og:0:
 :options_text_ob:0:
 :level_select:assets/images/level_select.jpg:
 :level_select_text_r:255:
@@ -17,6 +17,12 @@
 :level_select_text_or:255:
 :level_select_text_og:255:
 :level_select_text_ob:255:
+:weapon_select_text_r:0:
+:weapon_select_text_g:0:
+:weapon_select_text_b:0:
+:weapon_select_text_or:255:
+:weapon_select_text_og:0:
+:weapon_select_text_ob:0:
 :weapon_select:assets/images/weapon_select.jpg:
 :music:assets/sounds/menu.ogg:
 :menu_font:assets/fonts/menu.ttf:
