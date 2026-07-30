@@ -1,4 +1,5 @@
 #include "Binds.hpp"
+#include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Text.hpp>
 #include <fstream>
@@ -78,7 +79,7 @@ Binds::Binds()
         {"Arme precedente",    "prevWeapon", sf::Keyboard::Key::A},
         {"Changement rapide",  "fastWeapon", sf::Mouse::Wheel::Vertical},
     };
-    load(); // charge binds.cfg si présent, sinon garde les défauts
+    load();
 }
 
 std::string Binds::valueToDisplayString(const BindValue &v)
@@ -96,7 +97,6 @@ void Binds::displayBinds(sf::RenderWindow &win, sf::Font font)
     const float startY = 50.f;
     const float lineSpacing = 30.f;
     const unsigned int charSize = 20;
-
     for (size_t i = 0; i < _entries.size(); ++i) {
         float yPos = startY + static_cast<float>(i) * lineSpacing;
         std::ostringstream oss;
@@ -105,16 +105,19 @@ void Binds::displayBinds(sf::RenderWindow &win, sf::Font font)
             oss << "...";
         else
             oss << valueToDisplayString(_entries[i].value);
-
         sf::Text text(font, oss.str(), charSize);
         text.setPosition({startX, yPos});
         text.setFillColor(i == _selected ? sf::Color::Yellow : sf::Color::White);
+        text.setOutlineColor(i == _selected ? sf::Color::Yellow : sf::Color::Black);
+        text.setOutlineThickness(1.0f);
         win.draw(text);
     }
 
     sf::Text help(font, "Haut/Bas : naviguer | Entree : modifier | Echap : annuler", charSize - 4);
     help.setPosition({startX, startY + static_cast<float>(_entries.size()) * lineSpacing + 20.f});
     help.setFillColor(sf::Color(180, 180, 180));
+    help.setOutlineColor(sf::Color::Black);
+    help.setOutlineThickness(1.0f);
     win.draw(help);
 }
 

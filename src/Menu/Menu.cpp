@@ -3,6 +3,7 @@
 #include "MenuButton.hpp"
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Font.hpp>
+#include <SFML/Graphics/Image.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
@@ -13,10 +14,37 @@
 Menu::Menu(std::vector<std::string> content, bool isDebug)
 {
     for (int i = 0; i < content.size(); i++) {
-        if (content[i].compare("sprite") == 0 && i + 1 < content.size()) {
+        if (content[i].compare("background") == 0 && i + 1 < content.size()) {
             if (isDebug)
                 std::cout << "BACKGROUND FOUND : " << content[i + 1] << std::endl;
-            if (!_image.loadFromFile(content[i + 1])) {
+            if (!_bg.loadFromFile(content[i + 1])) {
+                if (isDebug)
+                    std::cerr << "Unable to load background image" << content[i+1] << std::endl;
+                throw Error::FileFailureException();
+            }
+        }
+        if (content[i].compare("options") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "OPTIONS'S BACKGROUND FOUND : " << content[i + 1] << std::endl;
+            if (!_options.loadFromFile(content[i + 1])) {
+                if (isDebug)
+                    std::cerr << "Unable to load background image" << content[i+1] << std::endl;
+                throw Error::FileFailureException();
+            }
+        }
+        if (content[i].compare("weapon_select") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "OPTIONS'S BACKGROUND FOUND : " << content[i + 1] << std::endl;
+            if (!_wpSelect.loadFromFile(content[i + 1])) {
+                if (isDebug)
+                    std::cerr << "Unable to load background image" << content[i+1] << std::endl;
+                throw Error::FileFailureException();
+            }
+        }
+        if (content[i].compare("level_select") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "OPTIONS'S BACKGROUND FOUND : " << content[i + 1] << std::endl;
+            if (!_lvlSelect.loadFromFile(content[i + 1])) {
                 if (isDebug)
                     std::cerr << "Unable to load background image" << content[i+1] << std::endl;
                 throw Error::FileFailureException();
@@ -106,10 +134,24 @@ void Menu::stopMusic() {
     }
 }
 
-void Menu::drawBackground(sf::RenderWindow &win) {
+void Menu::drawImage(sf::RenderWindow &win, int i) {
     sf::Texture texture;
-    if (!texture.loadFromImage(_image))
-        throw Error::FileContentFailureException();
+    if (i == 1) {
+        if (!texture.loadFromImage(_bg))
+            throw Error::FileContentFailureException();
+    }
+    if (i == 2) {
+        if (!texture.loadFromImage(_options))
+            throw Error::FileContentFailureException();
+    }
+    if (i == 3) {
+        if (!texture.loadFromImage(_lvlSelect))
+            throw Error::FileContentFailureException();
+    }
+    if (i == 4) {
+        if (!texture.loadFromImage(_wpSelect))
+            throw Error::FileContentFailureException();
+    }
     sf::Sprite sprite(texture);
     win.draw(sprite);
 }
@@ -171,6 +213,6 @@ void Menu::drawFps(sf::RenderWindow &win, bool isFps, int Fc) {
     win.draw(fpsText);
 }
 
-sf::Font Menu::getFont() const {
+const sf::Font Menu::getFont() const {
     return _font;
 }

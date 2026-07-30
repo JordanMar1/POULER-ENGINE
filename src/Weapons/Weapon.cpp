@@ -1,6 +1,12 @@
 #include "Weapon.hpp"
 #include "../Error/Error.hpp"
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/Graphics/Sprite.hpp>
+#include <SFML/Graphics/Texture.hpp>
 #include <iostream>
+#include <string>
+#include <vector>
 
 std::string get_field(const std::vector<std::string> &block, const std::string &key)
 {
@@ -49,6 +55,15 @@ Weapon::Weapon(std::vector<std::string> block, bool isDebug)
     try {
         name = get_field(block, "name");
         std::string sprite_path = get_field(block, "sprite");
+        std::string icon_path = get_field(block, "icon");
+        if (!wpText.loadFromFile(sprite_path) || !iconText.loadFromFile(icon_path)) {
+            if (isDebug)
+                std::cout << "WARNING: Weapon texture not loaded";
+        }
+        std::string iHeight = get_field(block, "icon_height");
+        iconHeight = iHeight.empty() ? 100 : std::stoi(iHeight);
+        std::string iWidth = get_field(block, "icon_height");
+        iconHeight = iWidth.empty() ? 350 : std::stoi(iWidth);
         std::string x_str = get_field(block, "x");
         x = x_str.empty() ? 800.f : std::stof(x_str);
         std::string y_str = get_field(block, "y");
@@ -132,4 +147,29 @@ static std::string get_field(char **block, const std::string &key)
             return std::string(block[i + 1]);
     }
     return "";
+}
+
+void Weapon::drawSelect(sf::RenderWindow &win, int x, int y, sf::Color tint = sf::Color::Transparent, bool isActual = false) {
+    try {
+        sf::Sprite weapon(iconText);
+        weapon.setPosition({(float)x, (float)y});
+        sf::Vector2u texSize = iconText.getSize();
+        if (isActual)
+            weapon.setScale({iconWidth  / (float)texSize.x, iconHeight / (float)texSize.y});
+        else
+            weapon.setScale({(iconWidth * 1.1f)  / (float)texSize.x, (iconHeight * 1.1f) / (float)texSize.y});
+        weapon.setColor(tint);
+        win.draw(weapon);
+    }
+    catch (const char *msg) {
+        std::cout << "WARNING: WEAPON ICON NOT FOUND for weapon " << name;
+    }
+}
+
+int Weapon::getIconHeight() const {
+    return iconHeight;
+}
+
+int Weapon::getIconWidth() const {
+    return iconWidth;
 }
