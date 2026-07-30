@@ -16,14 +16,17 @@ class Menu {
         void pushButton(std::vector<std::string> content, bool isDebug);
         void playMusic();
         void stopMusic();
-        void drawBackground(sf::RenderWindow &win);
+        void drawImage(sf::RenderWindow &win, int i);
         void drawButtons(sf::RenderWindow &win);
         void drawFps(sf::RenderWindow &win, bool isFps, int Fc);
         int checkButtonClick(sf::RenderWindow &win, sf::RectangleShape rect, int id, bool clicked);
         int checkButtons(sf::RenderWindow &win, bool clicked);
-        sf::Font getFont() const;
+        const sf::Font getFont() const;
     private:
-        sf::Image _image;
+        sf::Image _bg;
+        sf::Image _options;
+        sf::Image _lvlSelect;
+        sf::Image _wpSelect;
         std::optional<sf::Music> _music;
         sf::Font  _font;
         std::vector<MenuButton> _buttons;

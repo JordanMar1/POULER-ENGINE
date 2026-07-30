@@ -1,5 +1,6 @@
 #include "map.hpp"
 #include "mapContent.hpp"
+#include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Text.hpp>
 
 Map::Map() {
@@ -35,6 +36,8 @@ void Map::displayMaps(bool isDebug, int choosedLevel, sf::RenderWindow &win, con
         } else {
             text.setString("  " + levelName);
             text.setFillColor(sf::Color(150, 150, 150, 200));
+            text.setOutlineColor(sf::Color::Black);
+            text.setOutlineThickness(1.0f);
             text.setStyle(sf::Text::Regular);
         }
         sf::FloatRect bounds = text.getLocalBounds();

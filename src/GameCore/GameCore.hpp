@@ -27,9 +27,15 @@ class GameCore {
         void checkMenuEvents(bool isDebug);
         void checkOptionsEvents(bool isDebug);
         void checkLevelChoiceEvents(bool isDebug);
+        void checkWeaponChoiceEvents(bool isDebug);
         void runMenu(bool isDebug);
         void runOptions(bool isDebug);
         void runLevelChoice(bool isDebug);
+        void runWeaponChoice(bool isDebug);
+        void drawWeapons();
+        void toggleWeapon();
+        bool isToggledWeapon(int i);
+        void drawPlayButton();
         GameState _state = GameState::Menu;
         Binds _binds;
         std::unique_ptr<Window> _window;
@@ -38,4 +44,6 @@ class GameCore {
         std::unique_ptr<Player> _player;
         std::vector<Weapon> _weapons;
         int _choosedLevel = 0;
+        int _actualWeapon = 0;
+        std::vector<int> _selectedWeapons;
 };
