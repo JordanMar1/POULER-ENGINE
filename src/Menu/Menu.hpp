@@ -21,13 +21,16 @@ class Menu {
         void drawFps(sf::RenderWindow &win, bool isFps, int Fc);
         int checkButtonClick(sf::RenderWindow &win, sf::RectangleShape rect, int id, bool clicked);
         int checkButtons(sf::RenderWindow &win, bool clicked);
-        const sf::Font getFont() const;
+        const sf::Font getFont(int ind) const;
     private:
         sf::Image _bg;
         sf::Image _options;
         sf::Image _lvlSelect;
         sf::Image _wpSelect;
         std::optional<sf::Music> _music;
-        sf::Font  _font;
+        sf::Font  _menuFont;
+        sf::Font  _optFont = _menuFont;
+        sf::Font  _lvlFont = _menuFont;
+        sf::Font  _wpFont = _menuFont;
         std::vector<MenuButton> _buttons;
 };

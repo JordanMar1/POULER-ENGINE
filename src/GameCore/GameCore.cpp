@@ -155,7 +155,7 @@ void GameCore::drawPlayButton() {
     if (_actualWeapon == _weapons.size())
         button.setOutlineColor(sf::Color::Red);
     button.setOutlineThickness(2.f);
-    const sf::Font& font = _menu.get()->getFont();
+    const sf::Font& font = _menu.get()->getFont(4);
     sf::Text text(font, "Play", 24);
     text.setFillColor(sf::Color::Black);
     sf::FloatRect textBounds = text.getLocalBounds();
@@ -226,7 +226,7 @@ void GameCore::runOptions(bool isDebug) {
         _window.get()->getWindow().clear();
         _menu.get()->drawImage(_window.get()->getWindow(), 2);
         _menu.get()->drawFps(_window.get()->getWindow(), _window.get()->getFps(), static_cast<int>(smoothedFps));
-        _binds.displayBinds(_window.get()->getWindow(), _menu.get()->getFont());
+        _binds.displayBinds(_window.get()->getWindow(), _menu.get()->getFont(2));
         _window.get()->getWindow().display();
     }
 }
@@ -271,7 +271,7 @@ void GameCore::runLevelChoice(bool isDebug) {
         _window.get()->getWindow().clear();
         _menu.get()->drawImage(_window.get()->getWindow(), 3);
         _menu.get()->drawFps(_window.get()->getWindow(), _window.get()->getFps(), static_cast<int>(smoothedFps));
-        _map.get()->displayMaps(isDebug, _choosedLevel, _window.get()->getWindow(), _menu.get()->getFont());
+        _map.get()->displayMaps(isDebug, _choosedLevel, _window.get()->getWindow(), _menu.get()->getFont(3));
         _window.get()->getWindow().display();
     }
 }

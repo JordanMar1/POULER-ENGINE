@@ -60,10 +60,37 @@ Menu::Menu(std::vector<std::string> content, bool isDebug)
                 throw Error::FileFailureException();
             }
         }
-        if (content[i].compare("font") == 0 && i + 1 < content.size()) {
+        if (content[i].compare("menu_font") == 0 && i + 1 < content.size()) {
             if (isDebug)
-                std::cout << "BACKGROUND FOUND : " << content[i + 1] << std::endl;
-            if (!_font.openFromFile(content[i + 1])) {
+                std::cout << "MENU FONT FOUND : " << content[i + 1] << std::endl;
+            if (!_menuFont.openFromFile(content[i + 1])) {
+                if (isDebug)
+                    std::cerr << "Unable to load Menu's font" << std::endl;
+                throw Error::FileFailureException();
+            }
+        }
+        if (content[i].compare("options_font") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "OPTIONS FONT FOUND : " << content[i + 1] << std::endl;
+            if (!_optFont.openFromFile(content[i + 1])) {
+                if (isDebug)
+                    std::cerr << "Unable to load Menu's font" << std::endl;
+                throw Error::FileFailureException();
+            }
+        }
+        if (content[i].compare("weapon_choice_font") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "WEAPON SELECT FONT FOUND : " << content[i + 1] << std::endl;
+            if (!_wpFont.openFromFile(content[i + 1])) {
+                if (isDebug)
+                    std::cerr << "Unable to load Menu's font" << std::endl;
+                throw Error::FileFailureException();
+            }
+        }
+        if (content[i].compare("level_choice_font") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "LEVEL SELECT FONT FOUND : " << content[i + 1] << std::endl;
+            if (!_lvlFont.openFromFile(content[i + 1])) {
                 if (isDebug)
                     std::cerr << "Unable to load Menu's font" << std::endl;
                 throw Error::FileFailureException();
@@ -164,7 +191,7 @@ void Menu::drawButtons(sf::RenderWindow &win) {
         rect.setScale(_buttons[i].scale);
         rect.setFillColor(_buttons[i]._color);
         win.draw(rect);
-        sf::Text text(_font);
+        sf::Text text(_menuFont);
         text.setString(_buttons[i]._text);
         text.setCharacterSize(_buttons[i]._textSize);
         text.setFillColor(_buttons[i]._textColor);
@@ -206,13 +233,20 @@ int Menu::checkButtons(sf::RenderWindow &win, bool clicked) {
 void Menu::drawFps(sf::RenderWindow &win, bool isFps, int Fc) {
     if (!isFps)
         return;
-    sf::Text fpsText(_font, "FPS: ", 20);
+    sf::Text fpsText(_menuFont, "FPS: ", 20);
     fpsText.setString("FPS: " + std::to_string(Fc));
     fpsText.setFillColor(sf::Color::Green);
     fpsText.setPosition({10, 10});
     win.draw(fpsText);
 }
 
-const sf::Font Menu::getFont() const {
-    return _font;
+const sf::Font Menu::getFont(int ind) const {
+    if (ind == 1)
+        return _menuFont;
+    if (ind == 2)
+        return _optFont;
+    if (ind == 3)
+        return _lvlFont;
+    else
+        return _wpFont;
 }
