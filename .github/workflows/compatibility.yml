@@ -54,7 +54,8 @@ jobs:
         git clone --branch 3.0.0 --depth 1 https://github.com/SFML/SFML.git C:\sfml
         cmake -S C:\sfml -B C:\sfml\build ^
           -DBUILD_SHARED_LIBS=ON ^
-          -DINSTALL_MANPAGES=OFF
+          -DINSTALL_MANPAGES=OFF ^
+          -DCMAKE_POLICY_VERSION_MINIMUM=3.5
         cmake --build C:\sfml\build --config Release --target install
 
     - name: Configure
