@@ -16,6 +16,14 @@ do_fclean() {
 	clear
 }
 
+do_format() {
+    find src -regex '.*\.\(c\|cpp\|h\|hpp\)' | xargs clang-format -i
+}
+
+do_check_format() {
+    find src -regex '.*\.\(c\|cpp\|h\|hpp\)' | xargs clang-format --dry-run --Werror
+}
+
 do_re() {
 	do_fclean
 	do_all
@@ -34,6 +42,12 @@ case "$1" in
 	re)
 		do_re
 		;;
+	format)
+        do_format
+        ;;
+	check)
+        do_check_format
+        ;;
 	*)
 		echo "Usage: $0 {all|clean|fclean|re}"
 		exit 1
