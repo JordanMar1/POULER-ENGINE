@@ -91,7 +91,7 @@ std::string Binds::valueToDisplayString(const BindValue &v)
     return mouseWheelToString(std::get<sf::Mouse::Wheel>(v));
 }
 
-void Binds::displayBinds(sf::RenderWindow &win, sf::Font font)
+void Binds::displayBinds(sf::RenderWindow &win, sf::Font font, sf::Color color, sf::Color ol, float osize, sf::Color sColor, sf::Color sOl, float sOsize)
 {
     const float startX = 50.f;
     const float startY = 50.f;
@@ -107,15 +107,15 @@ void Binds::displayBinds(sf::RenderWindow &win, sf::Font font)
             oss << valueToDisplayString(_entries[i].value);
         sf::Text text(font, oss.str(), charSize);
         text.setPosition({startX, yPos});
-        text.setFillColor(i == _selected ? sf::Color::Yellow : sf::Color::White);
-        text.setOutlineColor(i == _selected ? sf::Color::Yellow : sf::Color::Black);
-        text.setOutlineThickness(1.0f);
+        text.setFillColor(i == _selected ? sColor : color);
+        text.setOutlineColor(i == _selected ? sOl : ol);
+        text.setOutlineThickness(i == _selected ?  sOsize: osize);
         win.draw(text);
     }
 
     sf::Text help(font, "Haut/Bas : naviguer | Entree : modifier | Echap : annuler", charSize - 4);
     help.setPosition({startX, startY + static_cast<float>(_entries.size()) * lineSpacing + 20.f});
-    help.setFillColor(sf::Color(180, 180, 180));
+    help.setFillColor(color);
     help.setOutlineColor(sf::Color::Black);
     help.setOutlineThickness(1.0f);
     win.draw(help);
@@ -123,13 +123,11 @@ void Binds::displayBinds(sf::RenderWindow &win, sf::Font font)
 
 void Binds::handleEvent(const sf::Event &event)
 {
-    // --- Mode capture : on attend une touche/bouton/molette ---
     if (_rebindIndex.has_value()) {
         BindEntry &entry = _entries[*_rebindIndex];
-
         if (const auto *key = event.getIf<sf::Event::KeyPressed>()) {
             if (key->code == sf::Keyboard::Key::Escape) {
-                _rebindIndex.reset(); // annule le rebind
+                _rebindIndex.reset();
                 return;
             }
             if (std::holds_alternative<sf::Keyboard::Key>(entry.value)) {
@@ -154,8 +152,6 @@ void Binds::handleEvent(const sf::Event &event)
         }
         return;
     }
-
-    // --- Mode navigation dans le menu ---
     if (const auto *key = event.getIf<sf::Event::KeyPressed>()) {
         if (key->code == sf::Keyboard::Key::Up)
             _selected = (_selected == 0) ? _entries.size() - 1 : _selected - 1;
@@ -202,8 +198,7 @@ void Binds::load(const std::string &path)
 {
     std::ifstream file(path);
     if (!file.is_open())
-        return; // garde les valeurs par défaut
-
+        return;
     std::string line;
     while (std::getline(file, line)) {
         auto sep = line.find('=');

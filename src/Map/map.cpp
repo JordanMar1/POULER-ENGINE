@@ -17,7 +17,7 @@ mapContent& Map::getMap(int id) {
     return mapContents[id];
 }
 
-void Map::displayMaps(bool isDebug, int choosedLevel, sf::RenderWindow &win, const sf::Font font) {
+void Map::displayMaps(bool isDebug, int choosedLevel, sf::RenderWindow &win, const sf::Font font, sf::Color color, sf::Color ol, float osize, sf::Color sColor, sf::Color sBColor, float sBColorS) {
     int nbMaps = static_cast<int>(mapContents.size());
     if (nbMaps == 0)
         return;
@@ -31,13 +31,15 @@ void Map::displayMaps(bool isDebug, int choosedLevel, sf::RenderWindow &win, con
         std::string levelName = mapContents[i]._name;
         if (i == choosedLevel) {
             text.setString("> " + levelName);
-            text.setFillColor(sf::Color(240, 200, 50));
-            text.setStyle(sf::Text::Bold);
+            text.setFillColor(sColor);
+            text.setOutlineColor(sBColor);
+            text.setOutlineThickness(sBColorS);
+            text.setStyle(sf::Text::Regular);
         } else {
             text.setString("  " + levelName);
-            text.setFillColor(sf::Color(150, 150, 150, 200));
-            text.setOutlineColor(sf::Color::Black);
-            text.setOutlineThickness(1.0f);
+            text.setFillColor(color);
+            text.setOutlineColor(ol);
+            text.setOutlineThickness(osize);
             text.setStyle(sf::Text::Regular);
         }
         sf::FloatRect bounds = text.getLocalBounds();
