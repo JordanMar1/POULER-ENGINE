@@ -51,3 +51,11 @@ mapContent::mapContent(std::vector<std::string> content, bool isDebug) {
         }
     }
 }
+
+void mapContent::playMusic() {
+    if (_music) {
+        _music->setLooping(true);
+        _music->play();
+        return;
+    }
+}

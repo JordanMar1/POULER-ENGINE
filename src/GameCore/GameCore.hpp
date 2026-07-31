@@ -26,6 +26,8 @@ class GameCore {
     void runOptions(bool isDebug);
     void runLevelChoice(bool isDebug);
     void runWeaponChoice(bool isDebug);
+    void runGame(bool isDebug);
+    void drawRaycast();
     void drawWeapons();
     void toggleWeapon();
     bool isToggledWeapon(int i);
@@ -40,4 +42,7 @@ class GameCore {
     int _choosedLevel = 0;
     int _actualWeapon = 0;
     std::vector<int> _selectedWeapons;
+    static constexpr float FOV = 1.0472f;
+    static constexpr int RAY_COUNT = 320;
+    static constexpr float MAX_DEPTH = 20.0f;
 };
