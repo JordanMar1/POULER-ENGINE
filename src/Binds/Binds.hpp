@@ -18,7 +18,7 @@ class Binds {
 public:
     Binds();
 
-    void displayBinds(sf::RenderWindow &win, sf::Font font, sf::Color color, sf::Color ol, float osize);
+    void displayBinds(sf::RenderWindow &win, sf::Font font, sf::Color color, sf::Color ol, float osize, sf::Color sColor, sf::Color sOl, float sOsize);
     void handleEvent(const sf::Event &event);
     bool isRebinding() const { return _rebindIndex.has_value(); }
     void save(const std::string &path = "binds.cfg") const;

@@ -91,7 +91,7 @@ std::string Binds::valueToDisplayString(const BindValue &v)
     return mouseWheelToString(std::get<sf::Mouse::Wheel>(v));
 }
 
-void Binds::displayBinds(sf::RenderWindow &win, sf::Font font, sf::Color color, sf::Color ol, float osize)
+void Binds::displayBinds(sf::RenderWindow &win, sf::Font font, sf::Color color, sf::Color ol, float osize, sf::Color sColor, sf::Color sOl, float sOsize)
 {
     const float startX = 50.f;
     const float startY = 50.f;
@@ -107,9 +107,9 @@ void Binds::displayBinds(sf::RenderWindow &win, sf::Font font, sf::Color color, 
             oss << valueToDisplayString(_entries[i].value);
         sf::Text text(font, oss.str(), charSize);
         text.setPosition({startX, yPos});
-        text.setFillColor(i == _selected ? sf::Color::Yellow : color);
-        text.setOutlineColor(i == _selected ? sf::Color::Black : ol);
-        text.setOutlineThickness(osize);
+        text.setFillColor(i == _selected ? sColor : color);
+        text.setOutlineColor(i == _selected ? sOl : ol);
+        text.setOutlineThickness(i == _selected ?  sOsize: osize);
         win.draw(text);
     }
 

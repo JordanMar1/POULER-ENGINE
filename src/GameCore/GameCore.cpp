@@ -42,7 +42,7 @@ GameCore::~GameCore() {
 void GameCore::run(bool isDebug)
 {
     _binds.load();
-    while (_window.get()->getWindow().isOpen() && _state != GameState::Exit) {
+    while (_window->getWindow().isOpen() && _state != GameState::Exit) {
         switch (_state) {
             case GameState::Menu:
                 runMenu(isDebug);
@@ -84,9 +84,9 @@ void GameCore::toggleWeapon() {
 }
 
 void GameCore::checkWeaponChoiceEvents(bool isDebug) {
-    while (const std::optional event = _window.get()->getWindow().pollEvent()) {
+    while (const std::optional event = _window->getWindow().pollEvent()) {
         if (event->is<sf::Event::Closed>()) {
-            _window.get()->getWindow().close();
+            _window->getWindow().close();
             _state = GameState::Exit;
             continue;
         }
@@ -133,7 +133,7 @@ void GameCore::drawWeapons() {
     int x = 50;
     int y = 50;
     for (int i = 0; i < _weapons.size(); i++) {
-        _weapons[i].drawSelect(_window.get()->getWindow(), x, y, isToggledWeapon(i) ? sf::Color::Red : sf::Color::White, i == _actualWeapon);
+        _weapons[i].drawSelect(_window->getWindow(), x, y, isToggledWeapon(i) ? sf::Color::Red : sf::Color::White, i == _actualWeapon);
         if (i % 5 == 0 && i != 0) {
             y+=50 + _weapons[i].getIconHeight();
             x=50;
@@ -143,7 +143,7 @@ void GameCore::drawWeapons() {
 }
 
 void GameCore::drawPlayButton() {
-    sf::Vector2u windowSize = _window.get()->getWindow().getSize();
+    sf::Vector2u windowSize = _window->getWindow().getSize();
 
     float buttonWidth = 150.f;
     float buttonHeight = 60.f;
@@ -155,16 +155,16 @@ void GameCore::drawPlayButton() {
     if (_actualWeapon == _weapons.size())
         button.setOutlineColor(sf::Color::Red);
     button.setOutlineThickness(2.f);
-    const sf::Font& font = _menu.get()->getFont(4);
+    const sf::Font& font = _menu->getFont(4);
     sf::Text text(font, "Play", 24);
-    text.setFillColor(_menu.get()->getColor(4));
-    text.setOutlineColor(_menu.get()->getBColor(4));
-    text.setOutlineThickness(_menu.get()->getBSize(4));
+    text.setFillColor(_menu->getColor(4));
+    text.setOutlineColor(_menu->getBColor(4));
+    text.setOutlineThickness(_menu->getBSize(4));
     sf::FloatRect textBounds = text.getLocalBounds();
     text.setOrigin(sf::Vector2f(textBounds.position.x + textBounds.size.x / 2.f, textBounds.position.y + textBounds.size.y / 2.f));
     text.setPosition(sf::Vector2f(buttonPos.x + buttonWidth / 2.f, buttonPos.y + buttonHeight / 2.f));
-    _window.get()->getWindow().draw(button);
-    _window.get()->getWindow().draw(text);
+    _window->getWindow().draw(button);
+    _window->getWindow().draw(text);
 }
 
 void GameCore::runWeaponChoice(bool isDebug) {
@@ -172,27 +172,29 @@ void GameCore::runWeaponChoice(bool isDebug) {
     float smoothedFps = 0.f;
     const float smoothing = 0.9f;
 
-    while (_window.get()->getWindow().isOpen() && _state == GameState::WeaponChoice) {
+    _menu->stopMusic();
+    _menu->playMusic(4);
+    while (_window->getWindow().isOpen() && _state == GameState::WeaponChoice) {
         sf::Time dt = fpsClock.restart();
         float currentFps = 1.f / dt.asSeconds();
         smoothedFps = smoothing * smoothedFps + (1.f - smoothing) * currentFps;
         checkWeaponChoiceEvents(isDebug);
-        _window.get()->getWindow().clear();
-        _menu.get()->drawImage(_window.get()->getWindow(), 4);
-        _menu.get()->drawFps(_window.get()->getWindow(), _window.get()->getFps(), static_cast<int>(smoothedFps));
+        _window->getWindow().clear();
+        _menu->drawImage(_window->getWindow(), 4);
+        _menu->drawFps(_window->getWindow(), _window->getFps(), static_cast<int>(smoothedFps));
         drawWeapons();
         drawPlayButton();
-        _window.get()->getWindow().display();
+        _window->getWindow().display();
     }
 }
 
 
 //OPTIONS'S LOOP
 void GameCore::checkOptionsEvents(bool isDebug) {
-    while (const std::optional event = _window.get()->getWindow().pollEvent()) {
+    while (const std::optional event = _window->getWindow().pollEvent()) {
         if (event->is<sf::Event::Closed>()) {
             _binds.save();
-            _window.get()->getWindow().close();
+            _window->getWindow().close();
             _state = GameState::Exit;
             continue;
         }
@@ -215,29 +217,30 @@ void GameCore::checkOptionsEvents(bool isDebug) {
 }
 
 void GameCore::runOptions(bool isDebug) {
-    _menu.get()->stopMusic();
+    _menu->stopMusic();
+    _menu->playMusic(2);
     sf::Clock fpsClock;
     float smoothedFps = 0.f;
     const float smoothing = 0.9f;
 
-    while (_window.get()->getWindow().isOpen() && _state == GameState::Options) {
+    while (_window->getWindow().isOpen() && _state == GameState::Options) {
         sf::Time dt = fpsClock.restart();
         float currentFps = 1.f / dt.asSeconds();
         smoothedFps = smoothing * smoothedFps + (1.f - smoothing) * currentFps;
         checkOptionsEvents(isDebug);
-        _window.get()->getWindow().clear();
-        _menu.get()->drawImage(_window.get()->getWindow(), 2);
-        _menu.get()->drawFps(_window.get()->getWindow(), _window.get()->getFps(), static_cast<int>(smoothedFps));
-        _binds.displayBinds(_window.get()->getWindow(), _menu.get()->getFont(2), _menu.get()->getColor(2), _menu.get()->getBColor(2), _menu.get()->getBSize(2));
-        _window.get()->getWindow().display();
+        _window->getWindow().clear();
+        _menu->drawImage(_window->getWindow(), 2);
+        _menu->drawFps(_window->getWindow(), _window->getFps(), static_cast<int>(smoothedFps));
+        _binds.displayBinds(_window->getWindow(), _menu->getFont(2), _menu->getColor(2), _menu->getBColor(2), _menu->getBSize(2), _menu->getColor(6), _menu->getBColor(6), _menu->getBSize(6));
+        _window->getWindow().display();
     }
 }
 
 //LEVEL CHOICE'S LOOP
 void GameCore::checkLevelChoiceEvents(bool isDebug) {
-    while (const std::optional event = _window.get()->getWindow().pollEvent()) {
+    while (const std::optional event = _window->getWindow().pollEvent()) {
         if (event->is<sf::Event::Closed>()) {
-            _window.get()->getWindow().close();
+            _window->getWindow().close();
             _state = GameState::Exit;
         }
         if (const auto *key = event->getIf<sf::Event::KeyPressed>()) {
@@ -248,7 +251,7 @@ void GameCore::checkLevelChoiceEvents(bool isDebug) {
             if (key->code == sf::Keyboard::Key::Up)
                 _choosedLevel = (_choosedLevel == 0) ? _map->getNbLvl() - 1 : _choosedLevel - 1;
             if (key->code == sf::Keyboard::Key::Down)
-                _choosedLevel = (_choosedLevel + 1) % _map.get()->getNbLvl();
+                _choosedLevel = (_choosedLevel + 1) % _map->getNbLvl();
             if (key->code == sf::Keyboard::Key::Enter)
                 _state = GameState::WeaponChoice;
             if (key->code == sf::Keyboard::Key::Escape) {
@@ -260,21 +263,22 @@ void GameCore::checkLevelChoiceEvents(bool isDebug) {
 }
 
 void GameCore::runLevelChoice(bool isDebug) {
-    _menu.get()->stopMusic();
+    _menu->stopMusic();
+    _menu->playMusic(3);
     sf::Clock fpsClock;
     float smoothedFps = 0.f;
     const float smoothing = 0.9f;
 
-    while (_window.get()->getWindow().isOpen() && _state == GameState::LevelChoice) {
+    while (_window->getWindow().isOpen() && _state == GameState::LevelChoice) {
         sf::Time dt = fpsClock.restart();
         float currentFps = 1.f / dt.asSeconds();
         smoothedFps = smoothing * smoothedFps + (1.f - smoothing) * currentFps;
         checkLevelChoiceEvents(isDebug);
-        _window.get()->getWindow().clear();
-        _menu.get()->drawImage(_window.get()->getWindow(), 3);
+        _window->getWindow().clear();
+        _menu->drawImage(_window->getWindow(), 3);
         _menu->drawFps(_window->getWindow(), _window->getFps(), static_cast<int>(smoothedFps));
-        _map->displayMaps(isDebug, _choosedLevel, _window->getWindow(), _menu->getFont(3), _menu->getColor(3), _menu->getBColor(3), _menu.get()->getBSize(3), _menu->getColor(5), _menu->getBColor(5), _menu->getBSize(5));
-        _window.get()->getWindow().display();
+        _map->displayMaps(isDebug, _choosedLevel, _window->getWindow(), _menu->getFont(3), _menu->getColor(3), _menu->getBColor(3), _menu->getBSize(3), _menu->getColor(5), _menu->getBColor(5), _menu->getBSize(5));
+        _window->getWindow().display();
     }
 }
 
@@ -282,9 +286,9 @@ void GameCore::runLevelChoice(bool isDebug) {
 void GameCore::checkMenuEvents(bool isDebug)
 {
     bool clicked = false;
-    while (const std::optional event = _window.get()->getWindow().pollEvent()) {
+    while (const std::optional event = _window->getWindow().pollEvent()) {
         if (event->is<sf::Event::Closed>()) {
-            _window.get()->getWindow().close();
+            _window->getWindow().close();
             _state = GameState::Exit;
         }
         if (const auto *key = event->getIf<sf::Event::KeyPressed>()) {
@@ -299,11 +303,11 @@ void GameCore::checkMenuEvents(bool isDebug)
         }
     }
 
-    int res = _menu.get()->checkButtons(_window.get()->getWindow(), clicked);
+    int res = _menu->checkButtons(_window->getWindow(), clicked);
     switch (res) {
         case 3:
             _state = GameState::Exit;
-            _window.get()->getWindow().close();
+            _window->getWindow().close();
             break;
         case 2:
             _state = GameState::Options;
@@ -318,21 +322,22 @@ void GameCore::checkMenuEvents(bool isDebug)
 
 void GameCore::runMenu(bool isDebug)
 {
-    _menu.get()->playMusic();
+    _menu->stopMusic();
+    _menu->playMusic(1);
     sf::Clock fpsClock;
     float smoothedFps = 0.f;
     const float smoothing = 0.9f;
 
-    while (_window.get()->getWindow().isOpen() && _state == GameState::Menu) {
+    while (_window->getWindow().isOpen() && _state == GameState::Menu) {
         sf::Time dt = fpsClock.restart();
         float currentFps = 1.f / dt.asSeconds();
         smoothedFps = smoothing * smoothedFps + (1.f - smoothing) * currentFps;
 
         checkMenuEvents(isDebug);
-        _window.get()->getWindow().clear();
-        _menu.get()->drawImage(_window.get()->getWindow(), 1);
-        _menu.get()->drawButtons(_window.get()->getWindow());
-        _menu.get()->drawFps(_window.get()->getWindow(), _window.get()->getFps(), static_cast<int>(smoothedFps));
-        _window.get()->getWindow().display();
+        _window->getWindow().clear();
+        _menu->drawImage(_window->getWindow(), 1);
+        _menu->drawButtons(_window->getWindow());
+        _menu->drawFps(_window->getWindow(), _window->getFps(), static_cast<int>(smoothedFps));
+        _window->getWindow().display();
     }
 }
