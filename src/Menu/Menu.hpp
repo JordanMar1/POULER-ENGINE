@@ -25,6 +25,7 @@ class Menu {
         const sf::Font getFont(int ind) const;
         const sf::Color getColor(int ind) const;
         const sf::Color getBColor(int ind) const;
+        const float getBSize(int ind) const;
     private:
         void setupColors(std::vector<std::string>, bool isDebug);
         sf::Image _bg;
@@ -42,5 +43,11 @@ class Menu {
         sf::Color _weaponsBColor = sf::Color::Black;
         sf::Color _levelColor = sf::Color::White;
         sf::Color _levelBColor = sf::Color::Black;
+        sf::Color _selectedLColor = sf::Color::Red;
+        sf::Color _selectedLBColor = sf::Color::Black;
+        float _optionsBSize = 1.0f;
+        float _weaponsBSize = 1.0f;
+        float _levelBSize = 1.0f;
+        float _selectedLBSize = 1.0f;
         std::vector<MenuButton> _buttons;
 };

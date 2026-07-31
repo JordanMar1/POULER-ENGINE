@@ -257,8 +257,21 @@ const sf::Color Menu::getColor(int ind) const {
         return _optionsColor;
     if (ind == 3)
         return _levelColor;
-    else
+    if (ind == 4)
         return _weaponsColor;
+    else
+        return _selectedLColor;
+}
+
+const float Menu::getBSize(int ind) const {
+    if (ind == 2)
+        return _optionsBSize;
+    if (ind == 3)
+        return _levelBSize;
+    if (ind == 4)
+        return _weaponsBSize;
+    else
+        return _selectedLBSize;
 }
 
 const sf::Color Menu::getBColor(int ind) const {
@@ -266,8 +279,10 @@ const sf::Color Menu::getBColor(int ind) const {
         return _optionsBColor;
     if (ind == 3)
         return _levelBColor;
-    else
+    if (ind == 4)
         return _weaponsBColor;
+    else
+        return _selectedLBColor;
 }
 
 void Menu::setupColors(std::vector<std::string> content, bool isDebug) {
@@ -362,6 +377,56 @@ void Menu::setupColors(std::vector<std::string> content, bool isDebug) {
             if (isDebug)
                 std::cout << "Weapon Select text Color blue : " << content[i + 1] << std::endl;
             _optionsBColor.b = std::atoi(content[i + 1].c_str());
+        }
+        if (content[i].compare("options_text_o_size") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "Options text outline Size : " << content[i + 1] << std::endl;
+            _optionsBSize = std::atof(content[i + 1].c_str());
+        }
+        if (content[i].compare("level_select_text_o_size") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "Level select text outline Size : " << content[i + 1] << std::endl;
+            _levelBSize = std::atof(content[i + 1].c_str());
+        }
+        if (content[i].compare("weapon_select_text_o_size") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "Level select text outline Size : " << content[i + 1] << std::endl;
+            _weaponsBSize = std::atof(content[i + 1].c_str());
+        }
+        if (content[i].compare("selected_lvl_r") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "Weapon Select text Color red : " << content[i + 1] << std::endl;
+            _selectedLColor.r = std::atoi(content[i + 1].c_str());
+        }
+        if (content[i].compare("selected_lvl_g") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "Weapon Select text Color green : " << content[i + 1] << std::endl;
+            _selectedLColor.g = std::atoi(content[i + 1].c_str());
+        }
+        if (content[i].compare("selected_lvl_b") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "Weapon Select text Color blue : " << content[i + 1] << std::endl;
+            _selectedLColor.b = std::atoi(content[i + 1].c_str());
+        }
+        if (content[i].compare("selected_lvl_or") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "Weapon Select text Color red : " << content[i + 1] << std::endl;
+            _selectedLBColor.r = std::atoi(content[i + 1].c_str());
+        }
+        if (content[i].compare("selected_lvl_og") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "Weapon Select text Color green : " << content[i + 1] << std::endl;
+            _selectedLBColor.g = std::atoi(content[i + 1].c_str());
+        }
+        if (content[i].compare("selected_lvl_ob") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "Weapon Select text Color blue : " << content[i + 1] << std::endl;
+            _selectedLBColor.b = std::atoi(content[i + 1].c_str());
+        }
+        if (content[i].compare("selected_lvl_o_size") == 0 && i + 1 < content.size()) {
+            if (isDebug)
+                std::cout << "Selected level Size : " << content[i + 1] << std::endl;
+            _selectedLBSize = std::atof(content[i + 1].c_str());
         }
     }
 }
