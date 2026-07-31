@@ -12,7 +12,7 @@
 
 class Weapon {
   public:
-    Weapon(std::vector<std::string> block, bool isDebug);
+    Weapon(const std::vector<std::string>& block, bool isDebug);
     ~Weapon() = default;
     void drawSelect(sf::RenderWindow& win, int x, int y, sf::Color tint, bool isActual);
     int getIconWidth() const;

@@ -29,6 +29,13 @@ do_re() {
 	do_all
 }
 
+do_cppcheck() {
+    cppcheck --enable=warning,performance,portability \
+      --suppress=missingIncludeSystem \
+      $INCLUDES \
+      src/
+}
+
 case "$1" in
 	""|all)
 		do_all
@@ -46,6 +53,10 @@ case "$1" in
         do_format
         ;;
 	check)
+        do_check_format
+        do_cppcheck
+        ;;
+    check-format)
         do_check_format
         ;;
 	*)

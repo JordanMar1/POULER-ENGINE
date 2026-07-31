@@ -49,6 +49,6 @@ GameData::~GameData() {
     _GameArray.clear();
 }
 
-std::vector<std::vector<std::string>> GameData::getGameArray() const {
-    return _GameArray;
+const std::vector<std::vector<std::string>> GameData::getGameArray() const {
+    return (const std::vector<std::vector<std::string>>)_GameArray;
 }

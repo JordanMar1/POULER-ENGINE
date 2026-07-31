@@ -92,23 +92,6 @@ std::string mouseWheelToString(sf::Mouse::Wheel wheel) {
 }
 
 Binds::Binds() {
-    _entries = {
-        {"Avancer", "forward", sf::Keyboard::Key::Z},
-        {"Reculer", "backward", sf::Keyboard::Key::S},
-        {"Gauche", "left", sf::Keyboard::Key::Q},
-        {"Droite", "right", sf::Keyboard::Key::D},
-        {"S'accroupir", "crouch", sf::Keyboard::Key::LControl},
-        {"Pencher Gauche", "leanLeft", sf::Keyboard::Key::A},
-        {"Pencher Droite", "leanRight", sf::Keyboard::Key::E},
-        {"Tirer", "shoot", sf::Keyboard::Key::Space},
-        {"Sprint", "sprint", sf::Keyboard::Key::LShift},
-        {"Viser", "aim", sf::Mouse::Button::Right},
-        {"Tirer (souris)", "shootMouse", sf::Mouse::Button::Left},
-        {"Verifier munitions", "checkAmmo", sf::Keyboard::Key::R},
-        {"Arme suivante", "nextWeapon", sf::Keyboard::Key::E},
-        {"Arme precedente", "prevWeapon", sf::Keyboard::Key::A},
-        {"Changement rapide", "fastWeapon", sf::Mouse::Wheel::Vertical},
-    };
     load();
 }
 

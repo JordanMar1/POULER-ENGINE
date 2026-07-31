@@ -3,7 +3,6 @@
 #include "iostream"
 
 ErrorHandler::ErrorHandler(int argc, char* argv[]) {
-    fp = "maps/example.wac";
     db = false;
 
     if (argc > 3)
@@ -18,7 +17,7 @@ ErrorHandler::ErrorHandler(int argc, char* argv[]) {
                          "  Show this help message\n";
             exit(0);
         } else {
-            fp = argv[1];
+            _fp = argv[1];
         }
     }
     if (argc == 3) {
@@ -26,10 +25,10 @@ ErrorHandler::ErrorHandler(int argc, char* argv[]) {
         std::string arg2 = argv[2];
         if (arg1.compare("-d") == 0 || arg1.compare("--debug") == 0) {
             db = true;
-            fp = arg2;
+            _fp = arg2;
         } else if (arg2.compare("-d") == 0 || arg2.compare("--debug") == 0) {
             db = true;
-            fp = arg1;
+            _fp = arg1;
         } else {
             throw Error::FlagFailureException();
         }
@@ -38,11 +37,11 @@ ErrorHandler::ErrorHandler(int argc, char* argv[]) {
 
 ErrorHandler::~ErrorHandler() {
     db = false;
-    fp.clear();
+    _fp.clear();
 }
 
-std::string ErrorHandler::getFilepath() const {
-    return fp;
+const std::string ErrorHandler::getFilepath() const {
+    return (const std::string)_fp;
 }
 
 bool ErrorHandler::getDebug() const {

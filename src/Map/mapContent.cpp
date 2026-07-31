@@ -5,7 +5,6 @@
 #include <vector>
 
 mapContent::mapContent(std::vector<std::string> content, bool isDebug) {
-    _music = std::make_unique<sf::Music>();
     std::string msName;
     for (int i = 1; i < content.size(); i++) {
         if (content[i].compare("name") == 0 && i + 1 < content.size())

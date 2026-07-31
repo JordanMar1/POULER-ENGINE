@@ -49,7 +49,7 @@ static std::vector<std::pair<int, int>> parse_anim_frames(const std::string& s) 
     return frames;
 }
 
-Weapon::Weapon(std::vector<std::string> block, bool isDebug) {
+Weapon::Weapon(const std::vector<std::string>& block, bool isDebug) {
     try {
         name = get_field(block, "name");
         std::string sprite_path = get_field(block, "sprite");

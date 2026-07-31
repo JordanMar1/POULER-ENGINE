@@ -13,7 +13,7 @@ enum class GameState { Menu, Options, LevelChoice, WeaponChoice, Playing, Exit }
 
 class GameCore {
   public:
-    GameCore(GameData gamedata, bool isDebug);
+    GameCore(const GameData& gamedata, bool isDebug);
     ~GameCore();
     void run(bool isDebug);
 
