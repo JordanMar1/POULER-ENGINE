@@ -5,8 +5,7 @@
 #include <string>
 #include <vector>
 
-void GameData::setupGameArray(std::ifstream &file)
-{
+void GameData::setupGameArray(std::ifstream& file) {
     std::stringstream buffer;
     buffer << file.rdbuf();
     std::string file_content = buffer.str();
@@ -15,21 +14,16 @@ void GameData::setupGameArray(std::ifstream &file)
     std::vector<std::vector<std::string>> gameArr;
     std::stringstream first_split(file_content);
     std::string block;
-    while (std::getline(first_split, block, '#'))
-    {
+    while (std::getline(first_split, block, '#')) {
         std::vector<std::string> row;
         std::string current;
-        for (char c : block)
-        {
-            if (c == ':' || c == '\n')
-            {
-                if (!current.empty())
-                {
+        for (char c : block) {
+            if (c == ':' || c == '\n') {
+                if (!current.empty()) {
                     row.push_back(current);
                     current.clear();
                 }
-            }
-            else if (c != '\r')
+            } else if (c != '\r')
                 current += c;
         }
         if (!current.empty())
@@ -41,12 +35,11 @@ void GameData::setupGameArray(std::ifstream &file)
     _GameArray = gameArr;
 }
 
-GameData::GameData(std::string filepath)
-{
+GameData::GameData(std::string filepath) {
     std::ifstream file(filepath);
 
     if (!file.is_open()) {
-        throw::Error::FileFailureException();
+        throw ::Error::FileFailureException();
     }
     setupGameArray(file);
     file.close();
@@ -56,7 +49,6 @@ GameData::~GameData() {
     _GameArray.clear();
 }
 
-std::vector<std::vector<std::string>> GameData::getGameArray() const
-{
+std::vector<std::vector<std::string>> GameData::getGameArray() const {
     return _GameArray;
 }

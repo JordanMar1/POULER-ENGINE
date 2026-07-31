@@ -4,8 +4,7 @@
 #include <string>
 #include <vector>
 
-mapContent::mapContent(std::vector<std::string> content, bool isDebug)
-{
+mapContent::mapContent(std::vector<std::string> content, bool isDebug) {
     _music = std::make_unique<sf::Music>();
     std::string msName;
     for (int i = 1; i < content.size(); i++) {
@@ -26,9 +25,9 @@ mapContent::mapContent(std::vector<std::string> content, bool isDebug)
         if (content[i].compare("heatmap") == 0) {
             while (content[i + 1] != "end" && i + 1 < content.size()) {
                 std::vector<int> line;
-                for (int j = 0; j < content[i+1].size(); j++) {
-                    if (content[i+1][j] - 48 > 0)
-                        line.push_back(content[i+1][j] - 48);
+                for (int j = 0; j < content[i + 1].size(); j++) {
+                    if (content[i + 1][j] - 48 > 0)
+                        line.push_back(content[i + 1][j] - 48);
                     else {
                         line.push_back(0);
                     }
@@ -45,7 +44,7 @@ mapContent::mapContent(std::vector<std::string> content, bool isDebug)
         for (int i = 0; i < _mapArray.size(); i++) {
             std::cout << _mapArray[i] << std::endl;
         }
-        std::cout << "Heatmap : "<< std::endl;
+        std::cout << "Heatmap : " << std::endl;
         for (int i = 0; i < _Heatmap.size(); i++) {
             for (int j = 0; j < _Heatmap[i].size(); j++)
                 std::cout << _Heatmap[i][j];

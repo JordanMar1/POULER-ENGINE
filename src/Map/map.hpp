@@ -5,13 +5,16 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 
 class Map {
-    public:
-        Map();
-        ~Map();
-        void pushMap(std::vector<std::string> content, bool isDebug);
-        mapContent& getMap(int id);
-        void displayMaps(bool isDebug, int choosedLevel, sf::RenderWindow &win, sf::Font font, sf::Color color, sf::Color ol, float osize, sf::Color sColor, sf::Color sBColor, float sBColorS);
-        int getNbLvl() const;
-    private:
-        std::vector<mapContent> mapContents;
+  public:
+    Map();
+    ~Map();
+    void pushMap(std::vector<std::string> content, bool isDebug);
+    mapContent& getMap(int id);
+    void displayMaps(bool isDebug, int choosedLevel, sf::RenderWindow& win, sf::Font font,
+                     sf::Color color, sf::Color ol, float osize, sf::Color sColor,
+                     sf::Color sBColor, float sBColorS);
+    int getNbLvl() const;
+
+  private:
+    std::vector<mapContent> mapContents;
 };
