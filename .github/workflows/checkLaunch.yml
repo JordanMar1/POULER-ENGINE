@@ -27,7 +27,7 @@ jobs:
           libudev-dev libflac-dev libvorbis-dev libgl1-mesa-dev \
           libegl1-mesa-dev libfreetype-dev
         git clone --branch 3.0.0 --depth 1 https://github.com/SFML/SFML.git /tmp/sfml
-        cmake -S /tmp/sfml -B /tmp/sfml/build -DCMAKE_BUILD_TYPE=Release
+        cmake -S /tmp/sfml -B /tmp/sfml/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
         sudo cmake --build /tmp/sfml/build --target install -j
 
     - name: cmake

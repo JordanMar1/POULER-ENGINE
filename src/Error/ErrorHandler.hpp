@@ -5,10 +5,10 @@ class ErrorHandler {
   public:
     ErrorHandler(int argc, char* argv[]);
     ~ErrorHandler();
-    std::string getFilepath() const;
+    const std::string getFilepath() const;
     bool getDebug() const;
 
   private:
-    std::string fp;
+    std::string _fp = "maps/example.wac";
     bool db;
 };

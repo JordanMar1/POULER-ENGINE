@@ -7,7 +7,7 @@
 #include <vector>
 #include <iostream>
 
-GameCore::GameCore(GameData gamedata, bool isDebug) {
+GameCore::GameCore(const GameData& gamedata, bool isDebug) {
     std::vector<std::vector<std::string>> content = gamedata.getGameArray();
 
     _map = std::make_unique<Map>();

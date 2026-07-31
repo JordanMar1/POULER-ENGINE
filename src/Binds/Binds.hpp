@@ -34,11 +34,28 @@ class Binds {
     unsigned int windowHeight = 1080;
 
   private:
-    std::vector<BindEntry> _entries;
     std::optional<size_t> _rebindIndex;
     size_t _selected = 0;
     size_t findEntry(const std::string& id) const;
     static std::string valueToDisplayString(const BindValue& v);
     static std::string valueToSaveString(const BindValue& v);
     static BindValue saveStringToValue(const std::string& s);
+    std::vector<BindEntry> _entries = {
+        {"Avancer", "forward", sf::Keyboard::Key::Z},
+        {"Reculer", "backward", sf::Keyboard::Key::S},
+        {"Gauche", "left", sf::Keyboard::Key::Q},
+        {"Droite", "right", sf::Keyboard::Key::D},
+        {"S'accroupir", "crouch", sf::Keyboard::Key::LControl},
+        {"Pencher Gauche", "leanLeft", sf::Keyboard::Key::A},
+        {"Pencher Droite", "leanRight", sf::Keyboard::Key::E},
+        {"Tirer", "shoot", sf::Keyboard::Key::Space},
+        {"Sprint", "sprint", sf::Keyboard::Key::LShift},
+        {"Viser", "aim", sf::Mouse::Button::Right},
+        {"Tirer (souris)", "shootMouse", sf::Mouse::Button::Left},
+        {"Verifier munitions", "checkAmmo", sf::Keyboard::Key::R},
+        {"Arme suivante", "nextWeapon", sf::Keyboard::Key::E},
+        {"Arme precedente", "prevWeapon", sf::Keyboard::Key::A},
+        {"Changement rapide", "fastWeapon", sf::Mouse::Wheel::Vertical},
+    };
+    ;
 };
