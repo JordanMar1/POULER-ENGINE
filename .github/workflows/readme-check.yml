@@ -1,0 +1,80 @@
+name: README Quality & Link Check
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'README.md'
+      - '.github/workflows/readme-check.yml'
+      - 'maps/**'
+      - 'src/**'
+  pull_request:
+    branches: [ "main" ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-readme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify README.md exists and is non-empty
+        run: |
+          if [ ! -s README.md ]; then
+            echo "ERROR: README.md is missing or empty!"
+            exit 1
+          fi
+          echo "README.md size: $(wc -c < README.md) bytes"
+
+      - name: Check relative markdown links
+        run: |
+          echo "Checking relative links inside README.md..."
+          FAILED=0
+
+          # || true : évite un exit prématuré (set -e/pipefail) si aucun lien n'est trouvé
+          LINKS=$(grep -oP '\[.*?\]\(\K[^)]+' README.md || true)
+
+          if [ -z "$LINKS" ]; then
+            echo "No relative links found to check."
+          else
+            # here-string (<<<) au lieu d'un pipe : la boucle tourne dans le shell
+            # courant, donc FAILED reste visible après la boucle.
+            while IFS= read -r target; do
+              [ -z "$target" ] && continue
+              case "$target" in
+                http://*|https://*|mailto:*|\#*)
+                  continue
+                  ;;
+              esac
+
+              clean_target=$(echo "$target" | cut -d'#' -f1)
+
+              if [ -n "$clean_target" ] && [ ! -e "$clean_target" ]; then
+                echo "::error file=README.md::Broken link detected: '$clean_target' does not exist."
+                FAILED=1
+              else
+                echo "OK link: $clean_target"
+              fi
+            done <<< "$LINKS"
+          fi
+
+          if [ "$FAILED" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Verify required README sections
+        run: |
+          REQUIRED_KEYWORDS=("Compilation" "Contrôles" ".wac")
+          for kw in "${REQUIRED_KEYWORDS[@]}"; do
+            if ! grep -qi "$kw" README.md; then
+              echo "::warning file=README.md::Recommended keyword/section '$kw' missing from README.md"
+            else
+              echo "Found required section/keyword: $kw"
+            fi
+          done
