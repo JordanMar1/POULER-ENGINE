@@ -56,7 +56,7 @@ void GameCore::run(bool isDebug) {
             runWeaponChoice(isDebug);
             break;
         case GameState::Playing:
-            // runGame(isDebug);
+            runGame(isDebug);
             break;
         case GameState::Exit:
             return;
@@ -66,8 +66,86 @@ void GameCore::run(bool isDebug) {
     }
 }
 
-// WEAPON CHOICE'S LOOP
+void GameCore::drawRaycast() {
+    const std::vector<std::string>& map = _map->getMap(_choosedLevel)._mapArray;
+    if (map.empty())
+        return;
+    sf::RenderWindow& window = _window->getWindow();
+    sf::Vector2u winSize = window.getSize();
+    float playerX = _player->getPosX();
+    float playerY = _player->getPosY();
+    float playerAngle = _player->getAngle();
+    float rayAngleStep = FOV / static_cast<float>(RAY_COUNT);
+    float startAngle = playerAngle - FOV / 2.f;
+    float colWidth = static_cast<float>(winSize.x) / static_cast<float>(RAY_COUNT);
+    sf::VertexArray floorCeiling(sf::PrimitiveType::TriangleStrip, 4);
+    floorCeiling[0].position = {0.f, 0.f};
+    floorCeiling[1].position = {static_cast<float>(winSize.x), 0.f};
+    floorCeiling[0].color = sf::Color(40, 40, 60);
+    floorCeiling[1].color = sf::Color(40, 40, 60);
+    window.draw(floorCeiling);
+    for (int i = 0; i < RAY_COUNT; i++) {
+        float rayAngle = startAngle + i * rayAngleStep;
+        float rayDirX = std::cos(rayAngle);
+        float rayDirY = std::sin(rayAngle);
+        float distance = 0.f;
+        bool hitWall = false;
+        float sampleX = playerX;
+        float sampleY = playerY;
+        float step = 0.02f;
+        while (!hitWall && distance < MAX_DEPTH) {
+            distance += step;
+            sampleX = playerX + rayDirX * distance;
+            sampleY = playerY + rayDirY * distance;
+            int mapX = static_cast<int>(sampleX);
+            int mapY = static_cast<int>(sampleY);
+            if (mapY < 0 || mapY >= static_cast<int>(map.size()) || mapX < 0 ||
+                mapX >= static_cast<int>(map[mapY].size())) {
+                hitWall = true;
+                distance = MAX_DEPTH;
+            } else if (map[mapY][mapX] != '0' && map[mapY][mapX] != ' ') {
+                hitWall = true;
+            }
+        }
+        float correctedDist = distance * std::cos(rayAngle - playerAngle);
+        if (correctedDist < 0.0001f)
+            correctedDist = 0.0001f;
+        float wallHeight = (winSize.y / correctedDist);
+        if (wallHeight > winSize.y)
+            wallHeight = static_cast<float>(winSize.y);
+        float lineTop = (winSize.y - wallHeight) / 2.f;
+        float lineBottom = lineTop + wallHeight;
+        int shade = static_cast<int>(255 - std::min(255.f, correctedDist / MAX_DEPTH * 255.f));
+        sf::Color wallColor(shade, shade, shade);
+        sf::RectangleShape wallSlice(sf::Vector2f(colWidth + 1.f, lineBottom - lineTop));
+        wallSlice.setPosition({i * colWidth, lineTop});
+        wallSlice.setFillColor(wallColor);
+        window.draw(wallSlice);
+        sf::RectangleShape floorSlice(sf::Vector2f(colWidth + 1.f, winSize.y - lineBottom));
+        floorSlice.setPosition({i * colWidth, lineBottom});
+        floorSlice.setFillColor(sf::Color(70, 70, 70));
+        window.draw(floorSlice);
+    }
+}
 
+void GameCore::runGame(bool isDebug) {
+    _menu->stopMusic();
+    _map->getMap(_choosedLevel).playMusic();
+    while (_window->getWindow().isOpen() && _state == GameState::Playing) {
+        while (const std::optional event = _window->getWindow().pollEvent()) {
+            if (event->is<sf::Event::Closed>()) {
+                _window->getWindow().close();
+                _state = GameState::Exit;
+                continue;
+            }
+        }
+        _window->getWindow().clear();
+        drawRaycast();
+        _window->getWindow().display();
+    }
+}
+
+// WEAPON CHOICE'S LOOP
 void GameCore::toggleWeapon() {
     for (int i = 0; i < _selectedWeapons.size(); i++) {
         if (_selectedWeapons[i] == _actualWeapon) {
@@ -111,7 +189,7 @@ void GameCore::checkWeaponChoiceEvents(bool isDebug) {
                 _actualWeapon = (_actualWeapon + 1 <= _weapons.size() + 1) ? _actualWeapon + 1 : 0;
             if (key->code == sf::Keyboard::Key::Enter) {
                 if (_actualWeapon == _weapons.size())
-                    _state = GameState::LevelChoice;
+                    _state = GameState::Playing;
                 else
                     toggleWeapon();
             }

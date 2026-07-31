@@ -17,5 +17,17 @@ class Player {
     double crouchSpeed = 10.0;
     double staminaCooldown = 30.0;
     double stamina = 100.0;
+    double posX = 1.0;
+    double posY = 1.0;
+    double angle = 0.0;
+    double getPosX() const {
+        return posX;
+    }
+    double getPosY() const {
+        return posY;
+    }
+    double getAngle() const {
+        return angle;
+    }
     int maxWeapons = 2;
 };

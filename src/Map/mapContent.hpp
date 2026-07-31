@@ -16,5 +16,8 @@ class mapContent {
     std::string _name;
     std::vector<std::string> _mapArray;
     std::vector<std::vector<int>> _Heatmap;
+    void playMusic();
+
+  private:
     std::unique_ptr<sf::Music> _music = std::make_unique<sf::Music>();
 };
