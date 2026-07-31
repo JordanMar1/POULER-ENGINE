@@ -1,0 +1,50 @@
+name: Compatibility
+
+on:
+  push:
+    branches: [ "main" ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  pull_request:
+    branches: [ "main" ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install SFML (Linux)
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libsfml-dev
+
+    - name: Install SFML (macOS)
+      if: matrix.os == 'macos-latest'
+      run: brew install sfml
+
+    - name: Install SFML (Windows)
+      if: matrix.os == 'windows-latest'
+      run: vcpkg install sfml
+
+    - name: cmake
+      run: cmake .
+
+    - name: build
+      run: cmake --build . -j

@@ -3,7 +3,7 @@
 NAME="poulerEngine"
 
 do_all() {
-	cmake . && make
+	cmake . && make poulerEngine/fast -j
 }
 
 do_clean() {
