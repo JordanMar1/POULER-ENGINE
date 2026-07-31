@@ -29,8 +29,10 @@ Player::Player(std::vector<std::string> content, bool isDebug) {
         std::cout << "FOUND PLAYER INFO:" << std::endl;
         std::cout << "HP: " << hp << " Max HP: " << maxMaxHp << std::endl;
         std::cout << "Height: " << height << " Crouch Height: " << crouchHeight << std::endl;
-        std::cout << "Speed: " << speed << " Crouch Speed: " << crouchSpeed << " Sprint Speed: " << sprintSpeed << std::endl;
-        std::cout << "Stamina: " << stamina << " Stamina Cooldown: " << staminaCooldown << std::endl;
+        std::cout << "Speed: " << speed << " Crouch Speed: " << crouchSpeed
+                  << " Sprint Speed: " << sprintSpeed << std::endl;
+        std::cout << "Stamina: " << stamina << " Stamina Cooldown: " << staminaCooldown
+                  << std::endl;
         std::cout << "Max Weapons: " << maxWeapons << std::endl;
     }
 }

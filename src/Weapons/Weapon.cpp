@@ -8,8 +8,7 @@
 #include <string>
 #include <vector>
 
-std::string get_field(const std::vector<std::string> &block, const std::string &key)
-{
+std::string get_field(const std::vector<std::string>& block, const std::string& key) {
     for (size_t i = 0; i < block.size(); ++i) {
         if (block[i] == key) {
             if (i + 1 < block.size())
@@ -20,10 +19,10 @@ std::string get_field(const std::vector<std::string> &block, const std::string &
     return "";
 }
 
-static std::vector<int> parse_int_list(const std::string &s, char sep = '-')
-{
+static std::vector<int> parse_int_list(const std::string& s, char sep = '-') {
     std::vector<int> result;
-    if (s.empty()) return result;
+    if (s.empty())
+        return result;
     std::stringstream ss(s);
     std::string token;
     while (std::getline(ss, token, sep)) {
@@ -33,15 +32,16 @@ static std::vector<int> parse_int_list(const std::string &s, char sep = '-')
     return result;
 }
 
-static std::vector<std::pair<int,int>> parse_anim_frames(const std::string &s)
-{
-    std::vector<std::pair<int,int>> frames;
-    if (s.empty()) return frames;
+static std::vector<std::pair<int, int>> parse_anim_frames(const std::string& s) {
+    std::vector<std::pair<int, int>> frames;
+    if (s.empty())
+        return frames;
     std::stringstream ss(s);
     std::string token;
     while (std::getline(ss, token, '-')) {
         auto comma = token.find(',');
-        if (comma == std::string::npos) continue;
+        if (comma == std::string::npos)
+            continue;
         int x = std::stoi(token.substr(0, comma));
         int y = std::stoi(token.substr(comma + 1));
         frames.push_back({x, y});
@@ -49,9 +49,7 @@ static std::vector<std::pair<int,int>> parse_anim_frames(const std::string &s)
     return frames;
 }
 
-
-Weapon::Weapon(std::vector<std::string> block, bool isDebug)
-{
+Weapon::Weapon(std::vector<std::string> block, bool isDebug) {
     try {
         name = get_field(block, "name");
         std::string sprite_path = get_field(block, "sprite");
@@ -84,8 +82,8 @@ Weapon::Weapon(std::vector<std::string> block, bool isDebug)
         firerate = fr_str.empty() ? 0.f : std::stof(fr_str);
         std::string fd_str = get_field(block, "fire_distance");
         fireDistance = fd_str.empty() ? 0.f : std::stof(fd_str);
-        spriteX   = parse_int_list(get_field(block, "SP_x"));
-        spriteY   = parse_int_list(get_field(block, "SP_y"));
+        spriteX = parse_int_list(get_field(block, "SP_x"));
+        spriteY = parse_int_list(get_field(block, "SP_y"));
         shootAnim = parse_anim_frames(get_field(block, "SH_AM"));
         checkAnim = parse_anim_frames(get_field(block, "CH_AM"));
         std::string check_time_str = get_field(block, "CH_TIME");
@@ -98,7 +96,8 @@ Weapon::Weapon(std::vector<std::string> block, bool isDebug)
             else {
                 shootBuffer.reset();
                 if (isDebug)
-                    std::cerr << "[Weapon] echec chargement son de tir: " << sh_sd_path << std::endl;
+                    std::cerr << "[Weapon] echec chargement son de tir: " << sh_sd_path
+                              << std::endl;
             }
         }
         std::string st_str = get_field(block, "SH_TIME");
@@ -112,12 +111,13 @@ Weapon::Weapon(std::vector<std::string> block, bool isDebug)
             else {
                 reloadBuffer.reset();
                 if (isDebug)
-                    std::cerr << "[Weapon] echec chargement son de rechargement: " << rd_sd_path << std::endl;
+                    std::cerr << "[Weapon] echec chargement son de rechargement: " << rd_sd_path
+                              << std::endl;
             }
         }
         std::string rt_str = get_field(block, "RD_TIME");
         reloadTime = rt_str.empty() ? 0.f : std::stof(rt_str);
-    } catch (const std::exception &e) {
+    } catch (const std::exception& e) {
         if (isDebug)
             std::cerr << "[Weapon] erreur de parsing du bloc arme: " << e.what() << std::endl;
         throw Error::FileContentFailureException();
@@ -135,13 +135,15 @@ Weapon::Weapon(std::vector<std::string> block, bool isDebug)
                   << "    reload_time  = " << reloadTime << "\n"
                   << "    check_time   = " << checkTime << "\n"
                   << "    shoot_sound  = " << (shootSound.has_value() ? "OK" : "absent") << "\n"
-                  << "    reload_sound = " << (reloadSound.has_value() ? "OK" : "absent") << std::endl << std::endl;
+                  << "    reload_sound = " << (reloadSound.has_value() ? "OK" : "absent")
+                  << std::endl
+                  << std::endl;
     }
 }
 
-static std::string get_field(char **block, const std::string &key)
-{
-    if (!block) return "";
+static std::string get_field(char** block, const std::string& key) {
+    if (!block)
+        return "";
     for (int i = 0; block[i]; i += 1) {
         if (std::string(block[i]) == key && block[i + 1])
             return std::string(block[i + 1]);
@@ -149,19 +151,20 @@ static std::string get_field(char **block, const std::string &key)
     return "";
 }
 
-void Weapon::drawSelect(sf::RenderWindow &win, int x, int y, sf::Color tint = sf::Color::Transparent, bool isActual = false) {
+void Weapon::drawSelect(sf::RenderWindow& win, int x, int y,
+                        sf::Color tint = sf::Color::Transparent, bool isActual = false) {
     try {
         sf::Sprite weapon(iconText);
         weapon.setPosition({(float)x, (float)y});
         sf::Vector2u texSize = iconText.getSize();
         if (isActual)
-            weapon.setScale({iconWidth  / (float)texSize.x, iconHeight / (float)texSize.y});
+            weapon.setScale({iconWidth / (float)texSize.x, iconHeight / (float)texSize.y});
         else
-            weapon.setScale({(iconWidth * 1.1f)  / (float)texSize.x, (iconHeight * 1.1f) / (float)texSize.y});
+            weapon.setScale(
+                {(iconWidth * 1.1f) / (float)texSize.x, (iconHeight * 1.1f) / (float)texSize.y});
         weapon.setColor(tint);
         win.draw(weapon);
-    }
-    catch (const char *msg) {
+    } catch (const char* msg) {
         std::cout << "WARNING: WEAPON ICON NOT FOUND for weapon " << name;
     }
 }

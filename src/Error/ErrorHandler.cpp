@@ -2,8 +2,7 @@
 #include "Error.hpp"
 #include "iostream"
 
-ErrorHandler::ErrorHandler(int argc, char *argv[])
-{
+ErrorHandler::ErrorHandler(int argc, char* argv[]) {
     fp = "maps/example.wac";
     db = false;
 
@@ -14,7 +13,9 @@ ErrorHandler::ErrorHandler(int argc, char *argv[])
         if (arg == "-d" || arg == "--debug")
             db = true;
         else if (arg == "-h" || arg == "--help") {
-            std::cout << "Usage: " << argv[0] << " [options]\n\nOptions:\n  -d, --debug   Enable debug mode\n  -h, --help    Show this help message\n";
+            std::cout << "Usage: " << argv[0]
+                      << " [options]\n\nOptions:\n  -d, --debug   Enable debug mode\n  -h, --help  "
+                         "  Show this help message\n";
             exit(0);
         } else {
             fp = argv[1];
@@ -26,19 +27,16 @@ ErrorHandler::ErrorHandler(int argc, char *argv[])
         if (arg1.compare("-d") == 0 || arg1.compare("--debug") == 0) {
             db = true;
             fp = arg2;
-        }
-        else if (arg2.compare("-d") == 0 || arg2.compare("--debug") == 0) {
+        } else if (arg2.compare("-d") == 0 || arg2.compare("--debug") == 0) {
             db = true;
             fp = arg1;
-        }
-        else {
+        } else {
             throw Error::FlagFailureException();
         }
     }
 }
 
-ErrorHandler::~ErrorHandler()
-{
+ErrorHandler::~ErrorHandler() {
     db = false;
     fp.clear();
 }

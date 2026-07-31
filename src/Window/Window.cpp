@@ -9,8 +9,8 @@
 #include <vector>
 #include <iostream>
 
-Window::Window()
-{}
+Window::Window() {
+}
 
 Window::~Window() {
 }
@@ -38,24 +38,22 @@ Window::Window(std::vector<std::string> content, bool isDebug, Binds binds) {
     _window.setFramerateLimit(binds.fps);
 }
 
-sf::RenderWindow& Window::getWindow()
-{
+sf::RenderWindow& Window::getWindow() {
     return _window;
 }
 
-const sf::RenderWindow& Window::getWindow() const
-{
+const sf::RenderWindow& Window::getWindow() const {
     return _window;
 }
 
-void Window::toggleFullscreen(bool isDebug)
-{
+void Window::toggleFullscreen(bool isDebug) {
     if (!_fullscreen) {
-        _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default, sf::State::Fullscreen);
+        _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default,
+                       sf::State::Fullscreen);
         _fullscreen = true;
-    }
-    else {
-        _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default, sf::State::Windowed);
+    } else {
+        _window.create(sf::VideoMode::getDesktopMode(), _windowName, sf::Style::Default,
+                       sf::State::Windowed);
         _fullscreen = false;
     }
     _window.setIcon(_icon.getSize(), _icon.getPixelsPtr());

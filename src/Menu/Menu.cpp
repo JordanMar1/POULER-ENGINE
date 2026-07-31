@@ -11,15 +11,14 @@
 #include <SFML/Window/Mouse.hpp>
 #include <iostream>
 
-Menu::Menu(std::vector<std::string> content, bool isDebug)
-{
+Menu::Menu(std::vector<std::string> content, bool isDebug) {
     for (int i = 0; i < content.size(); i++) {
         if (content[i].compare("background") == 0 && i + 1 < content.size()) {
             if (isDebug)
                 std::cout << "BACKGROUND FOUND : " << content[i + 1] << std::endl;
             if (!_bg.loadFromFile(content[i + 1])) {
                 if (isDebug)
-                    std::cerr << "Unable to load background image" << content[i+1] << std::endl;
+                    std::cerr << "Unable to load background image" << content[i + 1] << std::endl;
                 throw Error::FileFailureException();
             }
         }
@@ -28,7 +27,7 @@ Menu::Menu(std::vector<std::string> content, bool isDebug)
                 std::cout << "OPTIONS'S BACKGROUND FOUND : " << content[i + 1] << std::endl;
             if (!_options.loadFromFile(content[i + 1])) {
                 if (isDebug)
-                    std::cerr << "Unable to load background image" << content[i+1] << std::endl;
+                    std::cerr << "Unable to load background image" << content[i + 1] << std::endl;
                 throw Error::FileFailureException();
             }
         }
@@ -37,7 +36,7 @@ Menu::Menu(std::vector<std::string> content, bool isDebug)
                 std::cout << "OPTIONS'S BACKGROUND FOUND : " << content[i + 1] << std::endl;
             if (!_wpSelect.loadFromFile(content[i + 1])) {
                 if (isDebug)
-                    std::cerr << "Unable to load background image" << content[i+1] << std::endl;
+                    std::cerr << "Unable to load background image" << content[i + 1] << std::endl;
                 throw Error::FileFailureException();
             }
         }
@@ -46,14 +45,14 @@ Menu::Menu(std::vector<std::string> content, bool isDebug)
                 std::cout << "OPTIONS'S BACKGROUND FOUND : " << content[i + 1] << std::endl;
             if (!_lvlSelect.loadFromFile(content[i + 1])) {
                 if (isDebug)
-                    std::cerr << "Unable to load background image" << content[i+1] << std::endl;
+                    std::cerr << "Unable to load background image" << content[i + 1] << std::endl;
                 throw Error::FileFailureException();
             }
         }
         if (content[i].compare("music") == 0 && i + 1 < content.size()) {
             if (isDebug)
                 std::cout << "MUSIC FOUND : " << content[i + 1] << std::endl;
-             _music.emplace();
+            _music.emplace();
             if (!_music->openFromFile(content[i + 1])) {
                 if (isDebug)
                     std::cerr << "Unable to load menu's music" << std::endl;
@@ -63,7 +62,7 @@ Menu::Menu(std::vector<std::string> content, bool isDebug)
         if (content[i].compare("weapon_select_music") == 0 && i + 1 < content.size()) {
             if (isDebug)
                 std::cout << "WEAPON MUSIC FOUND : " << content[i + 1] << std::endl;
-             _wpMusic.emplace();
+            _wpMusic.emplace();
             if (!_wpMusic->openFromFile(content[i + 1])) {
                 if (isDebug)
                     std::cerr << "Unable to load menu's music" << std::endl;
@@ -73,7 +72,7 @@ Menu::Menu(std::vector<std::string> content, bool isDebug)
         if (content[i].compare("level_select_music") == 0 && i + 1 < content.size()) {
             if (isDebug)
                 std::cout << "LEVEL MUSIC FOUND : " << content[i + 1] << std::endl;
-             _lvlMusic.emplace();
+            _lvlMusic.emplace();
             if (!_lvlMusic->openFromFile(content[i + 1])) {
                 if (isDebug)
                     std::cerr << "Unable to load menu's music" << std::endl;
@@ -83,7 +82,7 @@ Menu::Menu(std::vector<std::string> content, bool isDebug)
         if (content[i].compare("options_music") == 0 && i + 1 < content.size()) {
             if (isDebug)
                 std::cout << "OPTIONS MUSIC FOUND : " << content[i + 1] << std::endl;
-             _optMusic.emplace();
+            _optMusic.emplace();
             if (!_optMusic->openFromFile(content[i + 1])) {
                 if (isDebug)
                     std::cerr << "Unable to load menu's music" << std::endl;
@@ -127,7 +126,7 @@ Menu::Menu(std::vector<std::string> content, bool isDebug)
             }
         }
     }
-    setupColors(content,isDebug);
+    setupColors(content, isDebug);
 }
 
 Menu::~Menu() {
@@ -163,15 +162,18 @@ void Menu::pushButton(std::vector<std::string> content, bool isDebug) {
         if (content[i].compare("text_s") == 0 && i + 1 < content.size())
             button._textSize = std::atoi(content[i + 1].c_str());
         if (content[i].compare("scale") == 0 && i + 1 < content.size())
-            button.scale = sf::Vector2f(std::atof(content[i + 1].c_str()), std::atof(content[i + 1].c_str()));
+            button.scale =
+                sf::Vector2f(std::atof(content[i + 1].c_str()), std::atof(content[i + 1].c_str()));
     }
     if (isDebug) {
         std::cout << "FOUND MENU BUTTON :" << std::endl;
         std::cout << "X = " << button._pos.x << " Y = " << button._pos.y << std::endl;
-        std::cout << "R = " << button._color.r << " G = " << button._color.g << " B = " << button._color.b << std::endl;
+        std::cout << "R = " << button._color.r << " G = " << button._color.g
+                  << " B = " << button._color.b << std::endl;
         std::cout << "Width = " << button._size.x << " Height = " << button._size.y;
         std::cout << " Text = " << button._text << std::endl;
-        std::cout << "Text R = " << button._textColor.r << " Text G = " << button._textColor.g << " Text B: " << button._textColor.b << std::endl;
+        std::cout << "Text R = " << button._textColor.r << " Text G = " << button._textColor.g
+                  << " Text B: " << button._textColor.b << std::endl;
         std::cout << "Scale = " << button.scale.x << std::endl;
         std::cout << "id / Action = " << button.id << std::endl << std::endl;
     }
@@ -226,7 +228,7 @@ void Menu::stopMusic() {
     }
 }
 
-void Menu::drawImage(sf::RenderWindow &win, int i) {
+void Menu::drawImage(sf::RenderWindow& win, int i) {
     sf::Texture texture;
     if (i == 1) {
         if (!texture.loadFromImage(_bg))
@@ -248,7 +250,7 @@ void Menu::drawImage(sf::RenderWindow &win, int i) {
     win.draw(sprite);
 }
 
-void Menu::drawButtons(sf::RenderWindow &win) {
+void Menu::drawButtons(sf::RenderWindow& win) {
     for (int i = 0; i < _buttons.size(); i++) {
         sf::RectangleShape rect;
         rect.setSize(_buttons[i]._size);
@@ -261,27 +263,22 @@ void Menu::drawButtons(sf::RenderWindow &win) {
         text.setCharacterSize(_buttons[i]._textSize);
         text.setFillColor(_buttons[i]._textColor);
         sf::FloatRect bounds = text.getLocalBounds();
-        text.setOrigin({
-            bounds.position.x + bounds.size.x / 2.f,
-            bounds.position.y + bounds.size.y / 2.f
-        });
-        text.setPosition({
-            rect.getPosition().x + rect.getGlobalBounds().size.x / 2.f,
-            rect.getPosition().y + rect.getGlobalBounds().size.y / 2.f
-        });
+        text.setOrigin(
+            {bounds.position.x + bounds.size.x / 2.f, bounds.position.y + bounds.size.y / 2.f});
+        text.setPosition({rect.getPosition().x + rect.getGlobalBounds().size.x / 2.f,
+                          rect.getPosition().y + rect.getGlobalBounds().size.y / 2.f});
         win.draw(text);
     }
 }
 
-int Menu::checkButtonClick(sf::RenderWindow &win, sf::RectangleShape rect, int id, bool clicked)
-{
+int Menu::checkButtonClick(sf::RenderWindow& win, sf::RectangleShape rect, int id, bool clicked) {
     sf::Vector2f mousePos = win.mapPixelToCoords(sf::Mouse::getPosition(win));
     if (clicked && rect.getGlobalBounds().contains(mousePos))
         return id;
     return 0;
 }
 
-int Menu::checkButtons(sf::RenderWindow &win, bool clicked) {
+int Menu::checkButtons(sf::RenderWindow& win, bool clicked) {
     for (int i = 0; i < _buttons.size(); i++) {
         sf::RectangleShape rect;
         rect.setSize(_buttons[i]._size);
@@ -295,7 +292,7 @@ int Menu::checkButtons(sf::RenderWindow &win, bool clicked) {
     return 0;
 }
 
-void Menu::drawFps(sf::RenderWindow &win, bool isFps, int Fc) {
+void Menu::drawFps(sf::RenderWindow& win, bool isFps, int Fc) {
     if (!isFps)
         return;
     sf::Text fpsText(_menuFont, "FPS: ", 20);

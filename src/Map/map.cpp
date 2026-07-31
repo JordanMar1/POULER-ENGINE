@@ -17,7 +17,9 @@ mapContent& Map::getMap(int id) {
     return mapContents[id];
 }
 
-void Map::displayMaps(bool isDebug, int choosedLevel, sf::RenderWindow &win, const sf::Font font, sf::Color color, sf::Color ol, float osize, sf::Color sColor, sf::Color sBColor, float sBColorS) {
+void Map::displayMaps(bool isDebug, int choosedLevel, sf::RenderWindow& win, const sf::Font font,
+                      sf::Color color, sf::Color ol, float osize, sf::Color sColor,
+                      sf::Color sBColor, float sBColorS) {
     int nbMaps = static_cast<int>(mapContents.size());
     if (nbMaps == 0)
         return;

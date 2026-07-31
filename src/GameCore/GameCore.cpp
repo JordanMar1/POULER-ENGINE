@@ -38,31 +38,30 @@ GameCore::GameCore(GameData gamedata, bool isDebug) {
 GameCore::~GameCore() {
 }
 
-//MAIN LOOP
-void GameCore::run(bool isDebug)
-{
+// MAIN LOOP
+void GameCore::run(bool isDebug) {
     _binds.load();
     while (_window->getWindow().isOpen() && _state != GameState::Exit) {
         switch (_state) {
-            case GameState::Menu:
-                runMenu(isDebug);
-                break;
-            case GameState::Options:
-                runOptions(isDebug);
-                break;
-            case GameState::LevelChoice:
-                runLevelChoice(isDebug);
-                break;
-            case GameState::WeaponChoice:
-                runWeaponChoice(isDebug);
-                break;
-            case GameState::Playing:
-                // runGame(isDebug);
-                break;
-            case GameState::Exit:
-                return;
-            default:
-                break;
+        case GameState::Menu:
+            runMenu(isDebug);
+            break;
+        case GameState::Options:
+            runOptions(isDebug);
+            break;
+        case GameState::LevelChoice:
+            runLevelChoice(isDebug);
+            break;
+        case GameState::WeaponChoice:
+            runWeaponChoice(isDebug);
+            break;
+        case GameState::Playing:
+            // runGame(isDebug);
+            break;
+        case GameState::Exit:
+            return;
+        default:
+            break;
         }
     }
 }
@@ -94,7 +93,7 @@ void GameCore::checkWeaponChoiceEvents(bool isDebug) {
             _binds.handleEvent(*event);
             continue;
         }
-        if (const auto *key = event->getIf<sf::Event::KeyPressed>()) {
+        if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
             if (key->code == sf::Keyboard::Key::F3)
                 _window->toggleFps(isDebug);
             if (key->code == sf::Keyboard::Key::F11)
@@ -104,7 +103,8 @@ void GameCore::checkWeaponChoiceEvents(bool isDebug) {
             if (key->code == sf::Keyboard::Key::Up)
                 _actualWeapon = (_actualWeapon >= 5) ? _actualWeapon - 5 : _weapons.size();
             if (key->code == sf::Keyboard::Key::Down)
-                _actualWeapon = (_actualWeapon + 5 <= _weapons.size()) ? _actualWeapon + 5 :  _weapons.size();
+                _actualWeapon =
+                    (_actualWeapon + 5 <= _weapons.size()) ? _actualWeapon + 5 : _weapons.size();
             if (key->code == sf::Keyboard::Key::Left)
                 _actualWeapon = (_actualWeapon >= 1) ? _actualWeapon - 1 : _weapons.size();
             if (key->code == sf::Keyboard::Key::Right)
@@ -120,8 +120,7 @@ void GameCore::checkWeaponChoiceEvents(bool isDebug) {
     }
 }
 
-bool GameCore::isToggledWeapon(int i)
-{
+bool GameCore::isToggledWeapon(int i) {
     for (int j = 0; j < _selectedWeapons.size(); j++) {
         if (_selectedWeapons[j] == i)
             return true;
@@ -133,12 +132,14 @@ void GameCore::drawWeapons() {
     int x = 50;
     int y = 50;
     for (int i = 0; i < _weapons.size(); i++) {
-        _weapons[i].drawSelect(_window->getWindow(), x, y, isToggledWeapon(i) ? sf::Color::Red : sf::Color::White, i == _actualWeapon);
+        _weapons[i].drawSelect(_window->getWindow(), x, y,
+                               isToggledWeapon(i) ? sf::Color::Red : sf::Color::White,
+                               i == _actualWeapon);
         if (i % 5 == 0 && i != 0) {
-            y+=50 + _weapons[i].getIconHeight();
-            x=50;
+            y += 50 + _weapons[i].getIconHeight();
+            x = 50;
         } else
-            x+=50 + _weapons[i].getIconWidth();
+            x += 50 + _weapons[i].getIconWidth();
     }
 }
 
@@ -148,7 +149,8 @@ void GameCore::drawPlayButton() {
     float buttonWidth = 150.f;
     float buttonHeight = 60.f;
     float margin = 30.f;
-    sf::Vector2f buttonPos(windowSize.x - buttonWidth - margin, windowSize.y - buttonHeight - margin);
+    sf::Vector2f buttonPos(windowSize.x - buttonWidth - margin,
+                           windowSize.y - buttonHeight - margin);
     sf::RectangleShape button(sf::Vector2f(buttonWidth, buttonHeight));
     button.setPosition(buttonPos);
     button.setFillColor(sf::Color::White);
@@ -161,8 +163,10 @@ void GameCore::drawPlayButton() {
     text.setOutlineColor(_menu->getBColor(4));
     text.setOutlineThickness(_menu->getBSize(4));
     sf::FloatRect textBounds = text.getLocalBounds();
-    text.setOrigin(sf::Vector2f(textBounds.position.x + textBounds.size.x / 2.f, textBounds.position.y + textBounds.size.y / 2.f));
-    text.setPosition(sf::Vector2f(buttonPos.x + buttonWidth / 2.f, buttonPos.y + buttonHeight / 2.f));
+    text.setOrigin(sf::Vector2f(textBounds.position.x + textBounds.size.x / 2.f,
+                                textBounds.position.y + textBounds.size.y / 2.f));
+    text.setPosition(
+        sf::Vector2f(buttonPos.x + buttonWidth / 2.f, buttonPos.y + buttonHeight / 2.f));
     _window->getWindow().draw(button);
     _window->getWindow().draw(text);
 }
@@ -188,8 +192,7 @@ void GameCore::runWeaponChoice(bool isDebug) {
     }
 }
 
-
-//OPTIONS'S LOOP
+// OPTIONS'S LOOP
 void GameCore::checkOptionsEvents(bool isDebug) {
     while (const std::optional event = _window->getWindow().pollEvent()) {
         if (event->is<sf::Event::Closed>()) {
@@ -202,7 +205,7 @@ void GameCore::checkOptionsEvents(bool isDebug) {
             _binds.handleEvent(*event);
             continue;
         }
-        if (const auto *key = event->getIf<sf::Event::KeyPressed>()) {
+        if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
             if (key->code == sf::Keyboard::Key::F3)
                 _window->toggleFps(isDebug);
             if (key->code == sf::Keyboard::Key::F11)
@@ -231,19 +234,21 @@ void GameCore::runOptions(bool isDebug) {
         _window->getWindow().clear();
         _menu->drawImage(_window->getWindow(), 2);
         _menu->drawFps(_window->getWindow(), _window->getFps(), static_cast<int>(smoothedFps));
-        _binds.displayBinds(_window->getWindow(), _menu->getFont(2), _menu->getColor(2), _menu->getBColor(2), _menu->getBSize(2), _menu->getColor(6), _menu->getBColor(6), _menu->getBSize(6));
+        _binds.displayBinds(_window->getWindow(), _menu->getFont(2), _menu->getColor(2),
+                            _menu->getBColor(2), _menu->getBSize(2), _menu->getColor(6),
+                            _menu->getBColor(6), _menu->getBSize(6));
         _window->getWindow().display();
     }
 }
 
-//LEVEL CHOICE'S LOOP
+// LEVEL CHOICE'S LOOP
 void GameCore::checkLevelChoiceEvents(bool isDebug) {
     while (const std::optional event = _window->getWindow().pollEvent()) {
         if (event->is<sf::Event::Closed>()) {
             _window->getWindow().close();
             _state = GameState::Exit;
         }
-        if (const auto *key = event->getIf<sf::Event::KeyPressed>()) {
+        if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
             if (key->code == sf::Keyboard::Key::F3)
                 _window->toggleFps(isDebug);
             if (key->code == sf::Keyboard::Key::F11)
@@ -277,21 +282,22 @@ void GameCore::runLevelChoice(bool isDebug) {
         _window->getWindow().clear();
         _menu->drawImage(_window->getWindow(), 3);
         _menu->drawFps(_window->getWindow(), _window->getFps(), static_cast<int>(smoothedFps));
-        _map->displayMaps(isDebug, _choosedLevel, _window->getWindow(), _menu->getFont(3), _menu->getColor(3), _menu->getBColor(3), _menu->getBSize(3), _menu->getColor(5), _menu->getBColor(5), _menu->getBSize(5));
+        _map->displayMaps(isDebug, _choosedLevel, _window->getWindow(), _menu->getFont(3),
+                          _menu->getColor(3), _menu->getBColor(3), _menu->getBSize(3),
+                          _menu->getColor(5), _menu->getBColor(5), _menu->getBSize(5));
         _window->getWindow().display();
     }
 }
 
-//MENU'S LOOP
-void GameCore::checkMenuEvents(bool isDebug)
-{
+// MENU'S LOOP
+void GameCore::checkMenuEvents(bool isDebug) {
     bool clicked = false;
     while (const std::optional event = _window->getWindow().pollEvent()) {
         if (event->is<sf::Event::Closed>()) {
             _window->getWindow().close();
             _state = GameState::Exit;
         }
-        if (const auto *key = event->getIf<sf::Event::KeyPressed>()) {
+        if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
             if (key->code == sf::Keyboard::Key::F3)
                 _window->toggleFps(isDebug);
             if (key->code == sf::Keyboard::Key::F11)
@@ -305,23 +311,22 @@ void GameCore::checkMenuEvents(bool isDebug)
 
     int res = _menu->checkButtons(_window->getWindow(), clicked);
     switch (res) {
-        case 3:
-            _state = GameState::Exit;
-            _window->getWindow().close();
-            break;
-        case 2:
-            _state = GameState::Options;
-            break;
-        case 1:
-            _state = GameState::LevelChoice;
-            break;
-        default:
-            break;
+    case 3:
+        _state = GameState::Exit;
+        _window->getWindow().close();
+        break;
+    case 2:
+        _state = GameState::Options;
+        break;
+    case 1:
+        _state = GameState::LevelChoice;
+        break;
+    default:
+        break;
     }
 }
 
-void GameCore::runMenu(bool isDebug)
-{
+void GameCore::runMenu(bool isDebug) {
     _menu->stopMusic();
     _menu->playMusic(1);
     sf::Clock fpsClock;
