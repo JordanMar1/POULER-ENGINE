@@ -6,6 +6,7 @@
 #include <SFML/Graphics/Texture.hpp>
 #include <iostream>
 #include <string>
+#include <sstream>
 #include <vector>
 
 std::string get_field(const std::vector<std::string>& block, const std::string& key) {
