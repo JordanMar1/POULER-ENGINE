@@ -6,6 +6,7 @@
 #include <memory>
 #include <vector>
 #include <iostream>
+#include <cmath>
 
 GameCore::GameCore(const GameData& gamedata, bool isDebug) {
     std::vector<std::vector<std::string>> content = gamedata.getGameArray();
