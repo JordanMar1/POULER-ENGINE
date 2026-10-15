@@ -22,6 +22,9 @@ struct RaySlice {
     sf::Color color = sf::Color::Black;
 };
 
+static bool isTeleportChar(char c) { return c >= '0' && c <= '9'; }
+static bool isWallChar(char c)     { return c == 'W'; }
+
 enum class GameState { Menu, Options, LevelChoice, WeaponChoice, Playing, Exit };
 
 class GameCore {
@@ -31,6 +34,7 @@ class GameCore {
     void run(bool isDebug);
 
   private:
+    void tryTeleport();
     void checkMenuEvents(bool isDebug);
     void checkOptionsEvents(bool isDebug);
     void checkLevelChoiceEvents(bool isDebug);
@@ -42,6 +46,7 @@ class GameCore {
     void runGame(bool isDebug);
     void drawRaycast();
     void drawWeapons();
+    void checkTeleport();
     void toggleWeapon();
     bool isToggledWeapon(int i);
     void drawPlayButton();
@@ -57,6 +62,7 @@ class GameCore {
     int getHeightAt(const std::vector<std::vector<int>>& heightmap, int mapX, int mapY);
     GameState _state = GameState::Menu;
     Binds _binds;
+    bool _onTeleporter;
     std::unique_ptr<Window> _window;
     std::unique_ptr<Menu> _menu;
     std::unique_ptr<Map> _map;

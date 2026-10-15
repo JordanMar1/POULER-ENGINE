@@ -67,6 +67,32 @@ void GameCore::run(bool isDebug) {
     }
 }
 
+void GameCore::tryTeleport() {
+    const auto& map = _map->getMap(_choosedLevel)._mapArray;
+    int tx = static_cast<int>(_player->posX);
+    int ty = static_cast<int>(_player->posY);
+    if (ty < 0 || ty >= static_cast<int>(map.size()) || tx < 0 ||
+        tx >= static_cast<int>(map[ty].size()))
+        return;
+    char c = map[ty][tx];
+    if (!isTeleportChar(c)) {
+        _onTeleporter = false;
+        return;
+    }
+    if (_onTeleporter)
+        return;
+    for (int y = 0; y < static_cast<int>(map.size()); y++) {
+        for (int x = 0; x < static_cast<int>(map[y].size()); x++) {
+            if ((x == tx && y == ty) || map[y][x] != c)
+                continue;
+            _player->posX = x + 0.5f;
+            _player->posY = y + 0.5f;
+            _onTeleporter = true;
+            return;
+        }
+    }
+}
+
 int GameCore::getTileHeight(int mapX, int mapY) const {
     const auto& currentLevel = _map->getMap(_choosedLevel);
     const auto& map = currentLevel._mapArray;
@@ -74,7 +100,7 @@ int GameCore::getTileHeight(int mapX, int mapY) const {
     if (mapY < 0 || mapY >= static_cast<int>(map.size()) || mapX < 0 ||
         mapX >= static_cast<int>(map[mapY].size()))
         return 99;
-    if (map[mapY][mapX] != '0' && map[mapY][mapX] != ' ')
+    if (isWallChar(map[mapY][mapX]))
         return 99;
     if (mapY < static_cast<int>(heatmap.size()) && mapX < static_cast<int>(heatmap[mapY].size())) {
         return heatmap[mapY][mapX];
@@ -116,7 +142,7 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
 
             bool isWall = (mapY < 0 || mapY >= mapH || mapX < 0 ||
                            mapX >= static_cast<int>(map[mapY].size()) ||
-                           (map[mapY][mapX] != '0' && map[mapY][mapX] != ' '));
+                           isWallChar(map[mapY][mapX]));
             float worldH =
                 isWall ? 99.f : getTileHeight(mapX, mapY) * _map->getMap(_choosedLevel)._stairSize;
             float y = HORIZON - (worldH - camHeight) * invDist;
@@ -208,13 +234,7 @@ void GameCore::drawRaycast() {
 }
 
 bool GameCore::isWalkable(float x, float y) {
-    const std::vector<std::string>& map = _map->getMap(_choosedLevel)._mapArray;
-    int mapX = static_cast<int>(x);
-    int mapY = static_cast<int>(y);
-    if (mapY < 0 || mapY >= static_cast<int>(map.size()) || mapX < 0 ||
-        mapX >= static_cast<int>(map[mapY].size()))
-        return false;
-    return map[mapY][mapX] == '0' || map[mapY][mapX] == ' ';
+    return !isWallChar(_map.get()->getMap(_choosedLevel)._mapArray[y][x]);
 }
 
 void GameCore::checkGameEvents(bool isDebug) {
@@ -277,6 +297,7 @@ void GameCore::updatePlayer(float dt) {
     _player->angle = angle;
     _player->posX = posX;
     _player->posY = posY;
+    tryTeleport();
 }
 
 void GameCore::runGame(bool isDebug) {
