@@ -6,6 +6,7 @@
 #include "../Weapons/Weapon.hpp"
 #include "../Binds/Binds.hpp"
 #include "../Player/Player.hpp"
+#include "../Discord/Discord.hpp"
 #include <memory>
 #include <vector>
 #include <thread>
@@ -22,8 +23,12 @@ struct RaySlice {
     sf::Color color = sf::Color::Black;
 };
 
-static bool isTeleportChar(char c) { return c >= '0' && c <= '9'; }
-static bool isWallChar(char c)     { return c == 'W'; }
+static bool isTeleportChar(char c) {
+    return c >= '0' && c <= '9';
+}
+static bool isWallChar(char c) {
+    return c == 'W';
+}
 
 enum class GameState { Menu, Options, LevelChoice, WeaponChoice, Playing, Exit };
 
@@ -68,6 +73,7 @@ class GameCore {
     std::unique_ptr<Map> _map;
     std::unique_ptr<Player> _player;
     std::vector<Weapon> _weapons;
+    Discord _discord;
     int _choosedLevel = 0;
     int _actualWeapon = 0;
     std::vector<int> _selectedWeapons;

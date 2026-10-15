@@ -11,6 +11,7 @@
 GameCore::GameCore(const GameData& gamedata, bool isDebug) {
     std::vector<std::vector<std::string>> content = gamedata.getGameArray();
 
+    _onTeleporter = false;
     _map = std::make_unique<Map>();
     for (int i = 0; i < content.size(); i++) {
         if (content[i][0].compare("program") == 0)
@@ -41,25 +42,35 @@ GameCore::~GameCore() {
 
 // MAIN LOOP
 void GameCore::run(bool isDebug) {
+    _discord.initDiscord();
+    std::string lvlPres = "Level - " + _map->getMap(_choosedLevel)._name;
     _binds.load();
     while (_window->getWindow().isOpen() && _state != GameState::Exit) {
         switch (_state) {
         case GameState::Menu:
+            _discord.updatePresence("In Menu", "Waiting...");
             runMenu(isDebug);
             break;
         case GameState::Options:
+            _discord.updatePresence("Changing Settings", "Don't stare at what he's changing, it may be private");
             runOptions(isDebug);
             break;
         case GameState::LevelChoice:
+            _discord.updatePresence("Choosing Level", "Waiting...");
             runLevelChoice(isDebug);
             break;
         case GameState::WeaponChoice:
+            lvlPres = "Level choosed :" + _map->getMap(_choosedLevel)._name;
+            _discord.updatePresence("Choosing Weapons", lvlPres.c_str());
             runWeaponChoice(isDebug);
             break;
         case GameState::Playing:
+            lvlPres = "Level - " + _map->getMap(_choosedLevel)._name;
+            _discord.updatePresence("Playing...", lvlPres.c_str());
             runGame(isDebug);
             break;
         case GameState::Exit:
+            _discord.shutdownDiscord();
             return;
         default:
             break;
@@ -140,9 +151,9 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
             float correctedDist = std::max(0.05f, distance * cosCorrection);
             float invDist = projScale / (correctedDist * 100.f);
 
-            bool isWall = (mapY < 0 || mapY >= mapH || mapX < 0 ||
-                           mapX >= static_cast<int>(map[mapY].size()) ||
-                           isWallChar(map[mapY][mapX]));
+            bool isWall =
+                (mapY < 0 || mapY >= mapH || mapX < 0 ||
+                 mapX >= static_cast<int>(map[mapY].size()) || isWallChar(map[mapY][mapX]));
             float worldH =
                 isWall ? 99.f : getTileHeight(mapX, mapY) * _map->getMap(_choosedLevel)._stairSize;
             float y = HORIZON - (worldH - camHeight) * invDist;

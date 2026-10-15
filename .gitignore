@@ -1,11 +1,13 @@
 #binaries
 poulerEngine
 Makefile
+*.a
 
 #CMake
 CMakeCache.txt
 CMakeFiles
 cmake_install.cmake
+_deps
 
 #Cache
 .cache
