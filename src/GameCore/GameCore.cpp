@@ -42,25 +42,36 @@ GameCore::~GameCore() {
 
 // MAIN LOOP
 void GameCore::run(bool isDebug) {
+    _discord.initDiscord();
+    std::string lvlPres = "Level - " + _map->getMap(_choosedLevel)._name;
     _binds.load();
     while (_window->getWindow().isOpen() && _state != GameState::Exit) {
         switch (_state) {
         case GameState::Menu:
+            _discord.updatePresence("In Menu", "Waiting...");
             runMenu(isDebug);
             break;
         case GameState::Options:
+            _discord.updatePresence("Changing Settings",
+                                    "Don't stare at what he's changing, it may be private");
             runOptions(isDebug);
             break;
         case GameState::LevelChoice:
+            _discord.updatePresence("Choosing Level", "Waiting...");
             runLevelChoice(isDebug);
             break;
         case GameState::WeaponChoice:
+            lvlPres = "Level choosed :" + _map->getMap(_choosedLevel)._name;
+            _discord.updatePresence("Choosing Weapons", lvlPres.c_str());
             runWeaponChoice(isDebug);
             break;
         case GameState::Playing:
+            lvlPres = "Level - " + _map->getMap(_choosedLevel)._name;
+            _discord.updatePresence("Playing...", lvlPres.c_str());
             runGame(isDebug);
             break;
         case GameState::Exit:
+            _discord.shutdownDiscord();
             return;
         default:
             break;
