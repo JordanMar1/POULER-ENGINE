@@ -71,13 +71,12 @@ int GameCore::getTileHeight(int mapX, int mapY) const {
     const auto& currentLevel = _map->getMap(_choosedLevel);
     const auto& map = currentLevel._mapArray;
     const auto& heatmap = currentLevel._Heatmap;
-    if (mapY < 0 || mapY >= static_cast<int>(map.size()) ||
-        mapX < 0 || mapX >= static_cast<int>(map[mapY].size()))
+    if (mapY < 0 || mapY >= static_cast<int>(map.size()) || mapX < 0 ||
+        mapX >= static_cast<int>(map[mapY].size()))
         return 99;
     if (map[mapY][mapX] != '0' && map[mapY][mapX] != ' ')
         return 99;
-    if (mapY < static_cast<int>(heatmap.size()) &&
-        mapX < static_cast<int>(heatmap[mapY].size())) {
+    if (mapY < static_cast<int>(heatmap.size()) && mapX < static_cast<int>(heatmap[mapY].size())) {
         return heatmap[mapY][mapX];
     }
     return 0;
@@ -88,16 +87,13 @@ bool GameCore::canWalkTo(float x, float y, int playerHeight) const {
     return targetHeight <= playerHeight + _map->getMap(_choosedLevel)._maxStepUp;
 }
 
-void GameCore::computeColumnRange(int startCol, int endCol, int colWidth,
-                                   float startAngle, float rayAngleStep,
-                                   float playerX, float playerY, float playerAngle,
-                                   float camHeight, float projScale,
-                                   const std::vector<std::string>& map,
-                                   sf::Vector2u winSize,
-                                   std::vector<RaySlice>& out) {
+void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float startAngle,
+                                  float rayAngleStep, float playerX, float playerY,
+                                  float playerAngle, float camHeight, float projScale,
+                                  const std::vector<std::string>& map, sf::Vector2u winSize,
+                                  std::vector<RaySlice>& out) {
     const float HORIZON = static_cast<float>(winSize.y) / 2.f;
     const int mapH = static_cast<int>(map.size());
-
     for (int i = startCol; i < endCol; i++) {
         float rayAngle = startAngle + i * rayAngleStep;
         float cosCorrection = std::cos(rayAngle - playerAngle);
@@ -106,43 +102,39 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth,
         float rayDirX = std::cos(rayAngle);
         float rayDirY = std::sin(rayAngle);
         float screenX = static_cast<float>(i * colWidth);
-
         float topDrawn = static_cast<float>(winSize.y);
         float distance = 0.f;
         bool stopped = false;
-
         while (!stopped && distance < MAX_DEPTH) {
-            // pas adaptatif : fin de près, plus large de loin
             distance += 0.03f + distance * 0.01f;
-
             float sampleX = playerX + rayDirX * distance;
             float sampleY = playerY + rayDirY * distance;
             int mapX = static_cast<int>(sampleX);
             int mapY = static_cast<int>(sampleY);
-
             float correctedDist = std::max(0.05f, distance * cosCorrection);
             float invDist = projScale / (correctedDist * 100.f);
 
-            bool isWall = (mapY < 0 || mapY >= mapH ||
-                           mapX < 0 || mapX >= static_cast<int>(map[mapY].size()) ||
+            bool isWall = (mapY < 0 || mapY >= mapH || mapX < 0 ||
+                           mapX >= static_cast<int>(map[mapY].size()) ||
                            (map[mapY][mapX] != '0' && map[mapY][mapX] != ' '));
-
-            float worldH = isWall ? 99.f : getTileHeight(mapX, mapY) * _map->getMap(_choosedLevel)._stairSize;
+            float worldH =
+                isWall ? 99.f : getTileHeight(mapX, mapY) * _map->getMap(_choosedLevel)._stairSize;
             float y = HORIZON - (worldH - camHeight) * invDist;
-
             if (isWall) {
                 float wallBaseY = HORIZON - (0.f - camHeight) * invDist;
-                if (wallBaseY > topDrawn) wallBaseY = topDrawn;
+                if (wallBaseY > topDrawn)
+                    wallBaseY = topDrawn;
                 float wallTopY = std::max(0.f, y);
-
                 if (wallBaseY > wallTopY) {
-                    int shade = static_cast<int>(255 - std::min(255.f, distance / MAX_DEPTH * 255.f));
-                    out.push_back({screenX, wallTopY, wallBaseY - wallTopY,
-                                   sf::Color(shade, shade, shade)});
+                    int shade =
+                        static_cast<int>(255 - std::min(255.f, distance / MAX_DEPTH * 255.f));
+                    out.push_back(
+                        {screenX, wallTopY, wallBaseY - wallTopY, sf::Color(shade, shade, shade)});
                 }
                 stopped = true;
             } else if (y < topDrawn) {
-                if (y < 0.f) y = 0.f;
+                if (y < 0.f)
+                    y = 0.f;
                 int shade = static_cast<int>(200 - std::min(150.f, distance / MAX_DEPTH * 150.f));
                 out.push_back({screenX, y, topDrawn - y, sf::Color(shade, shade, shade)});
                 topDrawn = y;
@@ -156,23 +148,20 @@ void GameCore::drawRaycast() {
     const std::vector<std::string>& map = currentLevel._mapArray;
     if (map.empty())
         return;
-
     sf::RenderWindow& window = _window->getWindow();
     sf::Vector2u winSize = window.getSize();
     float playerX = _player->getPosX();
     float playerY = _player->getPosY();
     float playerAngle = _player->getAngle();
-
     const float EYE_OFFSET = 5.f;
     const float PROJ_SCALE = static_cast<float>(winSize.y) * 6.f;
-
     int playerTileHeight = getTileHeight(static_cast<int>(playerX), static_cast<int>(playerY));
     float camHeight = playerTileHeight * _map->getMap(_choosedLevel)._stairSize + EYE_OFFSET;
-
     int numRays = std::max(1, static_cast<int>(winSize.x) / RAY_COL_WIDTH);
     float rayAngleStep = FOV / static_cast<float>(numRays);
     float startAngle = playerAngle - FOV / 2.f;
-    sf::RectangleShape sky(sf::Vector2f(static_cast<float>(winSize.x), static_cast<float>(winSize.y)));
+    sf::RectangleShape sky(
+        sf::Vector2f(static_cast<float>(winSize.x), static_cast<float>(winSize.y)));
     sky.setFillColor(sf::Color(40, 40, 60));
     window.draw(sky);
     unsigned int nThreads = std::max(1u, std::thread::hardware_concurrency());
@@ -188,38 +177,30 @@ void GameCore::drawRaycast() {
         int endCol = std::min(numRays, startCol + chunkSize);
         if (startCol >= endCol)
             continue;
-        threads.emplace_back(&GameCore::computeColumnRange, this,
-                             startCol, endCol, RAY_COL_WIDTH,
-                             startAngle, rayAngleStep,
-                             playerX, playerY, playerAngle,
-                             camHeight, PROJ_SCALE, std::cref(map), winSize,
-                             std::ref(_buffers[t]));
+        threads.emplace_back(&GameCore::computeColumnRange, this, startCol, endCol, RAY_COL_WIDTH,
+                             startAngle, rayAngleStep, playerX, playerY, playerAngle, camHeight,
+                             PROJ_SCALE, std::cref(map), winSize, std::ref(_buffers[t]));
     }
     for (auto& th : threads)
         th.join();
     size_t total = 0;
     for (const auto& b : _buffers)
         total += b.size();
-
     sf::VertexArray quads(sf::PrimitiveType::Triangles, total * 6);
     size_t idx = 0;
     const float w = static_cast<float>(RAY_COL_WIDTH);
-
     for (const auto& buf : _buffers) {
         for (const auto& s : buf) {
             const float x0 = s.x, x1 = s.x + w;
             const float y0 = s.yTop, y1 = s.yTop + s.height;
-
             quads[idx + 0].position = sf::Vector2f(x0, y0);
             quads[idx + 1].position = sf::Vector2f(x1, y0);
             quads[idx + 2].position = sf::Vector2f(x1, y1);
             quads[idx + 3].position = sf::Vector2f(x1, y1);
             quads[idx + 4].position = sf::Vector2f(x0, y1);
             quads[idx + 5].position = sf::Vector2f(x0, y0);
-
             for (int k = 0; k < 6; k++)
                 quads[idx + k].color = s.color;
-
             idx += 6;
         }
     }
@@ -230,8 +211,8 @@ bool GameCore::isWalkable(float x, float y) {
     const std::vector<std::string>& map = _map->getMap(_choosedLevel)._mapArray;
     int mapX = static_cast<int>(x);
     int mapY = static_cast<int>(y);
-    if (mapY < 0 || mapY >= static_cast<int>(map.size()) ||
-        mapX < 0 || mapX >= static_cast<int>(map[mapY].size()))
+    if (mapY < 0 || mapY >= static_cast<int>(map.size()) || mapX < 0 ||
+        mapX >= static_cast<int>(map[mapY].size()))
         return false;
     return map[mapY][mapX] == '0' || map[mapY][mapX] == ' ';
 }
@@ -256,10 +237,10 @@ void GameCore::checkGameEvents(bool isDebug) {
 
 void GameCore::updatePlayer(float dt) {
     const float moveSpeed = 3.f;
-    const float rotSpeed  = 2.5f;
+    const float rotSpeed = 2.5f;
     float angle = _player->getAngle();
-    float posX  = _player->getPosX();
-    float posY  = _player->getPosY();
+    float posX = _player->getPosX();
+    float posY = _player->getPosY();
     int currentTileX = static_cast<int>(posX);
     int currentTileY = static_cast<int>(posY);
     int playerHeight = getTileHeight(currentTileX, currentTileY);
@@ -302,13 +283,10 @@ void GameCore::runGame(bool isDebug) {
     _menu->stopMusic();
     _map->getMap(_choosedLevel).playMusic();
     sf::Clock clock;
-
     while (_window->getWindow().isOpen() && _state == GameState::Playing) {
         float dt = clock.restart().asSeconds();
-
         checkGameEvents(isDebug);
         updatePlayer(dt);
-
         _window->getWindow().clear();
         drawRaycast();
         _window->getWindow().display();

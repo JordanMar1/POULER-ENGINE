@@ -12,14 +12,14 @@
 #include <vector>
 
 namespace {
-    constexpr int   RAY_COL_WIDTH = 2;    // largeur en px d'une colonne (1 = qualité max, 3-4 = plus rapide)
+constexpr int RAY_COL_WIDTH = 2;
 }
 
 struct RaySlice {
-    float x;
-    float yTop;
-    float height;
-    sf::Color color;
+    float x = 0.f;
+    float yTop = 0.f;
+    float height = 0.f;
+    sf::Color color = sf::Color::Black;
 };
 
 enum class GameState { Menu, Options, LevelChoice, WeaponChoice, Playing, Exit };
@@ -49,13 +49,10 @@ class GameCore {
     bool isWalkable(float x, float y);
     void updatePlayer(float dt);
     int getTileHeight(int mapX, int mapY) const;
-    void computeColumnRange(int startCol, int endCol, int colWidth,
-                            float startAngle, float rayAngleStep,
-                            float playerX, float playerY, float playerAngle,
-                            float camHeight, float projScale,
-                            const std::vector<std::string>& map,
-                            sf::Vector2u winSize,
-                            std::vector<RaySlice>& out);
+    void computeColumnRange(int startCol, int endCol, int colWidth, float startAngle,
+                            float rayAngleStep, float playerX, float playerY, float playerAngle,
+                            float camHeight, float projScale, const std::vector<std::string>& map,
+                            sf::Vector2u winSize, std::vector<RaySlice>& out);
     bool canWalkTo(float x, float y, int playerHeight) const;
     int getHeightAt(const std::vector<std::vector<int>>& heightmap, int mapX, int mapY);
     GameState _state = GameState::Menu;
