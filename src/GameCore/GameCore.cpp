@@ -11,6 +11,7 @@
 GameCore::GameCore(const GameData& gamedata, bool isDebug) {
     std::vector<std::vector<std::string>> content = gamedata.getGameArray();
 
+    _onTeleporter = false;
     _map = std::make_unique<Map>();
     for (int i = 0; i < content.size(); i++) {
         if (content[i][0].compare("program") == 0)
@@ -140,9 +141,9 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
             float correctedDist = std::max(0.05f, distance * cosCorrection);
             float invDist = projScale / (correctedDist * 100.f);
 
-            bool isWall = (mapY < 0 || mapY >= mapH || mapX < 0 ||
-                           mapX >= static_cast<int>(map[mapY].size()) ||
-                           isWallChar(map[mapY][mapX]));
+            bool isWall =
+                (mapY < 0 || mapY >= mapH || mapX < 0 ||
+                 mapX >= static_cast<int>(map[mapY].size()) || isWallChar(map[mapY][mapX]));
             float worldH =
                 isWall ? 99.f : getTileHeight(mapX, mapY) * _map->getMap(_choosedLevel)._stairSize;
             float y = HORIZON - (worldH - camHeight) * invDist;

@@ -22,8 +22,12 @@ struct RaySlice {
     sf::Color color = sf::Color::Black;
 };
 
-static bool isTeleportChar(char c) { return c >= '0' && c <= '9'; }
-static bool isWallChar(char c)     { return c == 'W'; }
+static bool isTeleportChar(char c) {
+    return c >= '0' && c <= '9';
+}
+static bool isWallChar(char c) {
+    return c == 'W';
+}
 
 enum class GameState { Menu, Options, LevelChoice, WeaponChoice, Playing, Exit };
 
