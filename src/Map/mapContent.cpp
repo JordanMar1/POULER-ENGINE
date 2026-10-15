@@ -15,6 +15,10 @@ mapContent::mapContent(std::vector<std::string> content, bool isDebug) {
                 throw Error::FileFailureException();
             }
         }
+        if (content[i].compare("stair_size") == 0 && i + 1 < content.size())
+            _stairSize = std::stof(content[i + 1]);
+        if (content[i].compare("MAX_SU") == 0 && i + 1 < content.size())
+            _maxStepUp = std::stoi(content[i + 1]);
         if (content[i].compare("content") == 0) {
             while (content[i + 1] != "end" && i + 1 < content.size()) {
                 _mapArray.push_back(content[i + 1]);
@@ -56,6 +60,14 @@ void mapContent::playMusic() {
     if (_music) {
         _music->setLooping(true);
         _music->play();
+        return;
+    }
+}
+
+void mapContent::stopMusic() {
+    if (_music) {
+        _music->setLooping(false);
+        _music->stop();
         return;
     }
 }

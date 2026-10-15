@@ -8,6 +8,19 @@
 #include "../Player/Player.hpp"
 #include <memory>
 #include <vector>
+#include <thread>
+#include <vector>
+
+namespace {
+    constexpr int   RAY_COL_WIDTH = 2;    // largeur en px d'une colonne (1 = qualité max, 3-4 = plus rapide)
+}
+
+struct RaySlice {
+    float x;
+    float yTop;
+    float height;
+    sf::Color color;
+};
 
 enum class GameState { Menu, Options, LevelChoice, WeaponChoice, Playing, Exit };
 
@@ -32,6 +45,19 @@ class GameCore {
     void toggleWeapon();
     bool isToggledWeapon(int i);
     void drawPlayButton();
+    void checkGameEvents(bool isDebug);
+    bool isWalkable(float x, float y);
+    void updatePlayer(float dt);
+    int getTileHeight(int mapX, int mapY) const;
+    void computeColumnRange(int startCol, int endCol, int colWidth,
+                            float startAngle, float rayAngleStep,
+                            float playerX, float playerY, float playerAngle,
+                            float camHeight, float projScale,
+                            const std::vector<std::string>& map,
+                            sf::Vector2u winSize,
+                            std::vector<RaySlice>& out);
+    bool canWalkTo(float x, float y, int playerHeight) const;
+    int getHeightAt(const std::vector<std::vector<int>>& heightmap, int mapX, int mapY);
     GameState _state = GameState::Menu;
     Binds _binds;
     std::unique_ptr<Window> _window;
@@ -42,6 +68,7 @@ class GameCore {
     int _choosedLevel = 0;
     int _actualWeapon = 0;
     std::vector<int> _selectedWeapons;
+    std::vector<std::vector<RaySlice>> _buffers;
     static constexpr float FOV = 1.0472f;
     static constexpr int RAY_COUNT = 320;
     static constexpr float MAX_DEPTH = 20.0f;
