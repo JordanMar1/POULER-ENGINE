@@ -52,7 +52,8 @@ void GameCore::run(bool isDebug) {
             runMenu(isDebug);
             break;
         case GameState::Options:
-            _discord.updatePresence("Changing Settings", "Don't stare at what he's changing, it may be private");
+            _discord.updatePresence("Changing Settings",
+                                    "Don't stare at what he's changing, it may be private");
             runOptions(isDebug);
             break;
         case GameState::LevelChoice:
