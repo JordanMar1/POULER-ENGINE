@@ -12,7 +12,7 @@ do_clean() {
 
 do_fclean() {
 	do_clean
-	rm -f CMakeCache.txt Makefile $NAME binds.cfg cmake_install.cmake
+	rm -rf CMakeCache.txt Makefile $NAME binds.cfg cmake_install.cmake *.a _deps
 	clear
 }
 
