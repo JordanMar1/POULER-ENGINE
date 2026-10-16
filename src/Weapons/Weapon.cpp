@@ -177,3 +177,91 @@ int Weapon::getIconHeight() const {
 int Weapon::getIconWidth() const {
     return iconWidth;
 }
+
+sf::IntRect Weapon::frameRect(std::pair<int,int> f) const {
+    // ADAPTE ici selon ton format SP_x / SP_y
+    int col = f.first, row = f.second;
+    if (col + 1 >= (int)spriteX.size() || row + 1 >= (int)spriteY.size())
+        return sf::IntRect({0, 0}, {(int)wpText.getSize().x, (int)wpText.getSize().y});
+    return sf::IntRect({spriteX[col], spriteY[row]},
+                       {spriteX[col + 1] - spriteX[col], spriteY[row + 1] - spriteY[row]});
+}
+
+const std::vector<std::pair<int,int>>& Weapon::currentAnim() const {
+    switch (state) {
+        case WeaponState::Shooting:  return shootAnim;
+        case WeaponState::Reloading: return reloadAnim;
+        case WeaponState::Checking:  return checkAnim;
+        default:                     return shootAnim; // idle -> 1re frame du tir
+    }
+}
+
+float Weapon::currentDuration() const {
+    switch (state) {
+        case WeaponState::Shooting:  return shootTime;
+        case WeaponState::Reloading: return reloadTime;
+        case WeaponState::Checking:  return checkTime;
+        default:                     return 0.f;
+    }
+}
+
+bool Weapon::shoot() {
+    if (state != WeaponState::Idle || cooldown > 0.f || ammo <= 0)
+        return false;
+    --ammo;
+    state = WeaponState::Shooting;
+    stateTimer = 0.f;
+    cooldown = (firerate > 0.f) ? 1.f / firerate : 0.f;   // firerate = tirs/seconde
+    if (shootSound) shootSound->play();
+    return true;
+}
+
+void Weapon::reload() {
+    if (state != WeaponState::Idle || mag <= 0 || ammo == maxAmmo)
+        return;
+    state = WeaponState::Reloading;
+    stateTimer = 0.f;
+    if (reloadSound) reloadSound->play();
+}
+
+void Weapon::check() {
+    if (state != WeaponState::Idle) return;
+    state = WeaponState::Checking;
+    stateTimer = 0.f;
+}
+
+void Weapon::update(float dt) {
+    if (cooldown > 0.f) cooldown -= dt;
+    if (state == WeaponState::Idle) return;
+
+    stateTimer += dt;
+    if (stateTimer >= currentDuration()) {
+        if (state == WeaponState::Reloading) {
+            --mag;
+            ammo = maxAmmo;
+        }
+        state = WeaponState::Idle;
+        stateTimer = 0.f;
+    }
+}
+
+void Weapon::draw(sf::RenderWindow& win) {
+    sf::Sprite sprite(wpText);
+
+    const auto& anim = currentAnim();
+    if (!anim.empty()) {
+        size_t idx = 0;                                  // Idle = frame 0
+        float dur = currentDuration();
+        if (state != WeaponState::Idle && dur > 0.f) {
+            idx = (size_t)(stateTimer / dur * anim.size());
+            if (idx >= anim.size()) idx = anim.size() - 1;
+        }
+        sprite.setTextureRect(frameRect(anim[idx]));
+    }
+
+    sf::FloatRect b = sprite.getLocalBounds();
+    sprite.setOrigin({b.size.x / 2.f, b.size.y});        // ancré en bas au centre
+    sprite.setScale({scaleX, scaleY});
+    sprite.setPosition({x, y});
+    win.draw(sprite);
+}

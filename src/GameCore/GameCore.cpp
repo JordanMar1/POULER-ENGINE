@@ -22,7 +22,7 @@ GameCore::GameCore(const GameData& gamedata, bool isDebug) {
             _menu->pushButton(content[i], isDebug);
         if (content[i][0].compare("weapon") == 0) {
             Weapon wp(content[i], isDebug);
-            _weapons.push_back(wp);
+            _weapons.push_back(std::make_unique<Weapon>(content[i], isDebug));
         }
         if (content[i][0].compare("map") == 0)
             _map->pushMap(content[i], isDebug);
@@ -248,6 +248,15 @@ void GameCore::drawRaycast() {
 bool GameCore::isWalkable(float x, float y) {
     return !isWallChar(_map.get()->getMap(_choosedLevel)._mapArray[y][x]);
 }
+void GameCore::switchWeapon(int dir) {
+    int n = (int)_selectedWeapons.size();
+    if (n <= 1)
+        return;
+    Weapon* cur = getEquippedWeapon();
+    if (cur && cur->getState() != WeaponState::Idle)
+        return;
+    _equippedSlot = ((_equippedSlot + dir) % n + n) % n;
+}
 
 void GameCore::checkGameEvents(bool isDebug) {
     while (const std::optional event = _window->getWindow().pollEvent()) {
@@ -256,6 +265,7 @@ void GameCore::checkGameEvents(bool isDebug) {
             _state = GameState::Exit;
             continue;
         }
+        Weapon* w = getEquippedWeapon();
         if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
             if (key->code == sf::Keyboard::Key::F3)
                 _window->toggleFps(isDebug);
@@ -263,19 +273,39 @@ void GameCore::checkGameEvents(bool isDebug) {
                 _window->toggleFullscreen(isDebug);
             if (key->code == sf::Keyboard::Key::Escape)
                 _state = GameState::LevelChoice;
+            if (w) {
+                if (key->code == _binds.getKey("checkAmmo"))
+                    w->check();
+                if (key->code == _binds.getKey("reload"))
+                    w->reload();
+            }
+            if (key->code == _binds.getKey("nextWeapon"))
+                switchWeapon(+1);
+            if (key->code == _binds.getKey("prevWeapon"))
+                switchWeapon(-1);
+        }
+
+        if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>()) {
+            if (wheel->wheel == _binds.getMouseWheel("fastWeapon")) {
+                if (wheel->delta > 0.f)
+                    switchWeapon(-1);
+                else if (wheel->delta < 0.f)
+                    switchWeapon(+1);
+            }
         }
     }
 }
 
 void GameCore::updatePlayer(float dt) {
-    const float moveSpeed = 3.f;
+    const float walkSpeed = 3.f;
+    const float sprintMult = 1.6f;
     const float rotSpeed = 2.5f;
+    auto down = [&](const char* id) { return sf::Keyboard::isKeyPressed(_binds.getKey(id)); };
+    float moveSpeed = walkSpeed * (down("sprint") ? sprintMult : 1.f);
     float angle = _player->getAngle();
     float posX = _player->getPosX();
     float posY = _player->getPosY();
-    int currentTileX = static_cast<int>(posX);
-    int currentTileY = static_cast<int>(posY);
-    int playerHeight = getTileHeight(currentTileX, currentTileY);
+    int playerHeight = getTileHeight(static_cast<int>(posX), static_cast<int>(posY));
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
         angle -= rotSpeed * dt;
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
@@ -284,21 +314,20 @@ void GameCore::updatePlayer(float dt) {
     float dirY = std::sin(angle);
     float newX = posX;
     float newY = posY;
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) ||
-        sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Z)) {
+
+    if (down("forward") || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up)) {
         newX += dirX * moveSpeed * dt;
         newY += dirY * moveSpeed * dt;
     }
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down) ||
-        sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S)) {
+    if (down("backward") || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down)) {
         newX -= dirX * moveSpeed * dt;
         newY -= dirY * moveSpeed * dt;
     }
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Q)) {
+    if (down("left")) {
         newX += dirY * moveSpeed * dt;
         newY -= dirX * moveSpeed * dt;
     }
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
+    if (down("right")) {
         newX -= dirY * moveSpeed * dt;
         newY += dirX * moveSpeed * dt;
     }
@@ -312,6 +341,19 @@ void GameCore::updatePlayer(float dt) {
     tryTeleport();
 }
 
+Weapon* GameCore::getEquippedWeapon() {
+    if (_selectedWeapons.empty())
+        return nullptr;
+    if (_equippedSlot >= (int)_selectedWeapons.size())
+        _equippedSlot = 0;
+    return _weapons[_selectedWeapons[_equippedSlot]].get();
+}
+
+void GameCore::drawWeapon() {
+    if (Weapon* w = getEquippedWeapon())
+        w->draw(_window->getWindow());
+}
+
 void GameCore::runGame(bool isDebug) {
     _menu->stopMusic();
     _map->getMap(_choosedLevel).playMusic();
@@ -320,8 +362,15 @@ void GameCore::runGame(bool isDebug) {
         float dt = clock.restart().asSeconds();
         checkGameEvents(isDebug);
         updatePlayer(dt);
+        if (Weapon* w = getEquippedWeapon()) {
+            if (sf::Keyboard::isKeyPressed(_binds.getKey("shoot")) ||
+                sf::Mouse::isButtonPressed(_binds.getMouseButton("shootMouse")))
+                w->shoot();
+            w->update(dt);
+        }
         _window->getWindow().clear();
         drawRaycast();
+        drawWeapon();
         _window->getWindow().display();
     }
     _map->getMap(_choosedLevel).stopMusic();
@@ -391,15 +440,15 @@ bool GameCore::isToggledWeapon(int i) {
 void GameCore::drawWeapons() {
     int x = 50;
     int y = 50;
-    for (int i = 0; i < _weapons.size(); i++) {
-        _weapons[i].drawSelect(_window->getWindow(), x, y,
-                               isToggledWeapon(i) ? sf::Color::Red : sf::Color::White,
-                               i == _actualWeapon);
+    for (size_t i = 0; i < _weapons.size(); i++) {
+        _weapons[i]->drawSelect(_window->getWindow(), x, y,
+                                isToggledWeapon(i) ? sf::Color::Red : sf::Color::White,
+                                i == _actualWeapon);
         if (i % 5 == 0 && i != 0) {
-            y += 50 + _weapons[i].getIconHeight();
+            y += 50 + _weapons[i]->getIconHeight();
             x = 50;
         } else
-            x += 50 + _weapons[i].getIconWidth();
+            x += 50 + _weapons[i]->getIconWidth();
     }
 }
 

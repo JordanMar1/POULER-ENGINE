@@ -10,6 +10,8 @@
 #include <string>
 #include <optional>
 
+enum WeaponState {Idle, Shooting, Reloading, Checking};
+
 class Weapon {
   public:
     Weapon(const std::vector<std::string>& block, bool isDebug);
@@ -17,8 +19,19 @@ class Weapon {
     void drawSelect(sf::RenderWindow& win, int x, int y, sf::Color tint, bool isActual);
     int getIconWidth() const;
     int getIconHeight() const;
-
+    void update(float dt);
+    void draw(sf::RenderWindow& win);
+    bool shoot();
+    void reload();
+    void check();
+    WeaponState getState() const { return state; }
   private:
+    WeaponState state = WeaponState::Idle;
+    float stateTimer = 0.f;
+    float cooldown = 0.f;
+    sf::IntRect frameRect(std::pair<int,int> f) const;
+    const std::vector<std::pair<int,int>>& currentAnim() const;
+    float currentDuration() const;
     std::string name;
     float x;
     float y;
