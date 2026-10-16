@@ -58,8 +58,8 @@ jobs:
           -DCMAKE_POLICY_VERSION_MINIMUM=3.5
         cmake --build C:\sfml\build --config Release --target install
 
-    - name: Configure
-      run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+        - name: Configure
+          run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
 
     - name: Build
       run: cmake --build build --config Release --parallel
