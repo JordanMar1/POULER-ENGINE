@@ -6,7 +6,6 @@
 #include "../Weapons/Weapon.hpp"
 #include "../Binds/Binds.hpp"
 #include "../Player/Player.hpp"
-#include "../Discord/Discord.hpp"
 #include <memory>
 #include <vector>
 #include <thread>

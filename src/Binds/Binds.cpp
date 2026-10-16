@@ -133,9 +133,11 @@ void Binds::displayBinds(sf::RenderWindow& win, sf::Font font, sf::Color color, 
     win.draw(help);
 }
 
-void Binds::handleEvent(const sf::Event& event) {
+void Binds::handleEvent(const sf::Event& event, Discord discord) {
     if (_rebindIndex.has_value()) {
         BindEntry& entry = _entries[*_rebindIndex];
+        std::string action = "Rebinding: " + entry.label;
+        discord.updatePresence("In Menu", action.c_str());
         if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
             if (key->code == sf::Keyboard::Key::Escape) {
                 _rebindIndex.reset();
