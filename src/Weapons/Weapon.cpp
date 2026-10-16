@@ -149,8 +149,7 @@ Weapon::Weapon(const std::vector<std::string>& block, bool isDebug) {
                   << "    check_time   = " << checkTime << "\n"
                   << "    shoot_sound  = " << (shootSound.has_value() ? "OK" : "absent") << "\n"
                   << "    reload_sound = " << (reloadSound.has_value() ? "OK" : "absent") << "\n"
-                  << "    check_sound = " << (checkSound.has_value() ? "OK" : "absent")
-                  << std::endl
+                  << "    check_sound = " << (checkSound.has_value() ? "OK" : "absent") << std::endl
                   << std::endl;
     }
 }
@@ -191,7 +190,7 @@ int Weapon::getIconWidth() const {
     return iconWidth;
 }
 
-sf::IntRect Weapon::frameRect(std::pair<int,int> f) const {
+sf::IntRect Weapon::frameRect(std::pair<int, int> f) const {
     int col = f.first, row = f.second;
     if (col + 1 >= (int)spriteX.size() || row + 1 >= (int)spriteY.size())
         return sf::IntRect({0, 0}, {(int)wpText.getSize().x, (int)wpText.getSize().y});
@@ -199,21 +198,29 @@ sf::IntRect Weapon::frameRect(std::pair<int,int> f) const {
                        {spriteX[col + 1] - spriteX[col], spriteY[row + 1] - spriteY[row]});
 }
 
-const std::vector<std::pair<int,int>>& Weapon::currentAnim() const {
+const std::vector<std::pair<int, int>>& Weapon::currentAnim() const {
     switch (state) {
-        case WeaponState::Shooting:  return shootAnim;
-        case WeaponState::Reloading: return reloadAnim;
-        case WeaponState::Checking:  return checkAnim;
-        default:                     return shootAnim;
+    case WeaponState::Shooting:
+        return shootAnim;
+    case WeaponState::Reloading:
+        return reloadAnim;
+    case WeaponState::Checking:
+        return checkAnim;
+    default:
+        return shootAnim;
     }
 }
 
 float Weapon::currentDuration() const {
     switch (state) {
-        case WeaponState::Shooting:  return shootTime;
-        case WeaponState::Reloading: return reloadTime;
-        case WeaponState::Checking:  return checkTime;
-        default:                     return 0.f;
+    case WeaponState::Shooting:
+        return shootTime;
+    case WeaponState::Reloading:
+        return reloadTime;
+    case WeaponState::Checking:
+        return checkTime;
+    default:
+        return 0.f;
     }
 }
 
@@ -224,7 +231,8 @@ bool Weapon::shoot() {
     state = WeaponState::Shooting;
     stateTimer = 0.f;
     cooldown = (firerate > 0.f) ? 1.f / firerate : 0.f;
-    if (shootSound) shootSound->play();
+    if (shootSound)
+        shootSound->play();
     return true;
 }
 
@@ -233,19 +241,24 @@ void Weapon::reload() {
         return;
     state = WeaponState::Reloading;
     stateTimer = 0.f;
-    if (reloadSound) reloadSound->play();
+    if (reloadSound)
+        reloadSound->play();
 }
 
 void Weapon::check() {
-    if (state != WeaponState::Idle) return;
+    if (state != WeaponState::Idle)
+        return;
     state = WeaponState::Checking;
     stateTimer = 0.f;
-    if (checkSound) checkSound->play();
+    if (checkSound)
+        checkSound->play();
 }
 
 void Weapon::update(float dt) {
-    if (cooldown > 0.f) cooldown -= dt;
-    if (state == WeaponState::Idle) return;
+    if (cooldown > 0.f)
+        cooldown -= dt;
+    if (state == WeaponState::Idle)
+        return;
 
     stateTimer += dt;
     if (stateTimer >= currentDuration()) {
@@ -263,17 +276,18 @@ void Weapon::draw(sf::RenderWindow& win) {
 
     const auto& anim = currentAnim();
     if (!anim.empty()) {
-        size_t idx = 0;                                  // Idle = frame 0
+        size_t idx = 0; // Idle = frame 0
         float dur = currentDuration();
         if (state != WeaponState::Idle && dur > 0.f) {
             idx = (size_t)(stateTimer / dur * anim.size());
-            if (idx >= anim.size()) idx = anim.size() - 1;
+            if (idx >= anim.size())
+                idx = anim.size() - 1;
         }
         sprite.setTextureRect(frameRect(anim[idx]));
     }
 
     sf::FloatRect b = sprite.getLocalBounds();
-    sprite.setOrigin({b.size.x / 2.f, b.size.y});        // ancré en bas au centre
+    sprite.setOrigin({b.size.x / 2.f, b.size.y}); // ancré en bas au centre
     sprite.setScale({scaleX, scaleY});
     sprite.setPosition({x, y});
     win.draw(sprite);

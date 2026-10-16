@@ -10,7 +10,7 @@
 #include <string>
 #include <optional>
 
-enum WeaponState {Idle, Shooting, Reloading, Checking};
+enum WeaponState { Idle, Shooting, Reloading, Checking };
 
 class Weapon {
   public:
@@ -24,13 +24,16 @@ class Weapon {
     bool shoot();
     void reload();
     void check();
-    WeaponState getState() const { return state; }
+    WeaponState getState() const {
+        return state;
+    }
+
   private:
     WeaponState state = WeaponState::Idle;
     float stateTimer = 0.f;
     float cooldown = 0.f;
-    sf::IntRect frameRect(std::pair<int,int> f) const;
-    const std::vector<std::pair<int,int>>& currentAnim() const;
+    sf::IntRect frameRect(std::pair<int, int> f) const;
+    const std::vector<std::pair<int, int>>& currentAnim() const;
     float currentDuration() const;
     std::string name;
     float x;

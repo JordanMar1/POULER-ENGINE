@@ -52,7 +52,7 @@ class GameCore {
     void drawWeapon(); // In Game Weapon
     void checkWeaponSwitch(const sf::Event& event);
     int _equippedSlot = 0;
-    Weapon *getEquippedWeapon();
+    Weapon* getEquippedWeapon();
     void switchWeapon(int dir);
     void drawWeapons(); // Weapon Selection
     void checkTeleport();
