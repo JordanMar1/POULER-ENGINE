@@ -50,7 +50,12 @@ class GameCore {
     void runWeaponChoice(bool isDebug);
     void runGame(bool isDebug);
     void drawRaycast();
-    void drawWeapons();
+    void drawWeapon(); // In Game Weapon
+    void checkWeaponSwitch(const sf::Event& event);
+    int _equippedSlot = 0;
+    Weapon *getEquippedWeapon();
+    void switchWeapon(int dir);
+    void drawWeapons(); // Weapon Selection
     void checkTeleport();
     void toggleWeapon();
     bool isToggledWeapon(int i);
@@ -72,7 +77,7 @@ class GameCore {
     std::unique_ptr<Menu> _menu;
     std::unique_ptr<Map> _map;
     std::unique_ptr<Player> _player;
-    std::vector<Weapon> _weapons;
+    std::vector<std::unique_ptr<Weapon>> _weapons;
     Discord _discord;
     int _choosedLevel = 0;
     int _actualWeapon = 0;

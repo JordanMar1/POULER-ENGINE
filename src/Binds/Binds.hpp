@@ -53,6 +53,7 @@ class Binds {
         {"Viser", "aim", sf::Mouse::Button::Right},
         {"Tirer (souris)", "shootMouse", sf::Mouse::Button::Left},
         {"Verifier munitions", "checkAmmo", sf::Keyboard::Key::R},
+        {"Recharger", "reload", sf::Keyboard::Key::T},
         {"Arme suivante", "nextWeapon", sf::Keyboard::Key::E},
         {"Arme precedente", "prevWeapon", sf::Keyboard::Key::A},
         {"Changement rapide", "fastWeapon", sf::Mouse::Wheel::Vertical},
