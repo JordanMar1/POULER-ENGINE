@@ -29,13 +29,10 @@ jobs:
         git clone --branch 3.0.0 --depth 1 https://github.com/SFML/SFML.git /tmp/sfml
         cmake -S /tmp/sfml -B /tmp/sfml/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
         sudo cmake --build /tmp/sfml/build --target install -j
-
     - name: cmake
       run: cmake .
-
     - name: make
-      run: make poulerEngine/fast -j
-
+      run: make poulerEngine -j
     - name: relaunch faster
       env:
         TERM: xterm
