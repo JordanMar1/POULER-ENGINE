@@ -5,18 +5,19 @@ project(poulerEngine LANGUAGES CXX)
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System Audio)
 find_package(Threads REQUIRED)
 
-# --- discord-rpc + rapidjson (header-only), compilés/récupérés depuis les sources ---
 include(FetchContent)
 FetchContent_Declare(
     discord_rpc_src
     GIT_REPOSITORY https://github.com/discord/discord-rpc.git
     GIT_TAG        v3.4.0
+    GIT_SHALLOW    TRUE
     SOURCE_SUBDIR  pas_de_cmake
 )
 FetchContent_Declare(
     rapidjson_src
     GIT_REPOSITORY https://github.com/Tencent/rapidjson.git
     GIT_TAG        v1.1.0
+    GIT_SHALLOW    TRUE
     SOURCE_SUBDIR  pas_de_cmake
 )
 FetchContent_MakeAvailable(discord_rpc_src rapidjson_src)
@@ -33,7 +34,7 @@ target_include_directories(discord_rpc_lib
     PRIVATE ${rapidjson_src_SOURCE_DIR}/include
 )
 target_compile_features(discord_rpc_lib PRIVATE cxx_std_17)
-target_compile_options(discord_rpc_lib PRIVATE -include cstdint -w)
+target_compile_options(discord_rpc_lib PRIVATE -include cstdint -fpermissive -w)
 target_link_libraries(discord_rpc_lib PRIVATE Threads::Threads)
 
 # --- Jeu ---
@@ -62,4 +63,3 @@ target_link_libraries(poulerEngine PRIVATE
     discord_rpc_lib
     Threads::Threads
 )
-target_compile_options(discord_rpc_lib PRIVATE -include cstdint -fpermissive -w)
