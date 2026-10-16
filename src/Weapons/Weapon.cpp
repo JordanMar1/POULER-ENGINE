@@ -88,7 +88,7 @@ Weapon::Weapon(const std::vector<std::string>& block, bool isDebug) {
         shootAnim = parse_anim_frames(get_field(block, "SH_AM"));
         checkAnim = parse_anim_frames(get_field(block, "CH_AM"));
         std::string check_time_str = get_field(block, "CH_TIME");
-        checkTime = check_time_str.empty() ? 0.f : std::stof(check_time_str);
+        checkTime = check_time_str.empty() ? 2.f : std::stof(check_time_str);
         std::string sh_sd_path = get_field(block, "SH_SD");
         if (!sh_sd_path.empty()) {
             shootBuffer.emplace();
@@ -116,6 +116,18 @@ Weapon::Weapon(const std::vector<std::string>& block, bool isDebug) {
                               << std::endl;
             }
         }
+        std::string ch_sd_path = get_field(block, "CH_SD");
+        if (!ch_sd_path.empty()) {
+            checkBuffer.emplace();
+            if (checkBuffer->loadFromFile(ch_sd_path))
+                checkSound.emplace(*checkBuffer);
+            else {
+                checkBuffer.reset();
+                if (isDebug)
+                    std::cerr << "[Weapon] echec chargement son de check: " << ch_sd_path
+                              << std::endl;
+            }
+        }
         std::string rt_str = get_field(block, "RD_TIME");
         reloadTime = rt_str.empty() ? 0.f : std::stof(rt_str);
     } catch (const std::exception& e) {
@@ -136,7 +148,8 @@ Weapon::Weapon(const std::vector<std::string>& block, bool isDebug) {
                   << "    reload_time  = " << reloadTime << "\n"
                   << "    check_time   = " << checkTime << "\n"
                   << "    shoot_sound  = " << (shootSound.has_value() ? "OK" : "absent") << "\n"
-                  << "    reload_sound = " << (reloadSound.has_value() ? "OK" : "absent")
+                  << "    reload_sound = " << (reloadSound.has_value() ? "OK" : "absent") << "\n"
+                  << "    check_sound = " << (checkSound.has_value() ? "OK" : "absent")
                   << std::endl
                   << std::endl;
     }
@@ -179,7 +192,6 @@ int Weapon::getIconWidth() const {
 }
 
 sf::IntRect Weapon::frameRect(std::pair<int,int> f) const {
-    // ADAPTE ici selon ton format SP_x / SP_y
     int col = f.first, row = f.second;
     if (col + 1 >= (int)spriteX.size() || row + 1 >= (int)spriteY.size())
         return sf::IntRect({0, 0}, {(int)wpText.getSize().x, (int)wpText.getSize().y});
@@ -192,7 +204,7 @@ const std::vector<std::pair<int,int>>& Weapon::currentAnim() const {
         case WeaponState::Shooting:  return shootAnim;
         case WeaponState::Reloading: return reloadAnim;
         case WeaponState::Checking:  return checkAnim;
-        default:                     return shootAnim; // idle -> 1re frame du tir
+        default:                     return shootAnim;
     }
 }
 
@@ -211,7 +223,7 @@ bool Weapon::shoot() {
     --ammo;
     state = WeaponState::Shooting;
     stateTimer = 0.f;
-    cooldown = (firerate > 0.f) ? 1.f / firerate : 0.f;   // firerate = tirs/seconde
+    cooldown = (firerate > 0.f) ? 1.f / firerate : 0.f;
     if (shootSound) shootSound->play();
     return true;
 }
@@ -228,6 +240,7 @@ void Weapon::check() {
     if (state != WeaponState::Idle) return;
     state = WeaponState::Checking;
     stateTimer = 0.f;
+    if (checkSound) checkSound->play();
 }
 
 void Weapon::update(float dt) {

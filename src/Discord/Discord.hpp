@@ -1,3 +1,4 @@
+#pragma once
 #include <discord_rpc.h>
 
 static const char* APP_ID = "1560414737819238484";

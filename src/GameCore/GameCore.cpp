@@ -52,8 +52,7 @@ void GameCore::run(bool isDebug) {
             runMenu(isDebug);
             break;
         case GameState::Options:
-            _discord.updatePresence("Changing Settings",
-                                    "Don't stare at what he's changing, it may be private");
+            _discord.updatePresence("Changing Settings", "Waiting...");
             runOptions(isDebug);
             break;
         case GameState::LevelChoice:
@@ -399,7 +398,7 @@ void GameCore::checkWeaponChoiceEvents(bool isDebug) {
             continue;
         }
         if (_binds.isRebinding()) {
-            _binds.handleEvent(*event);
+            _binds.handleEvent(*event, _discord);
             continue;
         }
         if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
@@ -425,7 +424,7 @@ void GameCore::checkWeaponChoiceEvents(bool isDebug) {
                     toggleWeapon();
             }
         }
-        _binds.handleEvent(*event);
+        _binds.handleEvent(*event, _discord);
     }
 }
 
@@ -511,7 +510,7 @@ void GameCore::checkOptionsEvents(bool isDebug) {
             continue;
         }
         if (_binds.isRebinding()) {
-            _binds.handleEvent(*event);
+            _binds.handleEvent(*event, _discord);
             continue;
         }
         if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
@@ -524,7 +523,7 @@ void GameCore::checkOptionsEvents(bool isDebug) {
                 _state = GameState::Menu;
             }
         }
-        _binds.handleEvent(*event);
+        _binds.handleEvent(*event, _discord);
     }
 }
 

@@ -52,8 +52,10 @@ class Weapon {
     float shootTime;
     std::optional<sf::SoundBuffer> shootBuffer;
     std::optional<sf::SoundBuffer> reloadBuffer;
+    std::optional<sf::SoundBuffer> checkBuffer;
     std::optional<sf::Sound> shootSound;
     std::optional<sf::Sound> reloadSound;
+    std::optional<sf::Sound> checkSound;
     float reloadTime;
     float checkTime;
     sf::Texture wpText;

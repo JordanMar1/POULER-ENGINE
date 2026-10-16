@@ -5,12 +5,13 @@
 #include <string>
 #include <vector>
 #include <optional>
+#include "../Discord/Discord.hpp"
 
 using BindValue = std::variant<sf::Keyboard::Key, sf::Mouse::Button, sf::Mouse::Wheel>;
 
 struct BindEntry {
-    std::string label; // Nom affiché, ex: "Avancer"
-    std::string id;    // Clé utilisée pour la sauvegarde, ex: "forward"
+    std::string label;
+    std::string id;
     BindValue value;
 };
 
@@ -20,7 +21,7 @@ class Binds {
 
     void displayBinds(sf::RenderWindow& win, sf::Font font, sf::Color color, sf::Color ol,
                       float osize, sf::Color sColor, sf::Color sOl, float sOsize);
-    void handleEvent(const sf::Event& event);
+    void handleEvent(const sf::Event& event, Discord discord);
     bool isRebinding() const {
         return _rebindIndex.has_value();
     }
