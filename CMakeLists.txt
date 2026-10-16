@@ -5,6 +5,7 @@ project(poulerEngine LANGUAGES CXX)
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System Audio)
 find_package(Threads REQUIRED)
 
+# --- discord-rpc + rapidjson (sources seulement, on n'utilise pas leur CMake) ---
 include(FetchContent)
 FetchContent_Declare(
     discord_rpc_src
@@ -22,20 +23,61 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(discord_rpc_src rapidjson_src)
 
-add_library(discord_rpc_lib STATIC
-    ${discord_rpc_src_SOURCE_DIR}/src/discord_rpc.cpp
-    ${discord_rpc_src_SOURCE_DIR}/src/rpc_connection.cpp
-    ${discord_rpc_src_SOURCE_DIR}/src/serialization.cpp
-    ${discord_rpc_src_SOURCE_DIR}/src/connection_unix.cpp
-    ${discord_rpc_src_SOURCE_DIR}/src/discord_register_linux.cpp
+set(DRPC ${discord_rpc_src_SOURCE_DIR}/src)
+
+# Sources communes à toutes les plateformes
+set(DISCORD_SRC
+    ${DRPC}/discord_rpc.cpp
+    ${DRPC}/rpc_connection.cpp
+    ${DRPC}/serialization.cpp
 )
+
+# Sources spécifiques à chaque plateforme
+if(WIN32)
+    list(APPEND DISCORD_SRC
+        ${DRPC}/connection_win.cpp
+        ${DRPC}/discord_register_win.cpp
+    )
+elseif(APPLE)
+    # discord_register_osx.m nécessite le langage OBJC : on utilise un stub
+    # (l'enregistrement du protocole Discord ne sera pas fait sur macOS)
+    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/discord_register_stub.cpp
+"#include \"discord_register.h\"
+extern \"C\" {
+void Discord_Register(const char*, const char*) {}
+void Discord_RegisterSteamGame(const char*, const char*) {}
+}
+")
+    list(APPEND DISCORD_SRC
+        ${DRPC}/connection_unix.cpp
+        ${CMAKE_CURRENT_BINARY_DIR}/discord_register_stub.cpp
+    )
+else()
+    list(APPEND DISCORD_SRC
+        ${DRPC}/connection_unix.cpp
+        ${DRPC}/discord_register_linux.cpp
+    )
+endif()
+
+add_library(discord_rpc_lib STATIC ${DISCORD_SRC})
+
 target_include_directories(discord_rpc_lib
     PUBLIC  ${discord_rpc_src_SOURCE_DIR}/include
     PRIVATE ${rapidjson_src_SOURCE_DIR}/include
 )
 target_compile_features(discord_rpc_lib PRIVATE cxx_std_17)
-target_compile_options(discord_rpc_lib PRIVATE -include cstdint -fpermissive -w)
+
+# Flags GCC/Clang uniquement : MSVC ne les comprend pas
+if(MSVC)
+    target_compile_options(discord_rpc_lib PRIVATE /w)
+else()
+    target_compile_options(discord_rpc_lib PRIVATE -include cstdint -fpermissive -w)
+endif()
+
 target_link_libraries(discord_rpc_lib PRIVATE Threads::Threads)
+if(WIN32)
+    target_link_libraries(discord_rpc_lib PRIVATE advapi32 psapi)
+endif()
 
 # --- Jeu ---
 add_executable(poulerEngine
@@ -54,6 +96,10 @@ add_executable(poulerEngine
 )
 
 target_compile_features(poulerEngine PRIVATE cxx_std_20)
+
+if(WIN32)
+    target_compile_definitions(poulerEngine PRIVATE NOMINMAX)
+endif()
 
 target_link_libraries(poulerEngine PRIVATE
     SFML::Graphics
