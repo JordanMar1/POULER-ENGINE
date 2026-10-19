@@ -31,10 +31,23 @@ GameCore::GameCore(const GameData& gamedata, bool isDebug) {
         if (content[i][0].compare("enemy") == 0)
             std::cout << "enemies to add" << std::endl;
         if (content[i][0].compare("interface_item") == 0)
-            std::cout << "iterface items to add" << std::endl;
+            _hud.load(content, isDebug);
         if (content[i][0].compare("head") == 0)
             std::cout << "head to add" << std::endl;
     }
+}
+
+HudStats GameCore::buildHudStats() {
+    HudStats s;
+    s.hp = _player->hp;           s.maxHp = _player->maxHp;
+    s.stamina = _player->stamina; s.maxStamina = _player->maxStamina;
+    if (Weapon* w = getEquippedWeapon()) {
+        s.hasWeapon = true;
+        s.weaponName = w->getName();
+        s.ammo = w->getAmmo();  s.maxAmmo = w->getMaxAmmo();
+        s.mag  = w->getMag();   s.maxMag  = w->getMaxMag();
+    }
+    return s;
 }
 
 GameCore::~GameCore() {
@@ -273,8 +286,10 @@ void GameCore::checkGameEvents(bool isDebug) {
             if (key->code == sf::Keyboard::Key::Escape)
                 _state = GameState::LevelChoice;
             if (w) {
-                if (key->code == _binds.getKey("checkAmmo"))
+                if (key->code == _binds.getKey("checkAmmo")) {
                     w->check();
+                    _hud.triggerCheck();
+                }
                 if (key->code == _binds.getKey("reload"))
                     w->reload();
             }
@@ -370,6 +385,7 @@ void GameCore::runGame(bool isDebug) {
         _window->getWindow().clear();
         drawRaycast();
         drawWeapon();
+        _hud.render(_window->getWindow(), buildHudStats(), dt);
         _window->getWindow().display();
     }
     _map->getMap(_choosedLevel).stopMusic();

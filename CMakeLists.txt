@@ -25,22 +25,18 @@ FetchContent_MakeAvailable(discord_rpc_src rapidjson_src)
 
 set(DRPC ${discord_rpc_src_SOURCE_DIR}/src)
 
-# Sources communes à toutes les plateformes
 set(DISCORD_SRC
     ${DRPC}/discord_rpc.cpp
     ${DRPC}/rpc_connection.cpp
     ${DRPC}/serialization.cpp
 )
 
-# Sources spécifiques à chaque plateforme
 if(WIN32)
     list(APPEND DISCORD_SRC
         ${DRPC}/connection_win.cpp
         ${DRPC}/discord_register_win.cpp
     )
 elseif(APPLE)
-    # discord_register_osx.m nécessite le langage OBJC : on utilise un stub
-    # (l'enregistrement du protocole Discord ne sera pas fait sur macOS)
     file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/discord_register_stub.cpp
 "#include \"discord_register.h\"
 extern \"C\" {
@@ -67,7 +63,6 @@ target_include_directories(discord_rpc_lib
 )
 target_compile_features(discord_rpc_lib PRIVATE cxx_std_17)
 
-# Flags GCC/Clang uniquement : MSVC ne les comprend pas
 if(MSVC)
     target_compile_options(discord_rpc_lib PRIVATE /w)
 else()
@@ -79,7 +74,6 @@ if(WIN32)
     target_link_libraries(discord_rpc_lib PRIVATE advapi32 psapi)
 endif()
 
-# --- Jeu ---
 add_executable(poulerEngine
     src/main.cpp
     src/Error/ErrorHandler.cpp
@@ -93,6 +87,7 @@ add_executable(poulerEngine
     src/Binds/Binds.cpp
     src/Player/Player.cpp
     src/Discord/Discord.cpp
+    src/InterfaceItems/InterfaceItems.cpp
 )
 
 target_compile_features(poulerEngine PRIVATE cxx_std_20)

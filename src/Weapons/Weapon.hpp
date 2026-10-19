@@ -19,6 +19,11 @@ class Weapon {
     void drawSelect(sf::RenderWindow& win, int x, int y, sf::Color tint, bool isActual);
     int getIconWidth() const;
     int getIconHeight() const;
+    const std::string& getName() const;
+    int getAmmo() const;
+    int getMaxAmmo() const;
+    int getMag() const;
+    int getMaxMag() const;
     void update(float dt);
     void draw(sf::RenderWindow& win);
     bool shoot();
@@ -56,9 +61,11 @@ class Weapon {
     std::optional<sf::SoundBuffer> shootBuffer;
     std::optional<sf::SoundBuffer> reloadBuffer;
     std::optional<sf::SoundBuffer> checkBuffer;
+    std::optional<sf::SoundBuffer> noAmmoBuffer;
     std::optional<sf::Sound> shootSound;
     std::optional<sf::Sound> reloadSound;
     std::optional<sf::Sound> checkSound;
+    std::optional<sf::Sound> noAmmoSound;
     float reloadTime;
     float checkTime;
     sf::Texture wpText;

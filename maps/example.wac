@@ -118,6 +118,7 @@
 :CH_TIME:2:
 :RD_SD:assets/weapons/m4_rd.ogg:
 :CH_SD:assets/weapons/m4_ch.ogg:
+:NA_SD:assets/weapons/m4_na.ogg:
 :AIM:2,3:
 :RD_TIME:4:
 :id:1:
@@ -240,6 +241,7 @@ WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
 :height:1:
 :crouch_height:0.75:
 :stamina:100:
+:max_stamina:100:
 :speed:12.0:
 :sprint_speed:16.0:
 :stamina_cooldown:30:
@@ -250,6 +252,10 @@ WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
 :x:250:
 :y:1000:
 :beating:true:
+:beat_period:0.85:
+:beat_pulse1:0.12:
+:beat_pulse2:0.28:
+:beat_scale:1.18:
 :r:255:
 :g:255:
 :b:255:

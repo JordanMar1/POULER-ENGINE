@@ -6,6 +6,7 @@
 #include "../Weapons/Weapon.hpp"
 #include "../Binds/Binds.hpp"
 #include "../Player/Player.hpp"
+#include "../InterfaceItems/InterfaceItems.hpp"
 #include <memory>
 #include <vector>
 #include <thread>
@@ -69,6 +70,7 @@ class GameCore {
                             sf::Vector2u winSize, std::vector<RaySlice>& out);
     bool canWalkTo(float x, float y, int playerHeight) const;
     int getHeightAt(const std::vector<std::vector<int>>& heightmap, int mapX, int mapY);
+    HudStats buildHudStats();
     GameState _state = GameState::Menu;
     Binds _binds;
     bool _onTeleporter;
@@ -77,6 +79,7 @@ class GameCore {
     std::unique_ptr<Map> _map;
     std::unique_ptr<Player> _player;
     std::vector<std::unique_ptr<Weapon>> _weapons;
+    InterfaceItems _hud;
     Discord _discord;
     int _choosedLevel = 0;
     int _actualWeapon = 0;

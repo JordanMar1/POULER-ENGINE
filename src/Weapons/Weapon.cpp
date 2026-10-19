@@ -128,6 +128,18 @@ Weapon::Weapon(const std::vector<std::string>& block, bool isDebug) {
                               << std::endl;
             }
         }
+        std::string na_sd_path = get_field(block, "NA_SD");
+        if (!na_sd_path.empty()) {
+            noAmmoBuffer.emplace();
+            if (noAmmoBuffer->loadFromFile(na_sd_path))
+                noAmmoSound.emplace(*noAmmoBuffer);
+            else {
+                noAmmoBuffer.reset();
+                if (isDebug)
+                    std::cerr << "[Weapon] echec chargement son de munitions vides: " << ch_sd_path
+                              << std::endl;
+            }
+        }
         std::string rt_str = get_field(block, "RD_TIME");
         reloadTime = rt_str.empty() ? 0.f : std::stof(rt_str);
     } catch (const std::exception& e) {
@@ -225,8 +237,12 @@ float Weapon::currentDuration() const {
 }
 
 bool Weapon::shoot() {
-    if (state != WeaponState::Idle || cooldown > 0.f || ammo <= 0)
+    if (state != WeaponState::Idle || cooldown > 0.f)
         return false;
+    if (ammo <= 0) {
+        noAmmoSound->play();
+        return false;
+    }
     --ammo;
     state = WeaponState::Shooting;
     stateTimer = 0.f;
@@ -287,8 +303,28 @@ void Weapon::draw(sf::RenderWindow& win) {
     }
 
     sf::FloatRect b = sprite.getLocalBounds();
-    sprite.setOrigin({b.size.x / 2.f, b.size.y}); // ancré en bas au centre
+    sprite.setOrigin({b.size.x / 2.f, b.size.y});
     sprite.setScale({scaleX, scaleY});
     sprite.setPosition({x, y});
     win.draw(sprite);
+}
+
+const std::string& Weapon::getName() const {
+    return name;
+}
+
+int Weapon::getAmmo() const {
+    return ammo;
+}
+
+int Weapon::getMaxAmmo() const {
+    return maxAmmo;
+}
+
+int Weapon::getMag() const {
+    return mag;
+}
+
+int Weapon::getMaxMag() const {
+    return maxMag;
 }
