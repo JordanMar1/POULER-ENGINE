@@ -4,8 +4,7 @@
 #include <cmath>
 #include <iostream>
 
-static sf::Color getGradientColor(const InterfaceItemDef& d, float ratio)
-{
+static sf::Color getGradientColor(const InterfaceItemDef& d, float ratio) {
     ratio = std::clamp(ratio, 0.f, 1.f);
     int mr = d.mid_r == -1 ? d.r : d.mid_r;
     int mg = d.mid_g == -1 ? d.g : d.mid_g;
@@ -25,27 +24,24 @@ static sf::Color getGradientColor(const InterfaceItemDef& d, float ratio)
     return sf::Color(mix(lr, mr, t), mix(lg, mg, t), mix(lb, mb, t));
 }
 
-static float heartbeatScale(float timer, float ratio)
-{
+static float heartbeatScale(float timer, float ratio) {
     float t = std::fmod(timer, BEAT_PERIOD) / BEAT_PERIOD;
     auto gauss = [](float t, float c, float w) {
         float d = (t - c) / w;
         return std::exp(-d * d * 8.f);
     };
-    float pulse = gauss(t, BEAT_PULSE1 / BEAT_PERIOD, 0.06f)
-                + gauss(t, BEAT_PULSE2 / BEAT_PERIOD, 0.05f) * 0.7f;
+    float pulse = gauss(t, BEAT_PULSE1 / BEAT_PERIOD, 0.06f) +
+                  gauss(t, BEAT_PULSE2 / BEAT_PERIOD, 0.05f) * 0.7f;
     float intensity = 1.f + (1.f - ratio) * 0.6f;
     return 1.f + pulse * (BEAT_MAX_SCALE - 1.f) * intensity;
 }
 
-static float safeRatio(float v, float m)
-{
+static float safeRatio(float v, float m) {
     return m > 0.f ? std::clamp(v / m, 0.f, 1.f) : 0.f;
 }
 
 // ---------- chargement depuis GameData ----------
-void InterfaceItems::load(const std::vector<std::vector<std::string>>& content, bool debug)
-{
+void InterfaceItems::load(const std::vector<std::vector<std::string>>& content, bool debug) {
     _fallbackFont.reset();
     sf::Font f;
     if (f.openFromFile("assets/fonts/menu.ttf"))
@@ -61,23 +57,42 @@ void InterfaceItems::load(const std::vector<std::vector<std::string>>& content, 
             const std::string& k = row[j];
             const std::string& v = row[j + 1];
             try {
-                if (k == "info") def.info = v;
-                else if (k == "image") def.image = v;
-                else if (k == "font") def.font_path = v;
-                else if (k == "x") def.x = std::stof(v);
-                else if (k == "y") def.y = std::stof(v);
-                else if (k == "r") def.r = std::stoi(v);
-                else if (k == "g") def.g = std::stoi(v);
-                else if (k == "b") def.b = std::stoi(v);
-                else if (k == "mid_r") def.mid_r = std::stoi(v);
-                else if (k == "mid_g") def.mid_g = std::stoi(v);
-                else if (k == "mid_b") def.mid_b = std::stoi(v);
-                else if (k == "low_r") def.low_r = std::stoi(v);
-                else if (k == "low_g") def.low_g = std::stoi(v);
-                else if (k == "low_b") def.low_b = std::stoi(v);
-                else if (k == "beating") def.beating = (v == "true");
-                else if (k == "on_check") def.on_check = (v == "true");
-                else { j -= 1; continue; } // clé inconnue : on décale d'un seul
+                if (k == "info")
+                    def.info = v;
+                else if (k == "image")
+                    def.image = v;
+                else if (k == "font")
+                    def.font_path = v;
+                else if (k == "x")
+                    def.x = std::stof(v);
+                else if (k == "y")
+                    def.y = std::stof(v);
+                else if (k == "r")
+                    def.r = std::stoi(v);
+                else if (k == "g")
+                    def.g = std::stoi(v);
+                else if (k == "b")
+                    def.b = std::stoi(v);
+                else if (k == "mid_r")
+                    def.mid_r = std::stoi(v);
+                else if (k == "mid_g")
+                    def.mid_g = std::stoi(v);
+                else if (k == "mid_b")
+                    def.mid_b = std::stoi(v);
+                else if (k == "low_r")
+                    def.low_r = std::stoi(v);
+                else if (k == "low_g")
+                    def.low_g = std::stoi(v);
+                else if (k == "low_b")
+                    def.low_b = std::stoi(v);
+                else if (k == "beating")
+                    def.beating = (v == "true");
+                else if (k == "on_check")
+                    def.on_check = (v == "true");
+                else {
+                    j -= 1;
+                    continue;
+                } // clé inconnue : on décale d'un seul
             } catch (const std::exception&) {
                 std::cerr << "[UI] invalid value '" << v << "' for '" << k << "'\n";
             }
@@ -107,43 +122,40 @@ void InterfaceItems::load(const std::vector<std::vector<std::string>>& content, 
         std::cout << "[UI] " << _items.size() << " interface item(s) loaded\n";
 }
 
-void InterfaceItems::triggerCheck(float duration)
-{
+void InterfaceItems::triggerCheck(float duration) {
     for (auto& it : _items)
         if (it.def.on_check)
             it.check_timer = duration;
 }
 
 // ---------- rendu ----------
-void InterfaceItems::drawText(sf::RenderWindow& w, const sf::Font& font,
-                              const std::string& str, unsigned size,
-                              sf::Color color, float x, float y)
-{
+void InterfaceItems::drawText(sf::RenderWindow& w, const sf::Font& font, const std::string& str,
+                              unsigned size, sf::Color color, float x, float y) {
     sf::Text t(font, str, size);
     t.setFillColor(color);
     t.setPosition({x, y});
     w.draw(t);
 }
 
-void InterfaceItems::renderText(sf::RenderWindow& w, Item& it,
-                                const std::string& str, float ratio)
-{
+void InterfaceItems::renderText(sf::RenderWindow& w, Item& it, const std::string& str,
+                                float ratio) {
     const sf::Font* f = it.font ? it.font.get() : fallback();
-    if (!f) return;
+    if (!f)
+        return;
     drawText(w, *f, str, 20, getGradientColor(it.def, ratio), it.def.x, it.def.y);
 }
 
 // x,y = centre de l'image complète ; l'image se "vide" par le haut
-void InterfaceItems::renderImage(sf::RenderWindow& w, Item& it, float ratio, float dt)
-{
-    if (!it.sprite || !it.texture) return;
+void InterfaceItems::renderImage(sf::RenderWindow& w, Item& it, float ratio, float dt) {
+    if (!it.sprite || !it.texture)
+        return;
     sf::Vector2u sz = it.texture->getSize();
     int visibleH = static_cast<int>(sz.y * ratio);
-    if (visibleH <= 0) return;
+    if (visibleH <= 0)
+        return;
     int cropTop = static_cast<int>(sz.y) - visibleH;
 
-    it.sprite->setTextureRect(sf::IntRect({0, cropTop},
-                                          {static_cast<int>(sz.x), visibleH}));
+    it.sprite->setTextureRect(sf::IntRect({0, cropTop}, {static_cast<int>(sz.x), visibleH}));
     it.sprite->setColor(getGradientColor(it.def, ratio));
 
     float scale = 1.f;
@@ -158,8 +170,7 @@ void InterfaceItems::renderImage(sf::RenderWindow& w, Item& it, float ratio, flo
     w.draw(*it.sprite);
 }
 
-void InterfaceItems::render(sf::RenderWindow& window, const HudStats& s, float dt)
-{
+void InterfaceItems::render(sf::RenderWindow& window, const HudStats& s, float dt) {
     if (_items.empty()) {
         drawFallback(window, s);
         return;
@@ -170,32 +181,42 @@ void InterfaceItems::render(sf::RenderWindow& window, const HudStats& s, float d
 
     for (auto& it : _items) {
         if (it.def.on_check) {
-            if (it.check_timer > 0.f) it.check_timer -= dt;
-            if (!(it.check_timer > 0.f)) continue;
+            if (it.check_timer > 0.f)
+                it.check_timer -= dt;
+            if (!(it.check_timer > 0.f))
+                continue;
         }
         const std::string& info = it.def.info;
         if (info == "hp")
             renderImage(window, it, hpR, dt);
         else if (info == "hp_text")
-            renderText(window, it, "HP: " + std::to_string(s.hp) + " / " + std::to_string(s.maxHp), hpR);
+            renderText(window, it, "HP: " + std::to_string(s.hp) + " / " + std::to_string(s.maxHp),
+                       hpR);
         else if (info == "stamina")
             renderImage(window, it, stR, dt);
         else if (info == "stamina_text")
-            renderText(window, it, "STAMINA: " + std::to_string((int)s.stamina) + " / " + std::to_string((int)s.maxStamina), stR);
+            renderText(window, it,
+                       "STAMINA: " + std::to_string((int)s.stamina) + " / " +
+                           std::to_string((int)s.maxStamina),
+                       stR);
         else if (info == "ammo") {
-            if (s.hasWeapon) renderImage(window, it, amR, dt);
+            if (s.hasWeapon)
+                renderImage(window, it, amR, dt);
         } else if (info == "ammo_text") {
             if (s.hasWeapon)
-                renderText(window, it, std::to_string(s.ammo) + " | " + std::to_string(s.mag) + "/" + std::to_string(s.maxMag), amR);
+                renderText(window, it,
+                           std::to_string(s.ammo) + " | " + std::to_string(s.mag) + "/" +
+                               std::to_string(s.maxMag),
+                           amR);
         } else
             std::cerr << "[UI] unknown info type: '" << info << "'\n";
     }
 }
 
 // HUD par défaut si aucun interface_item n'est défini dans le fichier de jeu
-void InterfaceItems::drawFallback(sf::RenderWindow& w, const HudStats& s)
-{
-    if (!fallback()) return;
+void InterfaceItems::drawFallback(sf::RenderWindow& w, const HudStats& s) {
+    if (!fallback())
+        return;
     sf::Vector2u win = w.getSize();
 
     auto bar = [&](float x, float y, float bw, float bh, float ratio, sf::Color c) {
@@ -215,8 +236,8 @@ void InterfaceItems::drawFallback(sf::RenderWindow& w, const HudStats& s)
     sf::Color hc = hpR < 0.3f ? sf::Color::Red : hpR < 0.6f ? sf::Color::Yellow : sf::Color::Green;
     float bx = 20.f, by = (float)win.y - 75.f;
     bar(bx, by, 200.f, 25.f, hpR, hc);
-    drawText(w, *_fallbackFont, "HP: " + std::to_string(s.hp) + "/" + std::to_string(s.maxHp),
-             12, sf::Color::White, bx + 50.f, by + 5.f);
+    drawText(w, *_fallbackFont, "HP: " + std::to_string(s.hp) + "/" + std::to_string(s.maxHp), 12,
+             sf::Color::White, bx + 50.f, by + 5.f);
     bar(bx, by + 33.f, 200.f, 12.f, safeRatio(s.stamina, s.maxStamina), sf::Color(0, 150, 255));
 
     if (s.hasWeapon) {
@@ -229,7 +250,8 @@ void InterfaceItems::drawFallback(sf::RenderWindow& w, const HudStats& s)
         w.draw(bg);
         drawText(w, *_fallbackFont, s.weaponName, 16, sf::Color::Yellow, ax + 10.f, ay + 5.f);
         drawText(w, *_fallbackFont,
-                 "Ammo: " + std::to_string(s.ammo) + " | Mag: " + std::to_string(s.mag) + "/" + std::to_string(s.maxMag),
+                 "Ammo: " + std::to_string(s.ammo) + " | Mag: " + std::to_string(s.mag) + "/" +
+                     std::to_string(s.maxMag),
                  14, sf::Color::White, ax + 10.f, ay + 25.f);
     }
 }
