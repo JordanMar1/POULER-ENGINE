@@ -29,13 +29,13 @@ struct InterfaceItemDef {
 };
 
 class InterfaceItems {
-public:
+  public:
     // content = gamedata.getGameArray()
     void load(const std::vector<std::vector<std::string>>& content, bool debug = true);
     void triggerCheck(float duration = 3.f); // pour les items "on_check"
     void render(sf::RenderWindow& window, const HudStats& stats, float dt);
 
-private:
+  private:
     struct Item {
         InterfaceItemDef def;
         std::unique_ptr<sf::Texture> texture;
@@ -45,13 +45,15 @@ private:
         float check_timer = 0.f;
     };
 
-    void drawText(sf::RenderWindow&, const sf::Font&, const std::string&,
-                  unsigned size, sf::Color, float x, float y);
+    void drawText(sf::RenderWindow&, const sf::Font&, const std::string&, unsigned size, sf::Color,
+                  float x, float y);
     void renderText(sf::RenderWindow&, Item&, const std::string&, float ratio);
     void renderImage(sf::RenderWindow&, Item&, float ratio, float dt);
     void drawFallback(sf::RenderWindow&, const HudStats&);
 
     std::vector<Item> _items;
     std::optional<sf::Font> _fallbackFont;
-    const sf::Font* fallback() const { return _fallbackFont ? &*_fallbackFont : nullptr; }
+    const sf::Font* fallback() const {
+        return _fallbackFont ? &*_fallbackFont : nullptr;
+    }
 };
