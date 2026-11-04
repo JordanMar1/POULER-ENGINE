@@ -1,10 +1,3 @@
-/*
-** EPITECH PROJECT, 2026
-** Enemy
-** File description:
-** Enemy type (template loaded from the game file) + live instance
-*/
-
 #pragma once
 
 #include <SFML/Graphics/Rect.hpp>
@@ -13,7 +6,6 @@
 #include <utility>
 #include <vector>
 
-// Default values, used when a key is missing from the "enemy" block
 namespace EnemyDefaults {
 constexpr int HP = 100;
 constexpr int AMMO = 10;
@@ -28,7 +20,7 @@ constexpr float HEIGHT = 8.f;
 constexpr float HITBOX_RADIUS = 0.35f;
 constexpr int ACCURACY = 60;
 constexpr float ANIM_TIME = 0.12f;
-} // namespace EnemyDefaults
+}
 
 enum class EnemyState { Idle, Chase, Shoot, Reload, Dead };
 
