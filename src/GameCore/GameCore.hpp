@@ -24,6 +24,12 @@ struct RaySlice {
     sf::Color color = sf::Color::Black;
 };
 
+struct Item {
+    const EnemyInstance* e;
+    float dist;
+    float ang;
+};
+
 static bool isTeleportChar(char c) {
     return c >= '0' && c <= '9';
 }
@@ -94,6 +100,7 @@ class GameCore {
     float _lean = 0.f;
     float _leanOffset = 0.f;
     float _rollSlope = 0.f;
+    float _camX = 0.f, _camY = 0.f;
     std::vector<int> _selectedWeapons;
     std::vector<std::vector<RaySlice>> _buffers;
     std::vector<std::unique_ptr<Enemy>> _enemyTypes;

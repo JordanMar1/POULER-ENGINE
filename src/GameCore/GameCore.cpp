@@ -177,7 +177,7 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
             float y = horizon - (worldH - camHeight) * invDist;
             if (isWall) {
                 _depth[i] = distance;
-                float wallBaseY = HORIZON - (0.f - camHeight) * invDist;
+                float wallBaseY = horizon - (0.f - camHeight) * invDist;
                 if (wallBaseY > topDrawn)
                     wallBaseY = topDrawn;
                 float wallTopY = std::max(0.f, y);
@@ -209,8 +209,8 @@ void GameCore::drawRaycast() {
     float playerX = _player->getPosX();
     float playerY = _player->getPosY();
     float playerAngle = _player->getAngle();
-    float camX = playerX - std::sin(playerAngle) * _leanOffset;
-    float camY = playerY + std::cos(playerAngle) * _leanOffset;
+    _camX = playerX - std::sin(playerAngle) * _leanOffset;
+    _camY = playerY + std::cos(playerAngle) * _leanOffset;
     const float EYE_OFFSET = 5.f;
     const float PROJ_SCALE = static_cast<float>(winSize.y) * 6.f;
     int playerTileHeight = getTileHeight(static_cast<int>(playerX), static_cast<int>(playerY));
@@ -237,7 +237,7 @@ void GameCore::drawRaycast() {
         if (startCol >= endCol)
             continue;
         threads.emplace_back(&GameCore::computeColumnRange, this, startCol, endCol, RAY_COL_WIDTH,
-                             startAngle, rayAngleStep, camX, camY, playerAngle, camHeight,
+                             startAngle, rayAngleStep, _camX, _camY, playerAngle, camHeight,
                              PROJ_SCALE, std::cref(map), winSize, std::ref(_buffers[t]));
     }
     for (auto& th : threads)
@@ -495,7 +495,6 @@ void GameCore::checkWeaponChoiceEvents(bool isDebug) {
                     toggleWeapon();
             }
         }
-        _binds.handleEvent(*event, _discord);
     }
 }
 

@@ -184,14 +184,9 @@ void GameCore::drawEnemies() {
     const float px = _player->getPosX();
     const float py = _player->getPosY();
     const float pa = _player->getAngle();
-    float camHeight =
-        getTileHeight(static_cast<int>(px), static_cast<int>(py)) * level._stairSize + EYE_OFFSET;
-
-    struct Item {
-        const EnemyInstance* e;
-        float dist;
-        float ang;
-    };
+    float camHeight = getTileHeight(static_cast<int>(_player->getPosX()),
+                                    static_cast<int>(_player->getPosY())) * level._stairSize + EYE_OFFSET;
+    const float halfW = winSize.x * 0.5f;
     std::vector<Item> items;
     for (const auto& e : _enemies) {
         if (e.state == EnemyState::Dead || !e.type->hasTexture())
@@ -237,24 +232,23 @@ void GameCore::drawEnemies() {
         sf::VertexArray va(sf::PrimitiveType::Triangles);
         for (int c = colStart; c <= colEnd; c++) {
             if (it.dist >= _depth[c])
-                continue; // hidden behind a wall
+                continue;
             float x0 = static_cast<float>(c * RAY_COL_WIDTH);
             float x1 = x0 + RAY_COL_WIDTH;
+            float rollOff = (x0 + RAY_COL_WIDTH * 0.5f - halfW) * _rollSlope;
+            float colTop = top + rollOff;
+            float colBottom = bottom + rollOff;
             float rx = static_cast<float>(r.position.x), rw = static_cast<float>(r.size.x);
             float u0 = std::clamp(rx + (x0 - left) / w * rw, rx, rx + rw);
             float u1 = std::clamp(rx + (x1 - left) / w * rw, rx, rx + rw);
             float v0 = static_cast<float>(r.position.y);
             float v1 = v0 + static_cast<float>(r.size.y);
-            sf::Vertex a{{x0, top}, col, {u0, v0}};
-            sf::Vertex b{{x1, top}, col, {u1, v0}};
-            sf::Vertex d{{x1, bottom}, col, {u1, v1}};
-            sf::Vertex e{{x0, bottom}, col, {u0, v1}};
-            va.append(a);
-            va.append(b);
-            va.append(d);
-            va.append(d);
-            va.append(e);
-            va.append(a);
+            sf::Vertex a{{x0, colTop}, col, {u0, v0}};
+            sf::Vertex b{{x1, colTop}, col, {u1, v0}};
+            sf::Vertex d{{x1, colBottom}, col, {u1, v1}};
+            sf::Vertex e{{x0, colBottom}, col, {u0, v1}};
+            va.append(a); va.append(b); va.append(d);
+            va.append(d); va.append(e); va.append(a);
         }
         if (va.getVertexCount() == 0)
             continue;
