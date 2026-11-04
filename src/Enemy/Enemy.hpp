@@ -20,7 +20,7 @@ constexpr float HEIGHT = 8.f;
 constexpr float HITBOX_RADIUS = 0.35f;
 constexpr int ACCURACY = 60;
 constexpr float ANIM_TIME = 0.12f;
-}
+} // namespace EnemyDefaults
 
 enum class EnemyState { Idle, Chase, Shoot, Reload, Dead };
 
