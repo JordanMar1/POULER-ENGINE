@@ -29,6 +29,9 @@ class Weapon {
     bool shoot();
     void reload();
     void check();
+    float getDamage() const {
+        return dmg;
+    }
     WeaponState getState() const {
         return state;
     }
@@ -45,7 +48,7 @@ class Weapon {
     float y;
     float scaleX;
     float scaleY;
-    int dmg;
+    float dmg;
     int ammo;
     int maxAmmo;
     int mag;

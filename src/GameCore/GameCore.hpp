@@ -7,6 +7,7 @@
 #include "../Binds/Binds.hpp"
 #include "../Player/Player.hpp"
 #include "../InterfaceItems/InterfaceItems.hpp"
+#include "../Enemy/Enemy.hpp"
 #include <memory>
 #include <vector>
 #include <thread>
@@ -49,6 +50,12 @@ class GameCore {
     void runLevelChoice(bool isDebug);
     void runWeaponChoice(bool isDebug);
     void runGame(bool isDebug);
+    void loadEnemyType(const std::vector<std::string>& content, bool isDebug);
+    void spawnEnemies();
+    void updateEnemies(float dt);
+    void shootEnemies(float damage);
+    void drawEnemies();
+    bool hasLineOfSight(float x0, float y0, float x1, float y1) const;
     void drawRaycast();
     void drawWeapon(); // In Game Weapon
     void checkWeaponSwitch(const sf::Event& event);
@@ -89,6 +96,9 @@ class GameCore {
     float _rollSlope = 0.f;
     std::vector<int> _selectedWeapons;
     std::vector<std::vector<RaySlice>> _buffers;
+    std::vector<std::unique_ptr<Enemy>> _enemyTypes;
+    std::vector<EnemyInstance> _enemies;
+    std::vector<float> _depth;
     static constexpr float FOV = 1.0472f;
     static constexpr int RAY_COUNT = 320;
     static constexpr float MAX_DEPTH = 20.0f;

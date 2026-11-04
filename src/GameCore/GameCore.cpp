@@ -30,7 +30,7 @@ GameCore::GameCore(const GameData& gamedata, bool isDebug) {
         if (content[i][0].compare("player") == 0)
             _player = std::make_unique<Player>(content[i], isDebug);
         if (content[i][0].compare("enemy") == 0)
-            std::cout << "enemies to add" << std::endl;
+            loadEnemyType(content[i], isDebug);
         if (content[i][0].compare("interface_item") == 0)
             _hud.load(content, isDebug);
         if (content[i][0].compare("head") == 0)
@@ -176,7 +176,8 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
                 isWall ? 99.f : getTileHeight(mapX, mapY) * _map->getMap(_choosedLevel)._stairSize;
             float y = horizon - (worldH - camHeight) * invDist;
             if (isWall) {
-                float wallBaseY = horizon - (0.f - camHeight) * invDist;
+                _depth[i] = distance;
+                float wallBaseY = HORIZON - (0.f - camHeight) * invDist;
                 if (wallBaseY > topDrawn)
                     wallBaseY = topDrawn;
                 float wallTopY = std::max(0.f, y);
@@ -221,6 +222,7 @@ void GameCore::drawRaycast() {
         sf::Vector2f(static_cast<float>(winSize.x), static_cast<float>(winSize.y)));
     sky.setFillColor(sf::Color(40, 40, 60));
     window.draw(sky);
+    _depth.assign(numRays, MAX_DEPTH);
     unsigned int nThreads = std::max(1u, std::thread::hardware_concurrency());
     nThreads = std::min(nThreads, static_cast<unsigned int>(numRays));
     if (_buffers.size() != nThreads)
@@ -412,6 +414,7 @@ void GameCore::runGame(bool isDebug) {
     _menu->stopMusic();
     _map->getMap(_choosedLevel).playMusic();
     sf::Clock clock;
+    spawnEnemies();
     _lean = 0.f;
     _leanOffset = 0.f;
     _rollSlope = 0.f;
@@ -419,17 +422,26 @@ void GameCore::runGame(bool isDebug) {
         float dt = clock.restart().asSeconds();
         checkGameEvents(isDebug);
         updatePlayer(dt);
+        updateEnemies(dt);
         if (Weapon* w = getEquippedWeapon()) {
+            int ammoBefore = w->getAmmo();
             if (sf::Keyboard::isKeyPressed(_binds.getKey("shoot")) ||
                 sf::Mouse::isButtonPressed(_binds.getMouseButton("shootMouse")))
                 w->shoot();
+            if (w->getAmmo() < ammoBefore)
+                shootEnemies(w->getDamage());
             w->update(dt);
         }
         _window->getWindow().clear();
         drawRaycast();
+        drawEnemies();
         drawWeapon();
         _hud.render(_window->getWindow(), buildHudStats(), dt);
         _window->getWindow().display();
+        if (_player->hp <= 0) {
+            _player->hp = _player->maxHp;
+            _state = GameState::LevelChoice;
+        }
     }
     _map->getMap(_choosedLevel).stopMusic();
 }

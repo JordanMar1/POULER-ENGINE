@@ -87,6 +87,8 @@ add_executable(poulerEngine
     src/Binds/Binds.cpp
     src/Player/Player.cpp
     src/Discord/Discord.cpp
+    src/Enemy/Enemy.cpp
+    src/GameCore/GameCoreEnemies.cpp
     src/InterfaceItems/InterfaceItems.cpp
 )
 
