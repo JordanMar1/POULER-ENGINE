@@ -184,8 +184,10 @@ void GameCore::drawEnemies() {
     const float px = _player->getPosX();
     const float py = _player->getPosY();
     const float pa = _player->getAngle();
-    float camHeight = getTileHeight(static_cast<int>(_player->getPosX()),
-                                    static_cast<int>(_player->getPosY())) * level._stairSize + EYE_OFFSET;
+    float camHeight =
+        getTileHeight(static_cast<int>(_player->getPosX()), static_cast<int>(_player->getPosY())) *
+            level._stairSize +
+        EYE_OFFSET;
     const float halfW = winSize.x * 0.5f;
     std::vector<Item> items;
     for (const auto& e : _enemies) {
@@ -247,8 +249,12 @@ void GameCore::drawEnemies() {
             sf::Vertex b{{x1, colTop}, col, {u1, v0}};
             sf::Vertex d{{x1, colBottom}, col, {u1, v1}};
             sf::Vertex e{{x0, colBottom}, col, {u0, v1}};
-            va.append(a); va.append(b); va.append(d);
-            va.append(d); va.append(e); va.append(a);
+            va.append(a);
+            va.append(b);
+            va.append(d);
+            va.append(d);
+            va.append(e);
+            va.append(a);
         }
         if (va.getVertexCount() == 0)
             continue;
