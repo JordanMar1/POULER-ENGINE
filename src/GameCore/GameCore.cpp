@@ -7,6 +7,7 @@
 #include <vector>
 #include <iostream>
 #include <cmath>
+#include <algorithm>
 
 GameCore::GameCore(const GameData& gamedata, bool isDebug) {
     std::vector<std::vector<std::string>> content = gamedata.getGameArray();
@@ -156,6 +157,7 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
         float rayDirX = std::cos(rayAngle);
         float rayDirY = std::sin(rayAngle);
         float screenX = static_cast<float>(i * colWidth);
+        const float horizon = HORIZON + (screenX + colWidth * 0.5f - winSize.x * 0.5f) * _rollSlope;
         float topDrawn = static_cast<float>(winSize.y);
         float distance = 0.f;
         bool stopped = false;
@@ -167,13 +169,12 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
             int mapY = static_cast<int>(sampleY);
             float correctedDist = std::max(0.05f, distance * cosCorrection);
             float invDist = projScale / (correctedDist * 100.f);
-
             bool isWall =
                 (mapY < 0 || mapY >= mapH || mapX < 0 ||
                  mapX >= static_cast<int>(map[mapY].size()) || isWallChar(map[mapY][mapX]));
             float worldH =
                 isWall ? 99.f : getTileHeight(mapX, mapY) * _map->getMap(_choosedLevel)._stairSize;
-            float y = HORIZON - (worldH - camHeight) * invDist;
+            float y = horizon - (worldH - camHeight) * invDist;
             if (isWall) {
                 _depth[i] = distance;
                 float wallBaseY = HORIZON - (0.f - camHeight) * invDist;
@@ -208,6 +209,8 @@ void GameCore::drawRaycast() {
     float playerX = _player->getPosX();
     float playerY = _player->getPosY();
     float playerAngle = _player->getAngle();
+    float camX = playerX - std::sin(playerAngle) * _leanOffset;
+    float camY = playerY + std::cos(playerAngle) * _leanOffset;
     const float EYE_OFFSET = 5.f;
     const float PROJ_SCALE = static_cast<float>(winSize.y) * 6.f;
     int playerTileHeight = getTileHeight(static_cast<int>(playerX), static_cast<int>(playerY));
@@ -234,7 +237,7 @@ void GameCore::drawRaycast() {
         if (startCol >= endCol)
             continue;
         threads.emplace_back(&GameCore::computeColumnRange, this, startCol, endCol, RAY_COL_WIDTH,
-                             startAngle, rayAngleStep, playerX, playerY, playerAngle, camHeight,
+                             startAngle, rayAngleStep, camX, camY, playerAngle, camHeight,
                              PROJ_SCALE, std::cref(map), winSize, std::ref(_buffers[t]));
     }
     for (auto& th : threads)
@@ -261,6 +264,28 @@ void GameCore::drawRaycast() {
         }
     }
     window.draw(quads);
+}
+
+float GameCore::computeLeanOffset(float px, float py, float angle, float want) const {
+    if (std::fabs(want) < 0.001f)
+        return 0.f;
+    const float sign = want < 0.f ? -1.f : 1.f;
+    const float maxD = std::fabs(want);
+    const float margin = 0.12f;
+    const float step = 0.02f;
+    const float rightX = -std::sin(angle);
+    const float rightY = std::cos(angle);
+    int pH = getTileHeight(static_cast<int>(px), static_cast<int>(py));
+    float d = 0.f;
+    while (d < maxD) {
+        float next = std::min(maxD, d + step);
+        float x = px + rightX * sign * (next + margin);
+        float y = py + rightY * sign * (next + margin);
+        if (!canWalkTo(x, y, pH))
+            break;
+        d = next;
+    }
+    return sign * d;
 }
 
 bool GameCore::isWalkable(float x, float y) {
@@ -358,6 +383,17 @@ void GameCore::updatePlayer(float dt) {
     _player->angle = angle;
     _player->posX = posX;
     _player->posY = posY;
+    const float leanSpeed = 8.f;
+    const float maxLeanDist = 0.35f;
+    const float maxRollRad = 0.14f;
+    float leanTarget = 0.f;
+    if (down("leanLeft"))
+        leanTarget -= 1.f;
+    if (down("leanRight"))
+        leanTarget += 1.f;
+    _lean += (leanTarget - _lean) * std::min(1.f, leanSpeed * dt);
+    _leanOffset = computeLeanOffset(posX, posY, angle, _lean * maxLeanDist);
+    _rollSlope = -(_leanOffset / maxLeanDist) * std::tan(maxRollRad);
     tryTeleport();
 }
 
@@ -379,6 +415,9 @@ void GameCore::runGame(bool isDebug) {
     _map->getMap(_choosedLevel).playMusic();
     sf::Clock clock;
     spawnEnemies();
+    _lean = 0.f;
+    _leanOffset = 0.f;
+    _rollSlope = 0.f;
     while (_window->getWindow().isOpen() && _state == GameState::Playing) {
         float dt = clock.restart().asSeconds();
         checkGameEvents(isDebug);

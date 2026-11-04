@@ -71,6 +71,7 @@ class GameCore {
     bool isWalkable(float x, float y);
     void updatePlayer(float dt);
     int getTileHeight(int mapX, int mapY) const;
+    float computeLeanOffset(float px, float py, float angle, float want) const;
     void computeColumnRange(int startCol, int endCol, int colWidth, float startAngle,
                             float rayAngleStep, float playerX, float playerY, float playerAngle,
                             float camHeight, float projScale, const std::vector<std::string>& map,
@@ -90,6 +91,9 @@ class GameCore {
     Discord _discord;
     int _choosedLevel = 0;
     int _actualWeapon = 0;
+    float _lean = 0.f;
+    float _leanOffset = 0.f;
+    float _rollSlope = 0.f;
     std::vector<int> _selectedWeapons;
     std::vector<std::vector<RaySlice>> _buffers;
     std::vector<std::unique_ptr<Enemy>> _enemyTypes;
