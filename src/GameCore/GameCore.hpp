@@ -17,6 +17,7 @@
 #include <iostream>
 #include <cmath>
 #include <algorithm>
+#include <thread>
 
 namespace {
 constexpr int RAY_COL_WIDTH = 2;
