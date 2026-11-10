@@ -80,6 +80,13 @@ add_executable(poulerEngine
     src/GameData/GameData.cpp
     src/Window/Window.cpp
     src/GameCore/GameCore.cpp
+    src/GameCore/Game/GameCoreEnemies.cpp
+    src/GameCore/Game/GameLoop.cpp
+    src/GameCore/Game/GameSettings.cpp
+    src/GameCore/Menus/LevelChoice.cpp
+    src/GameCore/Menus/MainMenu.cpp
+    src/GameCore/Menus/Options.cpp
+    src/GameCore/Menus/WeaponChoice.cpp
     src/Menu/Menu.cpp
     src/Map/map.cpp
     src/Map/mapContent.cpp
@@ -88,7 +95,6 @@ add_executable(poulerEngine
     src/Player/Player.cpp
     src/Discord/Discord.cpp
     src/Enemy/Enemy.cpp
-    src/GameCore/GameCoreEnemies.cpp
     src/InterfaceItems/InterfaceItems.cpp
 )
 

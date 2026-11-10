@@ -1,0 +1,351 @@
+#include "../GameCore.hpp"
+
+void GameCore::tryTeleport() {
+    const auto& map = _map->getMap(_choosedLevel)._mapArray;
+    int tx = static_cast<int>(_player->posX);
+    int ty = static_cast<int>(_player->posY);
+    if (ty < 0 || ty >= static_cast<int>(map.size()) || tx < 0 ||
+        tx >= static_cast<int>(map[ty].size()))
+        return;
+    char c = map[ty][tx];
+    if (!isTeleportChar(c)) {
+        _onTeleporter = false;
+        return;
+    }
+    if (_onTeleporter)
+        return;
+    for (int y = 0; y < static_cast<int>(map.size()); y++) {
+        for (int x = 0; x < static_cast<int>(map[y].size()); x++) {
+            if ((x == tx && y == ty) || map[y][x] != c)
+                continue;
+            _player->posX = x + 0.5f;
+            _player->posY = y + 0.5f;
+            _onTeleporter = true;
+            return;
+        }
+    }
+}
+
+int GameCore::getTileHeight(int mapX, int mapY) const {
+    const auto& currentLevel = _map->getMap(_choosedLevel);
+    const auto& map = currentLevel._mapArray;
+    const auto& heatmap = currentLevel._Heatmap;
+    if (mapY < 0 || mapY >= static_cast<int>(map.size()) || mapX < 0 ||
+        mapX >= static_cast<int>(map[mapY].size()))
+        return 99;
+    if (isWallChar(map[mapY][mapX]))
+        return 99;
+    if (mapY < static_cast<int>(heatmap.size()) && mapX < static_cast<int>(heatmap[mapY].size())) {
+        return heatmap[mapY][mapX];
+    }
+    return 0;
+}
+
+bool GameCore::canWalkTo(float x, float y, int playerHeight) const {
+    int targetHeight = getTileHeight(static_cast<int>(x), static_cast<int>(y));
+    return targetHeight <= playerHeight + _map->getMap(_choosedLevel)._maxStepUp;
+}
+
+void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float startAngle,
+                                  float rayAngleStep, float playerX, float playerY,
+                                  float playerAngle, float camHeight, float projScale,
+                                  const std::vector<std::string>& map, sf::Vector2u winSize,
+                                  std::vector<RaySlice>& out) {
+    const float HORIZON = static_cast<float>(winSize.y) / 2.f;
+    const int mapH = static_cast<int>(map.size());
+    for (int i = startCol; i < endCol; i++) {
+        float rayAngle = startAngle + i * rayAngleStep;
+        float cosCorrection = std::cos(rayAngle - playerAngle);
+        if (std::fabs(cosCorrection) < 0.0001f)
+            cosCorrection = 0.0001f;
+        float rayDirX = std::cos(rayAngle);
+        float rayDirY = std::sin(rayAngle);
+        float screenX = static_cast<float>(i * colWidth);
+        const float horizon = HORIZON + (screenX + colWidth * 0.5f - winSize.x * 0.5f) * _rollSlope;
+        float topDrawn = static_cast<float>(winSize.y);
+        float distance = 0.f;
+        bool stopped = false;
+        while (!stopped && distance < MAX_DEPTH) {
+            distance += 0.03f + distance * 0.01f;
+            float sampleX = playerX + rayDirX * distance;
+            float sampleY = playerY + rayDirY * distance;
+            int mapX = static_cast<int>(sampleX);
+            int mapY = static_cast<int>(sampleY);
+            float correctedDist = std::max(0.05f, distance * cosCorrection);
+            float invDist = projScale / (correctedDist * 100.f);
+            bool isWall =
+                (mapY < 0 || mapY >= mapH || mapX < 0 ||
+                 mapX >= static_cast<int>(map[mapY].size()) || isWallChar(map[mapY][mapX]));
+            float worldH =
+                isWall ? 99.f : getTileHeight(mapX, mapY) * _map->getMap(_choosedLevel)._stairSize;
+            float y = horizon - (worldH - camHeight) * invDist;
+            if (isWall) {
+                _depth[i] = distance;
+                float wallBaseY = horizon - (0.f - camHeight) * invDist;
+                if (wallBaseY > topDrawn)
+                    wallBaseY = topDrawn;
+                float wallTopY = std::max(0.f, y);
+                if (wallBaseY > wallTopY) {
+                    int shade =
+                        static_cast<int>(255 - std::min(255.f, distance / MAX_DEPTH * 255.f));
+                    out.push_back(
+                        {screenX, wallTopY, wallBaseY - wallTopY, sf::Color(shade, shade, shade)});
+                }
+                stopped = true;
+            } else if (y < topDrawn) {
+                if (y < 0.f)
+                    y = 0.f;
+                int shade = static_cast<int>(200 - std::min(150.f, distance / MAX_DEPTH * 150.f));
+                out.push_back({screenX, y, topDrawn - y, sf::Color(shade, shade, shade)});
+                topDrawn = y;
+            }
+        }
+    }
+}
+
+void GameCore::drawRaycast() {
+    auto& currentLevel = _map->getMap(_choosedLevel);
+    const std::vector<std::string>& map = currentLevel._mapArray;
+    if (map.empty())
+        return;
+    sf::RenderWindow& window = _window->getWindow();
+    sf::Vector2u winSize = window.getSize();
+    float playerX = _player->getPosX();
+    float playerY = _player->getPosY();
+    float playerAngle = _player->getAngle();
+    _camX = playerX - std::sin(playerAngle) * _leanOffset;
+    _camY = playerY + std::cos(playerAngle) * _leanOffset;
+    const float EYE_OFFSET = 5.f;
+    const float PROJ_SCALE = static_cast<float>(winSize.y) * 6.f;
+    int playerTileHeight = getTileHeight(static_cast<int>(playerX), static_cast<int>(playerY));
+    float camHeight = playerTileHeight * _map->getMap(_choosedLevel)._stairSize + EYE_OFFSET;
+    int numRays = std::max(1, static_cast<int>(winSize.x) / RAY_COL_WIDTH);
+    float rayAngleStep = FOV / static_cast<float>(numRays);
+    float startAngle = playerAngle - FOV / 2.f;
+    sf::RectangleShape sky(
+        sf::Vector2f(static_cast<float>(winSize.x), static_cast<float>(winSize.y)));
+    sky.setFillColor(sf::Color(40, 40, 60));
+    window.draw(sky);
+    _depth.assign(numRays, MAX_DEPTH);
+    unsigned int nThreads = std::max(1u, std::thread::hardware_concurrency());
+    nThreads = std::min(nThreads, static_cast<unsigned int>(numRays));
+    if (_buffers.size() != nThreads)
+        _buffers.resize(nThreads);
+    std::vector<std::thread> threads;
+    threads.reserve(nThreads);
+    int chunkSize = (numRays + nThreads - 1) / nThreads;
+    for (unsigned int t = 0; t < nThreads; t++) {
+        _buffers[t].clear();
+        int startCol = static_cast<int>(t) * chunkSize;
+        int endCol = std::min(numRays, startCol + chunkSize);
+        if (startCol >= endCol)
+            continue;
+        threads.emplace_back(&GameCore::computeColumnRange, this, startCol, endCol, RAY_COL_WIDTH,
+                             startAngle, rayAngleStep, _camX, _camY, playerAngle, camHeight,
+                             PROJ_SCALE, std::cref(map), winSize, std::ref(_buffers[t]));
+    }
+    for (auto& th : threads)
+        th.join();
+    size_t total = 0;
+    for (const auto& b : _buffers)
+        total += b.size();
+    sf::VertexArray quads(sf::PrimitiveType::Triangles, total * 6);
+    size_t idx = 0;
+    const float w = static_cast<float>(RAY_COL_WIDTH);
+    for (const auto& buf : _buffers) {
+        for (const auto& s : buf) {
+            const float x0 = s.x, x1 = s.x + w;
+            const float y0 = s.yTop, y1 = s.yTop + s.height;
+            quads[idx + 0].position = sf::Vector2f(x0, y0);
+            quads[idx + 1].position = sf::Vector2f(x1, y0);
+            quads[idx + 2].position = sf::Vector2f(x1, y1);
+            quads[idx + 3].position = sf::Vector2f(x1, y1);
+            quads[idx + 4].position = sf::Vector2f(x0, y1);
+            quads[idx + 5].position = sf::Vector2f(x0, y0);
+            for (int k = 0; k < 6; k++)
+                quads[idx + k].color = s.color;
+            idx += 6;
+        }
+    }
+    window.draw(quads);
+}
+
+float GameCore::computeLeanOffset(float px, float py, float angle, float want) const {
+    if (std::fabs(want) < 0.001f)
+        return 0.f;
+    const float sign = want < 0.f ? -1.f : 1.f;
+    const float maxD = std::fabs(want);
+    const float margin = 0.12f;
+    const float step = 0.02f;
+    const float rightX = -std::sin(angle);
+    const float rightY = std::cos(angle);
+    int pH = getTileHeight(static_cast<int>(px), static_cast<int>(py));
+    float d = 0.f;
+    while (d < maxD) {
+        float next = std::min(maxD, d + step);
+        float x = px + rightX * sign * (next + margin);
+        float y = py + rightY * sign * (next + margin);
+        if (!canWalkTo(x, y, pH))
+            break;
+        d = next;
+    }
+    return sign * d;
+}
+
+bool GameCore::isWalkable(float x, float y) {
+    return !isWallChar(_map.get()->getMap(_choosedLevel)._mapArray[y][x]);
+}
+void GameCore::switchWeapon(int dir) {
+    int n = (int)_selectedWeapons.size();
+    if (n <= 1)
+        return;
+    Weapon* cur = getEquippedWeapon();
+    if (cur && cur->getState() != WeaponState::Idle)
+        return;
+    _equippedSlot = ((_equippedSlot + dir) % n + n) % n;
+}
+
+void GameCore::checkGameEvents(bool isDebug) {
+    while (const std::optional event = _window->getWindow().pollEvent()) {
+        if (event->is<sf::Event::Closed>()) {
+            _window->getWindow().close();
+            _state = GameState::Exit;
+            continue;
+        }
+        Weapon* w = getEquippedWeapon();
+        if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
+            if (key->code == sf::Keyboard::Key::F3)
+                _window->toggleFps(isDebug);
+            if (key->code == sf::Keyboard::Key::F11)
+                _window->toggleFullscreen(isDebug);
+            if (key->code == sf::Keyboard::Key::Escape)
+                _state = GameState::LevelChoice;
+            if (w) {
+                if (key->code == _binds.getKey("checkAmmo")) {
+                    w->check();
+                    _hud.triggerCheck();
+                }
+                if (key->code == _binds.getKey("reload"))
+                    w->reload();
+            }
+            if (key->code == _binds.getKey("nextWeapon"))
+                switchWeapon(+1);
+            if (key->code == _binds.getKey("prevWeapon"))
+                switchWeapon(-1);
+        }
+
+        if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>()) {
+            if (wheel->wheel == _binds.getMouseWheel("fastWeapon")) {
+                if (wheel->delta > 0.f)
+                    switchWeapon(-1);
+                else if (wheel->delta < 0.f)
+                    switchWeapon(+1);
+            }
+        }
+    }
+}
+
+void GameCore::updatePlayer(float dt) {
+    const float walkSpeed = 3.f;
+    const float sprintMult = 1.6f;
+    const float rotSpeed = 2.5f;
+    auto down = [&](const char* id) { return sf::Keyboard::isKeyPressed(_binds.getKey(id)); };
+    float moveSpeed = walkSpeed * (down("sprint") ? sprintMult : 1.f);
+    float angle = _player->getAngle();
+    float posX = _player->getPosX();
+    float posY = _player->getPosY();
+    int playerHeight = getTileHeight(static_cast<int>(posX), static_cast<int>(posY));
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+        angle -= rotSpeed * dt;
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+        angle += rotSpeed * dt;
+    float dirX = std::cos(angle);
+    float dirY = std::sin(angle);
+    float newX = posX;
+    float newY = posY;
+
+    if (down("forward") || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up)) {
+        newX += dirX * moveSpeed * dt;
+        newY += dirY * moveSpeed * dt;
+    }
+    if (down("backward") || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down)) {
+        newX -= dirX * moveSpeed * dt;
+        newY -= dirY * moveSpeed * dt;
+    }
+    if (down("left")) {
+        newX += dirY * moveSpeed * dt;
+        newY -= dirX * moveSpeed * dt;
+    }
+    if (down("right")) {
+        newX -= dirY * moveSpeed * dt;
+        newY += dirX * moveSpeed * dt;
+    }
+    if (canWalkTo(newX, posY, playerHeight))
+        posX = newX;
+    if (canWalkTo(posX, newY, playerHeight))
+        posY = newY;
+    _player->angle = angle;
+    _player->posX = posX;
+    _player->posY = posY;
+    const float leanSpeed = 8.f;
+    const float maxLeanDist = 0.35f;
+    const float maxRollRad = 0.14f;
+    float leanTarget = 0.f;
+    if (down("leanLeft"))
+        leanTarget -= 1.f;
+    if (down("leanRight"))
+        leanTarget += 1.f;
+    _lean += (leanTarget - _lean) * std::min(1.f, leanSpeed * dt);
+    _leanOffset = computeLeanOffset(posX, posY, angle, _lean * maxLeanDist);
+    _rollSlope = -(_leanOffset / maxLeanDist) * std::tan(maxRollRad);
+    tryTeleport();
+}
+
+Weapon* GameCore::getEquippedWeapon() {
+    if (_selectedWeapons.empty())
+        return nullptr;
+    if (_equippedSlot >= (int)_selectedWeapons.size())
+        _equippedSlot = 0;
+    return _weapons[_selectedWeapons[_equippedSlot]].get();
+}
+
+void GameCore::drawWeapon() {
+    if (Weapon* w = getEquippedWeapon())
+        w->draw(_window->getWindow());
+}
+
+void GameCore::runGame(bool isDebug) {
+    _menu->stopMusic();
+    _map->getMap(_choosedLevel).playMusic();
+    sf::Clock clock;
+    spawnEnemies();
+    _lean = 0.f;
+    _leanOffset = 0.f;
+    _rollSlope = 0.f;
+    while (_window->getWindow().isOpen() && _state == GameState::Playing) {
+        float dt = clock.restart().asSeconds();
+        checkGameEvents(isDebug);
+        updatePlayer(dt);
+        updateEnemies(dt);
+        if (Weapon* w = getEquippedWeapon()) {
+            int ammoBefore = w->getAmmo();
+            if (sf::Keyboard::isKeyPressed(_binds.getKey("shoot")) ||
+                sf::Mouse::isButtonPressed(_binds.getMouseButton("shootMouse")))
+                w->shoot();
+            if (w->getAmmo() < ammoBefore)
+                shootEnemies(w->getDamage());
+            w->update(dt);
+        }
+        _window->getWindow().clear();
+        drawRaycast();
+        drawEnemies();
+        drawWeapon();
+        _hud.render(_window->getWindow(), buildHudStats(), dt);
+        _window->getWindow().display();
+        if (_player->hp <= 0) {
+            _player->hp = _player->maxHp;
+            _state = GameState::LevelChoice;
+        }
+    }
+    _map->getMap(_choosedLevel).stopMusic();
+}

@@ -2,7 +2,7 @@
 ** Enemy logic of GameCore: loading, spawn, AI, player hitscan, rendering
 */
 
-#include "GameCore.hpp"
+#include "../GameCore.hpp"
 #include <SFML/Graphics/RenderStates.hpp>
 #include <SFML/Graphics/Vertex.hpp>
 #include <SFML/Graphics/VertexArray.hpp>
