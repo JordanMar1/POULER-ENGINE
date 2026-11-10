@@ -10,8 +10,13 @@
 #include "../Enemy/Enemy.hpp"
 #include <memory>
 #include <vector>
-#include <thread>
-#include <vector>
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/System/Time.hpp>
+#include <SFML/Window/Keyboard.hpp>
+#include <SFML/System/Sleep.hpp>
+#include <iostream>
+#include <cmath>
+#include <algorithm>
 
 namespace {
 constexpr int RAY_COL_WIDTH = 2;

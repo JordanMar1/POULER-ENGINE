@@ -1,13 +1,4 @@
 #include "GameCore.hpp"
-#include <SFML/Graphics/Color.hpp>
-#include <SFML/System/Time.hpp>
-#include <SFML/Window/Keyboard.hpp>
-#include <SFML/System/Sleep.hpp>
-#include <memory>
-#include <vector>
-#include <iostream>
-#include <cmath>
-#include <algorithm>
 
 GameCore::GameCore(const GameData& gamedata, bool isDebug) {
     std::vector<std::vector<std::string>> content = gamedata.getGameArray();
