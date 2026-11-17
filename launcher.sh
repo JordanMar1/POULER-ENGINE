@@ -12,7 +12,7 @@ do_clean() {
 
 do_fclean() {
 	do_clean
-	rm -rf CMakeCache.txt Makefile $NAME binds.cfg cmake_install.cmake *.a _deps
+	rm -rf CMakeCache.txt Makefile $NAME binds.cfg cmake_install.cmake *.a _deps *.desktop
 	clear
 }
 
@@ -36,8 +36,22 @@ do_cppcheck() {
       src/
 }
 
+do_desktopapp() {
+    echo "#!/usr/bin/env xdg-open" > pouler-or-not.desktop
+    echo "[Desktop Entry]" >> pouler-or-not.desktop
+    echo "Name=POULER OR NOT" >> pouler-or-not.desktop
+    echo -n "Exec=" >> pouler-or-not.desktop && pwd | tr -d '\n' >> pouler-or-not.desktop && echo "/poulerEngine" >> pouler-or-not.desktop
+    echo -n "Path=" >> pouler-or-not.desktop && pwd >> pouler-or-not.desktop
+    echo -n "Icon=" >> pouler-or-not.desktop && pwd | tr -d '\n' >> pouler-or-not.desktop && echo "/assets/icon.png" >> pouler-or-not.desktop
+    echo "Terminal=false" >> pouler-or-not.desktop
+    echo "Type=Application" >> pouler-or-not.desktop
+    mv pouler-or-not.desktop ~/.local/share/applications
+
+}
+
 case "$1" in
 	""|all)
+	    do_desktopapp
 		do_all
 		;;
 	clean)
@@ -56,6 +70,9 @@ case "$1" in
         do_check_format
         do_cppcheck
         ;;
+	app)
+	    do_desktopapp
+		;;
     check-format)
         do_check_format
         ;;
