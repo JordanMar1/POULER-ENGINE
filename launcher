@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 
-import sys
 import os
+import subprocess
+import sys
+
+args = sys.argv[1:]
 
 if sys.platform.startswith("win"):
-    os.system("./launcher.ps1", sys.argv[1])
-elif sys.platform == "darwin":
-    os.system("./launcher.sh", sys.argv[1])
-elif sys.platform.startswith("linux"):
-    os.system("./launcher.sh", sys.argv[1])
+    cmd = ["powershell", "-ExecutionPolicy", "Bypass", "-File", "./launcher.ps1", *args]
+else:
+    cmd = ["./launcher.sh", *args]
+
+sys.exit(subprocess.run(cmd).returncode)
