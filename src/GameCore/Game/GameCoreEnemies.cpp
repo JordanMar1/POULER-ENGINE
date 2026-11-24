@@ -39,9 +39,12 @@ void GameCore::spawnEnemies() {
                 e.y = y + 0.5f;
                 e.hp = t->getHp();
                 e.ammo = t->getAmmo();
-                if (auto* b = t->getShootBuffer()) e._shootSd.emplace(*b);
-                if (auto* b = t->getHitBuffer())   e._hitSd.emplace(*b);
-                if (auto* b = t->getDeathBuffer()) e._deathSd.emplace(*b);
+                if (auto* b = t->getShootBuffer())
+                    e._shootSd.emplace(*b);
+                if (auto* b = t->getHitBuffer())
+                    e._hitSd.emplace(*b);
+                if (auto* b = t->getDeathBuffer())
+                    e._deathSd.emplace(*b);
                 _enemies.push_back(e);
             }
         }
@@ -115,7 +118,8 @@ void GameCore::updateEnemies(float dt) {
                 e.cooldown = t.getReshootTime();
                 float animDur = std::max(0.1f, t.getShootAnim().size() * t.getAnimTime());
                 setEnemyState(e, EnemyState::Shoot, animDur);
-                if (e._shootSd) e._shootSd->play();
+                if (e._shootSd)
+                    e._shootSd->play();
                 if (std::rand() % 100 < t.getAccuracy())
                     _player->hp = std::max(0, static_cast<int>(_player->hp) - t.getDmg());
             } else if (dist > t.getMinDist()) {
@@ -163,10 +167,10 @@ void GameCore::shootEnemies(float damage) {
         setEnemyState(*best, EnemyState::Dead);
         if (best->_deathSd)
             best->_deathSd->play();
-    }
-    else if (best->state == EnemyState::Idle)
+    } else if (best->state == EnemyState::Idle)
         setEnemyState(*best, EnemyState::Chase);
-    if (best->_hitSd && best->hp > 0) best->_hitSd->play();
+    if (best->_hitSd && best->hp > 0)
+        best->_hitSd->play();
 }
 
 // Billboard sprites, clipped column by column with the raycaster depth buffer
