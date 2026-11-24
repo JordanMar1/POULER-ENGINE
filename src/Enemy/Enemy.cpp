@@ -78,29 +78,32 @@ Enemy::Enemy(const std::vector<std::string>& content, bool isDebug) {
                     _shootBf.emplace();
                     if (!_shootBf->loadFromFile(val)) {
                         _shootBf.reset();
-                        if (isDebug) std::cerr << "[Enemy] echec chargement son d'attaque : " << val << std::endl;
+                        if (isDebug)
+                            std::cerr << "[Enemy] echec chargement son d'attaque : " << val
+                                      << std::endl;
                     }
                 }
-            }
-            else if (key == "HIT_SD") {
+            } else if (key == "HIT_SD") {
                 if (!val.empty()) {
                     _hitBf.emplace();
                     if (!_hitBf->loadFromFile(val)) {
                         _hitBf.reset();
-                        if (isDebug) std::cerr << "[Enemy] echec chargement son de hit : " << val << std::endl;
+                        if (isDebug)
+                            std::cerr << "[Enemy] echec chargement son de hit : " << val
+                                      << std::endl;
                     }
                 }
-            }
-            else if (key == "DEATH_SD") {
+            } else if (key == "DEATH_SD") {
                 if (!val.empty()) {
                     _deathBf.emplace();
                     if (!_deathBf->loadFromFile(val)) {
                         _deathBf.reset();
-                        if (isDebug) std::cerr << "[Enemy] echec chargement son de mort : " << val << std::endl;
+                        if (isDebug)
+                            std::cerr << "[Enemy] echec chargement son de mort : " << val
+                                      << std::endl;
                     }
                 }
-            }
-            else if (key == "sprite") {
+            } else if (key == "sprite") {
                 _hasTexture = _texture.loadFromFile(val);
                 if (!_hasTexture)
                     std::cerr << "Enemy: cannot load sprite " << val << std::endl;
