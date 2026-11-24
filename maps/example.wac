@@ -134,9 +134,12 @@
 :char:c:
 :SP_x:0-60-120-180-240-300-360-420-480-540-600-660-720-780-840-900:
 :SP_y:0-60:
-:SH_AM:4,0-5,0-6,0-7,0-8,0-9,0-10,0:
-:RD_AM:0,0-1,0-2,0-3,0:
+:SH_AM:0,0-1,0-2,0-3,0:
+:RD_AM:4,0-5,0-6,0-7,0-8,0-9,0-10,0:
 :WLK_AM:10,0-11,0-12,0-13,0:
+:SH_SD:assets/enemy/englishmen_attack.ogg:
+:HIT_SD:assets/enemy/englishmen_hit.ogg:
+:DEATH_SD:assets/enemy/englishmen_death.ogg:
 :speed:2.2:
 :aggro_distance:10:
 :accuracy:80:

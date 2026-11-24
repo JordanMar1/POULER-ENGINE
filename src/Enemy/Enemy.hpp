@@ -1,5 +1,7 @@
 #pragma once
 
+#include <SFML/Audio/Sound.hpp>
+#include <SFML/Audio/SoundBuffer.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/Texture.hpp>
 #include <string>
@@ -35,6 +37,9 @@ struct EnemyInstance {
     float stateTimer = 0.f;
     float animTimer = 0.f;
     float hitFlash = 0.f;
+    std::optional<sf::Sound> _shootSd;
+    std::optional<sf::Sound> _hitSd;
+    std::optional<sf::Sound> _deathSd;
 };
 
 class Enemy {
@@ -42,6 +47,15 @@ class Enemy {
     Enemy(const std::vector<std::string>& content, bool isDebug = false);
     ~Enemy() = default;
 
+    const sf::SoundBuffer* getShootBuffer() const {
+        return _shootBf ? &*_shootBf : nullptr;
+    }
+    const sf::SoundBuffer* getHitBuffer() const {
+        return _hitBf ? &*_hitBf : nullptr;
+    }
+    const sf::SoundBuffer* getDeathBuffer() const {
+        return _deathBf ? &*_deathBf : nullptr;
+    }
     char getChar() const {
         return _char;
     }
@@ -120,6 +134,12 @@ class Enemy {
     int _accuracy = EnemyDefaults::ACCURACY;
     float _animTime = EnemyDefaults::ANIM_TIME;
     sf::Texture _texture;
+    std::optional<sf::SoundBuffer> _shootBf;
+    std::optional<sf::SoundBuffer> _hitBf;
+    std::optional<sf::SoundBuffer> _deathBf;
+    std::optional<sf::Sound> _shootSd;
+    std::optional<sf::Sound> _hitSd;
+    std::optional<sf::Sound> _deathSd;
     bool _hasTexture = false;
     std::vector<int> _sprite_x;
     std::vector<int> _sprite_y;
