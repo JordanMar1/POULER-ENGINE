@@ -39,6 +39,9 @@ void GameCore::spawnEnemies() {
                 e.y = y + 0.5f;
                 e.hp = t->getHp();
                 e.ammo = t->getAmmo();
+                if (auto* b = t->getShootBuffer()) e._shootSd.emplace(*b);
+                if (auto* b = t->getHitBuffer())   e._hitSd.emplace(*b);
+                if (auto* b = t->getDeathBuffer()) e._deathSd.emplace(*b);
                 _enemies.push_back(e);
             }
         }
@@ -69,7 +72,6 @@ static void setEnemyState(EnemyInstance& e, EnemyState s, float timer = 0.f) {
 void GameCore::updateEnemies(float dt) {
     const float px = _player->getPosX();
     const float py = _player->getPosY();
-
     for (auto& e : _enemies) {
         if (e.state == EnemyState::Dead)
             continue;
@@ -77,23 +79,19 @@ void GameCore::updateEnemies(float dt) {
         e.hitFlash = std::max(0.f, e.hitFlash - dt);
         e.cooldown = std::max(0.f, e.cooldown - dt);
         e.animTimer += dt;
-
         float dx = px - e.x, dy = py - e.y;
         float dist = std::sqrt(dx * dx + dy * dy);
         bool los = dist < t.getAggroDist() && hasLineOfSight(e.x, e.y, px, py);
-
         switch (e.state) {
         case EnemyState::Idle:
             if (los)
                 setEnemyState(e, EnemyState::Chase);
             break;
-
         case EnemyState::Shoot:
             e.stateTimer -= dt;
             if (e.stateTimer <= 0.f)
                 setEnemyState(e, EnemyState::Chase);
             break;
-
         case EnemyState::Reload:
             e.stateTimer -= dt;
             if (e.stateTimer <= 0.f) {
@@ -101,14 +99,12 @@ void GameCore::updateEnemies(float dt) {
                 setEnemyState(e, EnemyState::Chase);
             }
             break;
-
         case EnemyState::Chase:
             if (!los && dist > t.getAggroDist() * 1.5f) {
                 setEnemyState(e, EnemyState::Idle);
                 break;
             }
             if (los && dist <= t.getDist()) {
-                // in range: shoot (no movement)
                 if (e.cooldown > 0.f)
                     break;
                 if (e.ammo <= 0) {
@@ -119,6 +115,7 @@ void GameCore::updateEnemies(float dt) {
                 e.cooldown = t.getReshootTime();
                 float animDur = std::max(0.1f, t.getShootAnim().size() * t.getAnimTime());
                 setEnemyState(e, EnemyState::Shoot, animDur);
+                if (e._shootSd) e._shootSd->play();
                 if (std::rand() % 100 < t.getAccuracy())
                     _player->hp = std::max(0, static_cast<int>(_player->hp) - t.getDmg());
             } else if (dist > t.getMinDist()) {
@@ -162,10 +159,14 @@ void GameCore::shootEnemies(float damage) {
         return;
     best->hp -= static_cast<int>(damage);
     best->hitFlash = 0.15f;
-    if (best->hp <= 0)
+    if (best->hp <= 0) {
         setEnemyState(*best, EnemyState::Dead);
+        if (best->_deathSd)
+            best->_deathSd->play();
+    }
     else if (best->state == EnemyState::Idle)
         setEnemyState(*best, EnemyState::Chase);
+    if (best->_hitSd && best->hp > 0) best->_hitSd->play();
 }
 
 // Billboard sprites, clipped column by column with the raycaster depth buffer

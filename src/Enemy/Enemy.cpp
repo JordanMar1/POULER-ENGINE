@@ -1,4 +1,5 @@
 #include "Enemy.hpp"
+#include <SFML/Audio/Sound.hpp>
 #include <algorithm>
 #include <iostream>
 #include <sstream>
@@ -72,6 +73,33 @@ Enemy::Enemy(const std::vector<std::string>& content, bool isDebug) {
                 _reload_anim = parse_anim_frames(val);
             else if (key == "WLK_AM")
                 _walk_anim = parse_anim_frames(val);
+            else if (key == "SH_SD") {
+                if (!val.empty()) {
+                    _shootBf.emplace();
+                    if (!_shootBf->loadFromFile(val)) {
+                        _shootBf.reset();
+                        if (isDebug) std::cerr << "[Enemy] echec chargement son d'attaque : " << val << std::endl;
+                    }
+                }
+            }
+            else if (key == "HIT_SD") {
+                if (!val.empty()) {
+                    _hitBf.emplace();
+                    if (!_hitBf->loadFromFile(val)) {
+                        _hitBf.reset();
+                        if (isDebug) std::cerr << "[Enemy] echec chargement son de hit : " << val << std::endl;
+                    }
+                }
+            }
+            else if (key == "DEATH_SD") {
+                if (!val.empty()) {
+                    _deathBf.emplace();
+                    if (!_deathBf->loadFromFile(val)) {
+                        _deathBf.reset();
+                        if (isDebug) std::cerr << "[Enemy] echec chargement son de mort : " << val << std::endl;
+                    }
+                }
+            }
             else if (key == "sprite") {
                 _hasTexture = _texture.loadFromFile(val);
                 if (!_hasTexture)
@@ -120,7 +148,6 @@ sf::IntRect Enemy::rectAt(int col, int row) const {
     col = std::clamp(col, 0, nc - 1);
     row = std::clamp(row, 0, nr - 1);
     int x = _sprite_x[col], y = _sprite_y[row];
-    // size = distance to next column/row; last one reuses the previous gap
     int w = (col + 1 < nc) ? _sprite_x[col + 1] - x
                            : (nc > 1 ? x - _sprite_x[col - 1] : static_cast<int>(tex.x) - x);
     int h = (row + 1 < nr) ? _sprite_y[row + 1] - y
