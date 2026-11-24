@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+
+import sys
+import os
+
+if sys.platform.startswith("win"):
+    os.system("./launcher.ps1", sys.argv[1])
+elif sys.platform == "darwin":
+    os.system("./launcher.sh", sys.argv[1])
+elif sys.platform.startswith("linux"):
+    os.system("./launcher.sh", sys.argv[1])
