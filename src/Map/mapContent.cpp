@@ -4,7 +4,6 @@
 #include <string>
 #include <vector>
 
-
 sf::Image mapContent::makeSeamless(const sf::Image& src, float blendFrac) {
     const sf::Vector2u size = src.getSize();
     const unsigned blend = std::max(1u, static_cast<unsigned>(size.x * blendFrac));
@@ -29,7 +28,7 @@ sf::Image mapContent::makeSeamless(const sf::Image& src, float blendFrac) {
     return out;
 }
 
-mapContent::mapContent(std::vector<std::string> content, bool isDebug) {
+mapContent::mapContent(const std::vector<std::string> content, bool isDebug) {
     std::string msName;
     const size_t n = content.size();
     for (size_t i = 1; i < n; i++) {

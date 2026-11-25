@@ -36,8 +36,8 @@ void GameCore::prepareFloor(sf::Vector2u winSize) {
 void GameCore::presentFloor(sf::RenderWindow& window, sf::Vector2u winSize) {
     _floorTex.update(_floorPixels.data());
     sf::Sprite spr(_floorTex);
-    spr.setScale({static_cast<float>(winSize.x) / _floorLw,
-                  static_cast<float>(winSize.y) / _floorLh});
+    spr.setScale(
+        {static_cast<float>(winSize.x) / _floorLw, static_cast<float>(winSize.y) / _floorLh});
     window.draw(spr);
 }
 
@@ -142,8 +142,8 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
                 if (_floorActive && hd > 0.f) {
                     const int DIV = static_cast<int>(FLOOR_DIV);
                     int pxStart = std::max(0, (i * colWidth) / DIV - 1);
-                    int pxEnd = std::min(static_cast<int>(_floorLw) - 1,
-                                         ((i + 1) * colWidth) / DIV + 1);
+                    int pxEnd =
+                        std::min(static_cast<int>(_floorLw) - 1, ((i + 1) * colWidth) / DIV + 1);
                     int pyStart = std::max(0, static_cast<int>(y) / DIV - 1);
                     int pyEnd = std::min(static_cast<int>(_floorLh) - 1,
                                          static_cast<int>(topDrawn) / DIV + 1);
@@ -181,13 +181,15 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
                             const TexEntry* e = lvlRef.findFloor(fy);
                             if (e && e->img && e->img->getPixelsPtr()) {
                                 sf::Vector2u ts = e->img->getSize();
-                                unsigned tx = std::min(
-                                    ts.x - 1, static_cast<unsigned>((wx - fx) * ts.x));
-                                unsigned ty = std::min(
-                                    ts.y - 1, static_cast<unsigned>((wy - fy) * ts.y));
+                                unsigned tx =
+                                    std::min(ts.x - 1, static_cast<unsigned>((wx - fx) * ts.x));
+                                unsigned ty =
+                                    std::min(ts.y - 1, static_cast<unsigned>((wy - fy) * ts.y));
                                 const std::uint8_t* p =
                                     e->img->getPixelsPtr() + (ty * ts.x + tx) * 4;
-                                r = p[0]; g = p[1]; b = p[2];
+                                r = p[0];
+                                g = p[1];
+                                b = p[2];
                             }
                             float shade = 1.f - std::min(1.f, dist / MAX_DEPTH) * 0.75f;
                             o[0] = static_cast<std::uint8_t>(r * shade);

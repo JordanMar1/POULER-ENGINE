@@ -35,9 +35,15 @@ class mapContent {
     void stopMusic();
     sf::Image makeSeamless(const sf::Image& src, float blendFrac = 0.2f);
     static const TexEntry* findTex(const std::vector<TexEntry>& v, int row);
-    const TexEntry* findSkybox(int row) const { return findTex(_skyboxes, row); }
-    const TexEntry* findFloor(int row) const { return findTex(_floors, row); }
-    bool hasFloor() const { return !_floors.empty(); }
+    const TexEntry* findSkybox(int row) const {
+        return findTex(_skyboxes, row);
+    }
+    const TexEntry* findFloor(int row) const {
+        return findTex(_floors, row);
+    }
+    bool hasFloor() const {
+        return !_floors.empty();
+    }
 
   private:
     std::unique_ptr<sf::Music> _music = std::make_unique<sf::Music>();
