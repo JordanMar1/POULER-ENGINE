@@ -194,6 +194,10 @@ WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
 2222222222222222222222222222222222222222222222222222222222222:
 :end:
 :music:assets/sounds/menu.ogg:
+:skybox:l:0-9:assets/maps/skybox.jpg:d:
+:floor:l:0-9:assets/maps/floor.jpg:d:
+:skybox:l:10-19:assets/maps/roof.jpg:
+:floor:l:10-19:assets/maps/prosecutor.jpg:
 #map:
 :name:Poulucy NuggeDavid:
 :id:1:
