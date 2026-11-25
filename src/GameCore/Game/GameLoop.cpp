@@ -1,5 +1,46 @@
 #include "../GameCore.hpp"
 
+void GameCore::drawSky(sf::RenderWindow& window, sf::Vector2u winSize, const mapContent& lvl,
+                       float playerAngle, float startAngle) {
+    const TexEntry* e = lvl.findSkybox(static_cast<int>(_player->getPosY()));
+    if (!e || !e->tex) {
+        sf::RectangleShape sky{sf::Vector2f(winSize)};
+        sky.setFillColor(sf::Color(40, 40, 60));
+        window.draw(sky);
+        return;
+    }
+    const float TWO_PI = 6.2831853f;
+    sf::Vector2u ts = e->tex->getSize();
+    float t = std::fmod(startAngle / TWO_PI, 1.f);
+    if (t < 0.f)
+        t += 1.f;
+    int left = static_cast<int>(t * ts.x);
+    int width = std::max(1, static_cast<int>(ts.x * FOV / TWO_PI));
+    sf::Sprite spr(*e->tex);
+    spr.setTextureRect(sf::IntRect({left, 0}, {width, static_cast<int>(ts.y)}));
+    spr.setScale({static_cast<float>(winSize.x) / width,
+                  static_cast<float>(winSize.y) / static_cast<float>(ts.y)});
+    window.draw(spr);
+}
+
+void GameCore::prepareFloor(sf::Vector2u winSize) {
+    _floorLw = std::max(1u, winSize.x / FLOOR_DIV);
+    _floorLh = std::max(1u, winSize.y / FLOOR_DIV);
+    if (_floorTex.getSize() != sf::Vector2u(_floorLw, _floorLh)) {
+        if (!_floorTex.resize({_floorLw, _floorLh}))
+            return;
+    }
+    _floorPixels.assign(static_cast<size_t>(_floorLw) * _floorLh * 4, 0);
+}
+
+void GameCore::presentFloor(sf::RenderWindow& window, sf::Vector2u winSize) {
+    _floorTex.update(_floorPixels.data());
+    sf::Sprite spr(_floorTex);
+    spr.setScale({static_cast<float>(winSize.x) / _floorLw,
+                  static_cast<float>(winSize.y) / _floorLh});
+    window.draw(spr);
+}
+
 void GameCore::tryTeleport() {
     const auto& map = _map->getMap(_choosedLevel)._mapArray;
     int tx = static_cast<int>(_player->posX);
@@ -53,6 +94,8 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
                                   std::vector<RaySlice>& out) {
     const float HORIZON = static_cast<float>(winSize.y) / 2.f;
     const int mapH = static_cast<int>(map.size());
+    const mapContent& lvlRef = _map->getMap(_choosedLevel);
+    const float stairSize = lvlRef._stairSize;
     for (int i = startCol; i < endCol; i++) {
         float rayAngle = startAngle + i * rayAngleStep;
         float cosCorrection = std::cos(rayAngle - playerAngle);
@@ -66,7 +109,8 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
         float distance = 0.f;
         bool stopped = false;
         while (!stopped && distance < MAX_DEPTH) {
-            distance += 0.03f + distance * 0.01f;
+            const float prevDistance = distance;
+            distance += std::min(0.25f, 0.03f + distance * 0.01f);
             float sampleX = playerX + rayDirX * distance;
             float sampleY = playerY + rayDirY * distance;
             int mapX = static_cast<int>(sampleX);
@@ -74,10 +118,9 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
             float correctedDist = std::max(0.05f, distance * cosCorrection);
             float invDist = projScale / (correctedDist * 100.f);
             bool isWall =
-                (mapY < 0 || mapY >= mapH || mapX < 0 ||
+                (sampleX < 0.f || sampleY < 0.f || mapY >= mapH || mapX < 0 ||
                  mapX >= static_cast<int>(map[mapY].size()) || isWallChar(map[mapY][mapX]));
-            float worldH =
-                isWall ? 99.f : getTileHeight(mapX, mapY) * _map->getMap(_choosedLevel)._stairSize;
+            float worldH = isWall ? 99.f : getTileHeight(mapX, mapY) * stairSize;
             float y = horizon - (worldH - camHeight) * invDist;
             if (isWall) {
                 _depth[i] = distance;
@@ -95,6 +138,67 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
             } else if (y < topDrawn) {
                 if (y < 0.f)
                     y = 0.f;
+                const float hd = camHeight - worldH;
+                if (_floorActive && hd > 0.f) {
+                    const int DIV = static_cast<int>(FLOOR_DIV);
+                    int pxStart = std::max(0, (i * colWidth) / DIV - 1);
+                    int pxEnd = std::min(static_cast<int>(_floorLw) - 1,
+                                         ((i + 1) * colWidth) / DIV + 1);
+                    int pyStart = std::max(0, static_cast<int>(y) / DIV - 1);
+                    int pyEnd = std::min(static_cast<int>(_floorLh) - 1,
+                                         static_cast<int>(topDrawn) / DIV + 1);
+                    for (int px = pxStart; px <= pxEnd; px++) {
+                        float sx = px * DIV + DIV * 0.5f;
+                        if (static_cast<int>(sx / colWidth) != i)
+                            continue;
+                        for (int py = pyStart; py <= pyEnd; py++) {
+                            float sy = py * DIV + DIV * 0.5f;
+                            if (sy < y || sy >= topDrawn)
+                                continue;
+                            float dy = sy - horizon;
+                            if (dy < 1.f)
+                                continue;
+                            float dist = (hd * projScale / (100.f * dy)) / cosCorrection;
+                            if (dist >= MAX_DEPTH)
+                                continue;
+                            std::uint8_t* o =
+                                &_floorPixels[(static_cast<size_t>(py) * _floorLw + px) * 4];
+                            if (dist < prevDistance) {
+                                int g = static_cast<int>(
+                                    200 - std::min(150.f, distance / MAX_DEPTH * 150.f));
+                                o[0] = o[1] = o[2] = static_cast<std::uint8_t>(g);
+                                o[3] = 255;
+                                continue;
+                            }
+                            float wx = playerX + rayDirX * dist;
+                            float wy = playerY + rayDirY * dist;
+                            int fx = static_cast<int>(std::floor(wx));
+                            int fy = static_cast<int>(std::floor(wy));
+                            if (fy < 0 || fy >= mapH || fx < 0 ||
+                                fx >= static_cast<int>(map[fy].size()))
+                                continue;
+                            std::uint8_t r = 90, g = 90, b = 90;
+                            const TexEntry* e = lvlRef.findFloor(fy);
+                            if (e && e->img && e->img->getPixelsPtr()) {
+                                sf::Vector2u ts = e->img->getSize();
+                                unsigned tx = std::min(
+                                    ts.x - 1, static_cast<unsigned>((wx - fx) * ts.x));
+                                unsigned ty = std::min(
+                                    ts.y - 1, static_cast<unsigned>((wy - fy) * ts.y));
+                                const std::uint8_t* p =
+                                    e->img->getPixelsPtr() + (ty * ts.x + tx) * 4;
+                                r = p[0]; g = p[1]; b = p[2];
+                            }
+                            float shade = 1.f - std::min(1.f, dist / MAX_DEPTH) * 0.75f;
+                            o[0] = static_cast<std::uint8_t>(r * shade);
+                            o[1] = static_cast<std::uint8_t>(g * shade);
+                            o[2] = static_cast<std::uint8_t>(b * shade);
+                            o[3] = 255;
+                        }
+                    }
+                    topDrawn = y;
+                    continue;
+                }
                 int shade = static_cast<int>(200 - std::min(150.f, distance / MAX_DEPTH * 150.f));
                 out.push_back({screenX, y, topDrawn - y, sf::Color(shade, shade, shade)});
                 topDrawn = y;
@@ -115,17 +219,17 @@ void GameCore::drawRaycast() {
     float playerAngle = _player->getAngle();
     _camX = playerX - std::sin(playerAngle) * _leanOffset;
     _camY = playerY + std::cos(playerAngle) * _leanOffset;
-    const float EYE_OFFSET = 5.f;
+    const float EYE_OFFSET = currentLevel._stairSize * currentLevel._maxStepUp + 1.f;
     const float PROJ_SCALE = static_cast<float>(winSize.y) * 6.f;
     int playerTileHeight = getTileHeight(static_cast<int>(playerX), static_cast<int>(playerY));
-    float camHeight = playerTileHeight * _map->getMap(_choosedLevel)._stairSize + EYE_OFFSET;
+    float camHeight = playerTileHeight * currentLevel._stairSize + EYE_OFFSET;
     int numRays = std::max(1, static_cast<int>(winSize.x) / RAY_COL_WIDTH);
     float rayAngleStep = FOV / static_cast<float>(numRays);
     float startAngle = playerAngle - FOV / 2.f;
-    sf::RectangleShape sky(
-        sf::Vector2f(static_cast<float>(winSize.x), static_cast<float>(winSize.y)));
-    sky.setFillColor(sf::Color(40, 40, 60));
-    window.draw(sky);
+    _floorActive = currentLevel.hasFloor();
+    drawSky(window, winSize, currentLevel, playerAngle, startAngle);
+    if (_floorActive)
+        prepareFloor(winSize);
     _depth.assign(numRays, MAX_DEPTH);
     unsigned int nThreads = std::max(1u, std::thread::hardware_concurrency());
     nThreads = std::min(nThreads, static_cast<unsigned int>(numRays));
@@ -146,6 +250,8 @@ void GameCore::drawRaycast() {
     }
     for (auto& th : threads)
         th.join();
+    if (_floorActive)
+        presentFloor(window, winSize);
     size_t total = 0;
     for (const auto& b : _buffers)
         total += b.size();

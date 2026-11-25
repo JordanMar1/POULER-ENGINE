@@ -114,5 +114,14 @@ class GameCore {
     std::vector<float> _depth;
     static constexpr float FOV = 1.0472f;
     static constexpr int RAY_COUNT = 320;
-    static constexpr float MAX_DEPTH = 20.0f;
+    static constexpr float MAX_DEPTH = 50.0f;
+    static constexpr unsigned FLOOR_DIV = 3;
+    sf::Texture _floorTex;
+    std::vector<std::uint8_t> _floorPixels;
+    bool _floorActive = false;
+    void drawSky(sf::RenderWindow& window, sf::Vector2u winSize, const mapContent& lvl,
+                 float playerAngle, float startAngle);
+    unsigned _floorLw = 1, _floorLh = 1;
+    void prepareFloor(sf::Vector2u winSize);
+    void presentFloor(sf::RenderWindow& window, sf::Vector2u winSize);
 };
