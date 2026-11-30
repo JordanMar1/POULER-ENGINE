@@ -17,7 +17,7 @@ jobs:
   build:
     name: Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -35,16 +35,28 @@ jobs:
           libegl1-mesa-dev libfreetype-dev \
           libavformat-dev libavcodec-dev libswscale-dev \
           libswresample-dev libavutil-dev
-
     - name: Install build deps (macOS)
       if: matrix.os == 'macos-latest'
       run: brew install pkg-config ffmpeg
+    - name: Cache vcpkg binaries (Windows)
+      if: matrix.os == 'windows-latest'
+      uses: actions/cache@v4
+      with:
+        path: C:\vcpkg-cache
+        key: vcpkg-${{ runner.os }}-ffmpeg-minimal-v1
 
     - name: Install build deps (Windows)
       if: matrix.os == 'windows-latest'
       shell: pwsh
+      env:
+        VCPKG_DEFAULT_BINARY_CACHE: C:\vcpkg-cache
       run: |
-        vcpkg install pkgconf ffmpeg:x64-windows
+        New-Item -ItemType Directory -Force -Path $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+
+        # ffmpeg minimal : uniquement ce que SFML utilise (au lieu de toutes les features par défaut)
+        vcpkg install pkgconf "ffmpeg[core,avcodec,avformat,swresample,swscale]:x64-windows"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
         $root = "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows"
         "PKG_CONFIG_EXECUTABLE=$root/tools/pkgconf/pkgconf.exe" >> $env:GITHUB_ENV
         "PKG_CONFIG_PATH=$root/lib/pkgconfig" >> $env:GITHUB_ENV
@@ -73,9 +85,13 @@ jobs:
           -DBUILD_SHARED_LIBS=ON ^
           -DINSTALL_MANPAGES=OFF ^
           -DCMAKE_POLICY_VERSION_MINIMUM=3.5
-        cmake --build C:\sfml\build --config Release --target install
+        cmake --build C:\sfml\build --config Release --target install --parallel
+    - name: Configure (Windows)
+      if: matrix.os == 'windows-latest'
+      run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" "-DCMAKE_PREFIX_PATH=C:/Program Files (x86)/SFML"
 
     - name: Configure
+      if: matrix.os != 'windows-latest'
       run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
 
     - name: Build
