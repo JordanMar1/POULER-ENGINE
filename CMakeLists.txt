@@ -104,6 +104,7 @@ add_executable(poulerEngine
     src/InterfaceItems/InterfaceItems.cpp
     src/Credits/Credits.cpp
     src/GameCore/PlayCredits/PlayCredits.cpp
+    src/GameCore/openURL/openURL.cpp
 )
 
 target_compile_features(poulerEngine PRIVATE cxx_std_20)

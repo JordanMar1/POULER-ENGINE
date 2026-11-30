@@ -10,6 +10,7 @@ class MenuButton {
     sf::Color _color = sf::Color::White;
     sf::Color _textColor = sf::Color::Black;
     std::string _text = "I HAVE NO TEXT SORRY";
+    std::string _link = "I AM A LINK AND NOT ZELDA";
     int _textSize = 15;
     int id = 1;
     sf::Vector2f scale = {100.0f, 100.0f};

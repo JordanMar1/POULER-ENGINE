@@ -42,9 +42,12 @@ void GameCore::checkMenuEvents(bool isDebug) {
 
     int res = _menu->checkButtons(_window->getWindow(), clicked);
     switch (res) {
-    case 4:
+    case 5:
         _state = GameState::Exit;
         _window->getWindow().close();
+        break;
+    case 4:
+        openURL(_menu->getButtonLink(_window->getWindow(), clicked));
         break;
     case 3:
         _state = GameState::Credits;
