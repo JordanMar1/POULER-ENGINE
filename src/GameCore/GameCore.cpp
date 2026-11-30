@@ -16,6 +16,11 @@ GameCore::GameCore(const GameData& gamedata, bool isDebug) {
             Weapon wp(content[i], isDebug);
             _weapons.push_back(std::make_unique<Weapon>(content[i], isDebug));
         }
+        if (content[i][0].compare("credits") == 0 && content[i].size() == 2) {
+            if (isDebug)
+                std::cout << "CREDITS LOADED ON PATH: " << content[i][1];
+            _creditsPath = content[i][1];
+        }
         if (content[i][0].compare("map") == 0)
             _map->pushMap(content[i], isDebug);
         if (content[i][0].compare("player") == 0)
@@ -60,6 +65,11 @@ void GameCore::run(bool isDebug) {
             lvlPres = "Level - " + _map->getMap(_choosedLevel)._name;
             _discord.updatePresence("Playing...", lvlPres.c_str());
             runGame(isDebug);
+            break;
+        case GameState::Credits:
+            _discord.updatePresence("Playing Credits", "By JordanMar1");
+            playCredits();
+            _state = GameState::Menu;
             break;
         case GameState::Exit:
             _discord.shutdownDiscord();
