@@ -17,3 +17,6 @@ vgcore.*
 
 #bindings
 binds.cfg
+
+#include
+include

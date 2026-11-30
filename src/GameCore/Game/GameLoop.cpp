@@ -422,12 +422,11 @@ void GameCore::drawWeapon() {
         w->draw(_window->getWindow());
 }
 
-void GameCore::setupPlayer()
-{
+void GameCore::setupPlayer() {
     int i = 0;
     int pos;
 
-    for (;i < _map->getMap(_choosedLevel)._mapArray.size();i++) {
+    for (; i < _map->getMap(_choosedLevel)._mapArray.size(); i++) {
         pos = _map->getMap(_choosedLevel)._mapArray[i].find('S');
         if (pos != std::string::npos) {
             _player->posY = i;
