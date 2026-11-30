@@ -1,5 +1,5 @@
 #include "../GameCore.hpp"
-
+#include <string>
 void GameCore::drawSky(sf::RenderWindow& window, sf::Vector2u winSize, const mapContent& lvl,
                        float playerAngle, float startAngle) {
     const TexEntry* e = lvl.findSkybox(static_cast<int>(_player->getPosY()));
@@ -422,6 +422,21 @@ void GameCore::drawWeapon() {
         w->draw(_window->getWindow());
 }
 
+void GameCore::setupPlayer()
+{
+    int i = 0;
+    int pos;
+
+    for (;i < _map->getMap(_choosedLevel)._mapArray.size();i++) {
+        pos = _map->getMap(_choosedLevel)._mapArray[i].find('S');
+        if (pos != std::string::npos) {
+            _player->posY = i;
+            _player->posX = pos;
+            return;
+        }
+    }
+}
+
 void GameCore::runGame(bool isDebug) {
     _menu->stopMusic();
     _map->getMap(_choosedLevel).playMusic();
@@ -430,6 +445,7 @@ void GameCore::runGame(bool isDebug) {
     _lean = 0.f;
     _leanOffset = 0.f;
     _rollSlope = 0.f;
+    setupPlayer();
     while (_window->getWindow().isOpen() && _state == GameState::Playing) {
         float dt = clock.restart().asSeconds();
         checkGameEvents(isDebug);
