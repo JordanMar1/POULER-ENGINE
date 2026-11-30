@@ -80,6 +80,7 @@ class GameCore {
     void toggleWeapon();
     bool isToggledWeapon(int i);
     void drawPlayButton();
+    void setupPlayer();
     void checkGameEvents(bool isDebug);
     bool isWalkable(float x, float y);
     void updatePlayer(float dt);
