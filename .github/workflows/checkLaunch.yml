@@ -23,9 +23,12 @@ jobs:
     - name: Install SFML 3
       run: |
         sudo apt-get update
-        sudo apt-get install -y libxrandr-dev libxcursor-dev libxi-dev \
+        sudo apt-get install -y pkg-config \
+          libxrandr-dev libxcursor-dev libxi-dev \
           libudev-dev libflac-dev libvorbis-dev libgl1-mesa-dev \
-          libegl1-mesa-dev libfreetype-dev
+          libegl1-mesa-dev libfreetype-dev \
+          libavformat-dev libavcodec-dev libswscale-dev \
+          libswresample-dev libavutil-dev
         git clone --branch 3.0.0 --depth 1 https://github.com/SFML/SFML.git /tmp/sfml
         cmake -S /tmp/sfml -B /tmp/sfml/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON
         sudo cmake --build /tmp/sfml/build --target install -j

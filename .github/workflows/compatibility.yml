@@ -17,7 +17,7 @@ jobs:
   build:
     name: Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -29,9 +29,26 @@ jobs:
       if: matrix.os == 'ubuntu-latest'
       run: |
         sudo apt-get update
-        sudo apt-get install -y libxrandr-dev libxcursor-dev libxi-dev \
+        sudo apt-get install -y pkg-config \
+          libxrandr-dev libxcursor-dev libxi-dev \
           libudev-dev libflac-dev libvorbis-dev libgl1-mesa-dev \
-          libegl1-mesa-dev libfreetype-dev
+          libegl1-mesa-dev libfreetype-dev \
+          libavformat-dev libavcodec-dev libswscale-dev \
+          libswresample-dev libavutil-dev
+
+    - name: Install build deps (macOS)
+      if: matrix.os == 'macos-latest'
+      run: brew install pkg-config ffmpeg
+
+    - name: Install build deps (Windows)
+      if: matrix.os == 'windows-latest'
+      shell: pwsh
+      run: |
+        vcpkg install pkgconf ffmpeg:x64-windows
+        $root = "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows"
+        "PKG_CONFIG_EXECUTABLE=$root/tools/pkgconf/pkgconf.exe" >> $env:GITHUB_ENV
+        "PKG_CONFIG_PATH=$root/lib/pkgconfig" >> $env:GITHUB_ENV
+        "$root/bin" >> $env:GITHUB_PATH
 
     - name: Build & install SFML 3 (Linux)
       if: matrix.os == 'ubuntu-latest'
