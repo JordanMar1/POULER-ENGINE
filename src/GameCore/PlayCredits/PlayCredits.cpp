@@ -4,20 +4,15 @@
 
 void GameCore::playCredits() {
     auto& win = _window->getWindow();
-
     try {
         VideoPlayer video(_creditsPath);
-
         sf::Sprite sprite(video.texture());
         const sf::Vector2f winSize(win.getSize());
         const sf::Vector2f vidSize(video.size());
         sprite.setScale({winSize.x / vidSize.x, winSize.y / vidSize.y});
-
         if (_menu)
-            _menu->stopMusic(); // sinon la musique du menu se mélange à l'audio
-
+            _menu->stopMusic();
         video.start();
-
         bool running = true;
         while (running && win.isOpen()) {
             while (const std::optional event = win.pollEvent()) {
@@ -28,11 +23,9 @@ void GameCore::playCredits() {
                         running = false;
                 }
             }
-
             video.update();
             if (video.finished())
                 running = false;
-
             win.clear();
             win.draw(sprite);
             win.display();
