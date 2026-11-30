@@ -135,6 +135,8 @@ Menu::~Menu() {
 void Menu::pushButton(std::vector<std::string> content, bool isDebug) {
     MenuButton button;
     for (int i = 0; i < content.size(); i++) {
+        if (content[i].compare("link") == 0 && i + 1 < content.size())
+            button._link = content[i + 1];
         if (content[i].compare("x") == 0 && i + 1 < content.size())
             button._pos.x = std::atoi(content[i + 1].c_str());
         if (content[i].compare("y") == 0 && i + 1 < content.size())
@@ -287,6 +289,20 @@ int Menu::checkButtons(sf::RenderWindow& win, bool clicked) {
         rect.setFillColor(_buttons[i]._color);
         if (checkButtonClick(win, rect, _buttons[i].id, clicked) != 0) {
             return _buttons[i].id;
+        }
+    }
+    return 0;
+}
+
+std::string Menu::getButtonLink(sf::RenderWindow& win, bool clicked) {
+    for (int i = 0; i < _buttons.size(); i++) {
+        sf::RectangleShape rect;
+        rect.setSize(_buttons[i]._size);
+        rect.setPosition(_buttons[i]._pos);
+        rect.setScale(_buttons[i].scale);
+        rect.setFillColor(_buttons[i]._color);
+        if (checkButtonClick(win, rect, _buttons[i].id, clicked) != 0) {
+            return _buttons[i]._link;
         }
     }
     return 0;

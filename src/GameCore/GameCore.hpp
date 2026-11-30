@@ -127,3 +127,7 @@ class GameCore {
     void prepareFloor(sf::Vector2u winSize);
     void presentFloor(sf::RenderWindow& window, sf::Vector2u winSize);
 };
+#ifndef URL
+#define URL
+void openURL(const std::string& url);
+#endif

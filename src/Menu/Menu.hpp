@@ -26,6 +26,7 @@ class Menu {
     const sf::Color getColor(int ind) const;
     const sf::Color getBColor(int ind) const;
     const float getBSize(int ind) const;
+    std::string getButtonLink(sf::RenderWindow& win, bool clicked);
 
   private:
     void setupColors(std::vector<std::string>, bool isDebug);
