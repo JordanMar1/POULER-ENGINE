@@ -43,7 +43,7 @@ static bool isWallChar(char c) {
     return c == 'W';
 }
 
-enum class GameState { Menu, Options, LevelChoice, WeaponChoice, Playing, Exit };
+enum class GameState { Menu, Options, LevelChoice, WeaponChoice, Playing, Credits, Exit };
 
 class GameCore {
   public:
@@ -64,6 +64,7 @@ class GameCore {
     void runGame(bool isDebug);
     void loadEnemyType(const std::vector<std::string>& content, bool isDebug);
     void spawnEnemies();
+    void playCredits();
     void updateEnemies(float dt);
     void shootEnemies(float damage);
     void drawEnemies();
@@ -112,6 +113,7 @@ class GameCore {
     std::vector<std::unique_ptr<Enemy>> _enemyTypes;
     std::vector<EnemyInstance> _enemies;
     std::vector<float> _depth;
+    std::string _creditsPath;
     static constexpr float FOV = 1.0472f;
     static constexpr int RAY_COUNT = 320;
     static constexpr float MAX_DEPTH = 50.0f;

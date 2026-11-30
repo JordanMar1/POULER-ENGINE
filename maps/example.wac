@@ -92,6 +92,21 @@
 :text_g:0:
 :text_b:0:
 :text_s:75:
+:id:4:
+:scale:1.1:
+#menu_button:
+:x:1250:
+:y:50:
+:r:255:
+:g:255:
+:b:255:
+:width:350:
+:height:100:
+:text:credits:
+:text_r:0:
+:text_g:0:
+:text_b:0:
+:text_s:75:
 :id:3:
 :scale:1.1:
 #weapon:
@@ -349,3 +364,4 @@ WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
 :20:600,0,675,75:
 :10:675,0,750,75:
 :0:750,0,825,75:
+#credits:assets/credits/POULER.mp4:

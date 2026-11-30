@@ -4,23 +4,26 @@ project(poulerEngine LANGUAGES CXX)
 
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System Audio)
 find_package(Threads REQUIRED)
-
-# --- discord-rpc + rapidjson (sources seulement, on n'utilise pas leur CMake) ---
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
+    libavformat libavcodec libswscale libswresample libavutil)
 include(FetchContent)
+
 FetchContent_Declare(
     discord_rpc_src
-    GIT_REPOSITORY https://github.com/discord/discord-rpc.git
-    GIT_TAG        v3.4.0
-    GIT_SHALLOW    TRUE
-    SOURCE_SUBDIR  pas_de_cmake
+    URL https://github.com/discord/discord-rpc/archive/refs/tags/v3.4.0.tar.gz
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include/discord-rpc
+    SOURCE_SUBDIR pas_de_cmake
 )
 FetchContent_Declare(
     rapidjson_src
-    GIT_REPOSITORY https://github.com/Tencent/rapidjson.git
-    GIT_TAG        v1.1.0
-    GIT_SHALLOW    TRUE
-    SOURCE_SUBDIR  pas_de_cmake
+    URL https://github.com/Tencent/rapidjson/archive/refs/tags/v1.1.0.tar.gz
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include/rapidjson
+    SOURCE_SUBDIR pas_de_cmake
 )
+
 FetchContent_MakeAvailable(discord_rpc_src rapidjson_src)
 
 set(DRPC ${discord_rpc_src_SOURCE_DIR}/src)
@@ -74,6 +77,9 @@ if(WIN32)
     target_link_libraries(discord_rpc_lib PRIVATE advapi32 psapi)
 endif()
 
+# ==============================================================================
+# 3. Exécutable principal (poulerEngine)
+# ==============================================================================
 add_executable(poulerEngine
     src/main.cpp
     src/Error/ErrorHandler.cpp
@@ -96,6 +102,8 @@ add_executable(poulerEngine
     src/Discord/Discord.cpp
     src/Enemy/Enemy.cpp
     src/InterfaceItems/InterfaceItems.cpp
+    src/Credits/Credits.cpp
+    src/GameCore/PlayCredits/PlayCredits.cpp
 )
 
 target_compile_features(poulerEngine PRIVATE cxx_std_20)
@@ -110,5 +118,6 @@ target_link_libraries(poulerEngine PRIVATE
     SFML::System
     SFML::Audio
     discord_rpc_lib
+    PkgConfig::FFMPEG
     Threads::Threads
 )
