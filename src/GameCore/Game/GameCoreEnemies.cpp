@@ -139,25 +139,49 @@ void GameCore::updateEnemies(float dt) {
     }
 }
 
+float GameCore::computeCamHeight() const {
+    const auto& level = _map->getMap(_choosedLevel);
+    const float eyeOffset = level._stairSize * level._maxStepUp + 1.f;
+    int h = getTileHeight(static_cast<int>(_player->getPosX()),
+                          static_cast<int>(_player->getPosY()));
+    return h * level._stairSize + eyeOffset;
+}
+
 // Called when the player fired: nearest enemy in the crosshair takes damage
 void GameCore::shootEnemies(float damage) {
-    const float px = _player->getPosX();
-    const float py = _player->getPosY();
+    auto& level = _map->getMap(_choosedLevel);
+    const sf::Vector2u winSize = _window->getWindow().getSize();
     const float pa = _player->getAngle();
+    const float cx = _player->getPosX() - std::sin(pa) * _leanOffset;
+    const float cy = _player->getPosY() + std::cos(pa) * _leanOffset;
+    const float PROJ_SCALE = static_cast<float>(winSize.y) * 6.f;
+    const float horizon = static_cast<float>(winSize.y) / 2.f + _pitch;
+    const float crossY = static_cast<float>(winSize.y) / 2.f;
+    const float camHeight = computeCamHeight();
     EnemyInstance* best = nullptr;
     float bestDist = 1e9f;
-
     for (auto& e : _enemies) {
         if (e.state == EnemyState::Dead)
             continue;
-        float dx = e.x - px, dy = e.y - py;
+        float dx = e.x - cx, dy = e.y - cy;
         float dist = std::sqrt(dx * dx + dy * dy);
+        if (dist < 0.1f || dist >= bestDist)
+            continue;
         float ang = normalizeAngle(std::atan2(dy, dx) - pa);
-        if (std::fabs(ang) < std::atan2(e.type->getRadius(), dist) && dist < bestDist &&
-            hasLineOfSight(px, py, e.x, e.y)) {
-            best = &e;
-            bestDist = dist;
-        }
+        if (std::fabs(ang) >= std::atan2(e.type->getRadius(), dist))
+            continue;
+        float corrected = std::max(0.05f, dist * std::cos(ang));
+        float invDist = PROJ_SCALE / (corrected * 100.f);
+        float floorH =
+            getTileHeight(static_cast<int>(e.x), static_cast<int>(e.y)) * level._stairSize;
+        float bottom = horizon - (floorH - camHeight) * invDist;
+        float top = horizon - (floorH + e.type->getHeight() - camHeight) * invDist;
+        if (crossY < top || crossY > bottom)
+            continue;
+        if (!hasLineOfSight(cx, cy, e.x, e.y))
+            continue;
+        best = &e;
+        bestDist = dist;
     }
     if (!best)
         return;
@@ -167,10 +191,12 @@ void GameCore::shootEnemies(float damage) {
         setEnemyState(*best, EnemyState::Dead);
         if (best->_deathSd)
             best->_deathSd->play();
-    } else if (best->state == EnemyState::Idle)
-        setEnemyState(*best, EnemyState::Chase);
-    if (best->_hitSd && best->hp > 0)
-        best->_hitSd->play();
+    } else {
+        if (best->state == EnemyState::Idle)
+            setEnemyState(*best, EnemyState::Chase);
+        if (best->_hitSd)
+            best->_hitSd->play();
+    }
 }
 
 // Billboard sprites, clipped column by column with the raycaster depth buffer
@@ -180,19 +206,14 @@ void GameCore::drawEnemies() {
     auto& level = _map->getMap(_choosedLevel);
     sf::RenderWindow& window = _window->getWindow();
     sf::Vector2u winSize = window.getSize();
-    const float HORIZON = static_cast<float>(winSize.y) / 2.f;
+    const float HORIZON = static_cast<float>(winSize.y) / 2.f + _pitch;
     const float PROJ_SCALE = static_cast<float>(winSize.y) * 6.f;
-    const float EYE_OFFSET = 5.f;
     const int numRays = static_cast<int>(_depth.size());
     const float screenW = static_cast<float>(numRays * RAY_COL_WIDTH);
-
-    const float px = _player->getPosX();
-    const float py = _player->getPosY();
+    const float px = _camX;
+    const float py = _camY;
     const float pa = _player->getAngle();
-    float camHeight =
-        getTileHeight(static_cast<int>(_player->getPosX()), static_cast<int>(_player->getPosY())) *
-            level._stairSize +
-        EYE_OFFSET;
+    const float camHeight = computeCamHeight();
     const float halfW = winSize.x * 0.5f;
     std::vector<Item> items;
     for (const auto& e : _enemies) {

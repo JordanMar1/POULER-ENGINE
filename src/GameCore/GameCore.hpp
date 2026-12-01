@@ -52,7 +52,9 @@ class GameCore {
     void run(bool isDebug);
 
   private:
+    sf::Vector2f consumeMouseDelta();
     void tryTeleport();
+    float computeCamHeight() const;
     void checkMenuEvents(bool isDebug);
     void checkOptionsEvents(bool isDebug);
     void checkLevelChoiceEvents(bool isDebug);
@@ -119,6 +121,7 @@ class GameCore {
     static constexpr int RAY_COUNT = 320;
     static constexpr float MAX_DEPTH = 50.0f;
     static constexpr unsigned FLOOR_DIV = 3;
+    float _pitch = 0.f;
     sf::Texture _floorTex;
     std::vector<std::uint8_t> _floorPixels;
     bool _floorActive = false;
