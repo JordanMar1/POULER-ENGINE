@@ -185,48 +185,63 @@ void Menu::pushButton(std::vector<std::string> content, bool isDebug) {
 void Menu::playMusic(int ind) {
     if (ind == 1)
         if (_music.has_value()) {
-            _music.value().setLooping(true);
-            _music.value().play();
+            _music->setLooping(true);
+            _music->play();
             return;
         }
     if (ind == 2) {
         if (_optMusic.has_value()) {
-            _optMusic.value().setLooping(true);
-            _optMusic.value().play();
+            _optMusic->setLooping(true);
+            _optMusic->play();
             return;
         }
     }
     if (ind == 3) {
         if (_lvlMusic.has_value()) {
-            _lvlMusic.value().setLooping(true);
-            _lvlMusic.value().play();
+            _lvlMusic->setLooping(true);
+            _lvlMusic->play();
             return;
         }
     } else {
         if (_wpMusic.has_value()) {
-            _wpMusic.value().setLooping(true);
-            _wpMusic.value().play();
+            _wpMusic->setLooping(true);
+            _wpMusic->play();
             return;
         }
     }
 }
 
-void Menu::stopMusic() {
+void Menu::setMusicVol(int vol) {
     if (_music.has_value()) {
-        _music.value().setLooping(false);
-        _music.value().stop();
+        _music->setVolume(vol);
     }
     if (_lvlMusic.has_value()) {
-        _lvlMusic.value().setLooping(false);
-        _lvlMusic.value().stop();
+        _lvlMusic->setVolume(vol);
     }
     if (_wpMusic.has_value()) {
-        _wpMusic.value().setLooping(false);
-        _wpMusic.value().stop();
+        _wpMusic->setVolume(vol);
     }
     if (_optMusic.has_value()) {
-        _optMusic.value().setLooping(false);
-        _optMusic.value().stop();
+        _optMusic->setVolume(vol);
+    }
+}
+
+void Menu::stopMusic() {
+    if (_music.has_value()) {
+        _music->setLooping(false);
+        _music->stop();
+    }
+    if (_lvlMusic.has_value()) {
+        _lvlMusic->setLooping(false);
+        _lvlMusic->stop();
+    }
+    if (_wpMusic.has_value()) {
+        _wpMusic->setLooping(false);
+        _wpMusic->stop();
+    }
+    if (_optMusic.has_value()) {
+        _optMusic->setLooping(false);
+        _optMusic->stop();
     }
 }
 

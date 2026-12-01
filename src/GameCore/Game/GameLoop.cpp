@@ -450,6 +450,12 @@ void GameCore::setupPlayer() {
     int pos;
 
     _pitch = 0.f; // reset player's angle
+    _player->hp = _player->maxHp;
+    _player->stamina = _player->maxStamina;
+    for (const auto& weapon : _weapons) {
+        weapon->resetAmmo();
+        weapon->resetMag();
+    }
     for (; i < _map->getMap(_choosedLevel)._mapArray.size(); i++) {
         pos = _map->getMap(_choosedLevel)._mapArray[i].find('S');
         if (pos != std::string::npos) {
@@ -463,6 +469,7 @@ void GameCore::setupPlayer() {
 void GameCore::runGame(bool isDebug) {
     _menu->stopMusic();
     _map->getMap(_choosedLevel).playMusic();
+    _map->getMap(_choosedLevel).setMusicVol(_binds.getSettings().getMusicVolume());
     sf::Clock clock;
     spawnEnemies();
     _lean = 0.f;
@@ -472,8 +479,10 @@ void GameCore::runGame(bool isDebug) {
     _window->getWindow().setMouseCursorGrabbed(true);
     sf::Mouse::setPosition({(int)_window->getWindow().getSize().x / 2, (int)_window->getWindow().getSize().y / 2}, _window->getWindow());
     setupPlayer();
+    resetFps();
     while (_window->getWindow().isOpen() && _state == GameState::Playing) {
         float dt = clock.restart().asSeconds();
+        updateFps();
         checkGameEvents(isDebug);
         updatePlayer(dt);
         updateEnemies(dt);
@@ -492,6 +501,7 @@ void GameCore::runGame(bool isDebug) {
         drawEnemies();
         drawWeapon();
         _hud.render(_window->getWindow(), buildHudStats(), dt);
+        _menu->drawFps(_window->getWindow(), _window->getFps(), static_cast<int>(_smoothedFps));
         _window->getWindow().display();
         if (_player->hp <= 0) {
             _player->hp = _player->maxHp;

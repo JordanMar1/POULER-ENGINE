@@ -328,3 +328,22 @@ int Weapon::getMag() const {
 int Weapon::getMaxMag() const {
     return maxMag;
 }
+
+void Weapon::resetAmmo() {
+    ammo = maxAmmo;
+}
+
+void Weapon::resetMag() {
+    mag = maxMag;
+}
+
+void Weapon::setVolume(int vol) {
+    if (shootSound.has_value())
+        shootSound->setVolume(vol);
+    if (checkSound.has_value())
+        checkSound->setVolume(vol);
+    if (reloadSound.has_value())
+        reloadSound->setVolume(vol);
+    if (noAmmoSound.has_value())
+        noAmmoSound->setVolume(vol);
+}

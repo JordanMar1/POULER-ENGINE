@@ -60,6 +60,8 @@ class GameCore {
     void checkLevelChoiceEvents(bool isDebug);
     void checkWeaponChoiceEvents(bool isDebug);
     void runMenu(bool isDebug);
+    void runBinds(bool isDebug, float smoothedFps); // affiche binds OU settings selon la page
+    void applySettings();                           // applique FPS / volumes
     void runOptions(bool isDebug);
     void runLevelChoice(bool isDebug);
     void runWeaponChoice(bool isDebug);
@@ -130,6 +132,14 @@ class GameCore {
     unsigned _floorLw = 1, _floorLh = 1;
     void prepareFloor(sf::Vector2u winSize);
     void presentFloor(sf::RenderWindow& window, sf::Vector2u winSize);
+    sf::Clock _fpsClock;
+    float _smoothedFps = 0.f;
+    bool _fpsFirstFrame = true;
+    void updateFps();
+    void resetFps();
+    void setEnemiesVolume(int vol);
+    int _enemyVolume = _binds.getSettings().getSfxVolume();
+    float _musicVolume = _binds.getSettings().getMusicVolume();
 };
 #ifndef URL
 #define URL

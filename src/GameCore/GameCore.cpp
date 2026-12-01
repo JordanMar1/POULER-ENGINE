@@ -42,6 +42,9 @@ void GameCore::run(bool isDebug) {
     _discord.initDiscord();
     std::string lvlPres = "Level - " + _map->getMap(_choosedLevel)._name;
     _binds.load();
+    _binds.getSettings().load();
+    applySettings();
+    _binds.getSettings().consumeChanged();
     while (_window->getWindow().isOpen() && _state != GameState::Exit) {
         switch (_state) {
         case GameState::Menu:

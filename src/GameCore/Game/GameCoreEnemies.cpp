@@ -25,6 +25,20 @@ void GameCore::loadEnemyType(const std::vector<std::string>& content, bool isDeb
     _enemyTypes.push_back(std::make_unique<Enemy>(content, isDebug));
 }
 
+void GameCore::setEnemiesVolume(int vol) {
+    _enemyVolume = std::clamp(vol, 0, 100);
+    const float v = static_cast<float>(_enemyVolume);
+    for (auto& e : _enemies) {
+        if (e._shootSd)
+            e._shootSd->setVolume(v);
+        if (e._hitSd)
+            e._hitSd->setVolume(v);
+        if (e._deathSd)
+            e._deathSd->setVolume(v);
+    }
+}
+
+
 void GameCore::spawnEnemies() {
     _enemies.clear();
     const auto& map = _map->getMap(_choosedLevel)._mapArray;
@@ -49,6 +63,7 @@ void GameCore::spawnEnemies() {
             }
         }
     }
+    setEnemiesVolume(_enemyVolume);
 }
 
 bool GameCore::hasLineOfSight(float x0, float y0, float x1, float y1) const {
