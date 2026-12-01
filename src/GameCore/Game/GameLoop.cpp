@@ -18,8 +18,12 @@ void GameCore::drawSky(sf::RenderWindow& window, sf::Vector2u winSize, const map
     int width = std::max(1, static_cast<int>(ts.x * FOV / TWO_PI));
     sf::Sprite spr(*e->tex);
     spr.setTextureRect(sf::IntRect({left, 0}, {width, static_cast<int>(ts.y)}));
+    const float maxPitch = winSize.y * 0.4f;
+    const float skyH = winSize.y + 2.f * maxPitch;
+
     spr.setScale({static_cast<float>(winSize.x) / width,
-                  static_cast<float>(winSize.y) / static_cast<float>(ts.y)});
+                  skyH / static_cast<float>(ts.y)});
+    spr.setPosition({0.f, -maxPitch + _pitch});
     window.draw(spr);
 }
 
@@ -104,7 +108,7 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
         float rayDirX = std::cos(rayAngle);
         float rayDirY = std::sin(rayAngle);
         float screenX = static_cast<float>(i * colWidth);
-        const float horizon = HORIZON + (screenX + colWidth * 0.5f - winSize.x * 0.5f) * _rollSlope;
+        const float horizon = HORIZON + _pitch + (screenX + colWidth * 0.5f - winSize.x * 0.5f) * _rollSlope;
         float topDrawn = static_cast<float>(winSize.y);
         float distance = 0.f;
         bool stopped = false;
@@ -320,6 +324,8 @@ void GameCore::checkGameEvents(bool isDebug) {
             _state = GameState::Exit;
             continue;
         }
+        if (event->is<sf::Event::FocusGained>())
+            sf::Mouse::setPosition({(int)_window->getWindow().getSize().x / 2, (int)_window->getWindow().getSize().y / 2}, _window->getWindow());
         Weapon* w = getEquippedWeapon();
         if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
             if (key->code == sf::Keyboard::Key::F3)
@@ -353,20 +359,37 @@ void GameCore::checkGameEvents(bool isDebug) {
     }
 }
 
+sf::Vector2f GameCore::consumeMouseDelta() {
+    sf::RenderWindow& win = _window->getWindow();
+    if (!win.hasFocus())
+        return {0.f, 0.f};
+
+    sf::Vector2i center(static_cast<int>(win.getSize().x / 2),
+                        static_cast<int>(win.getSize().y / 2));
+    sf::Vector2i pos = sf::Mouse::getPosition(win);
+    sf::Vector2f d(static_cast<float>(pos.x - center.x),
+                   static_cast<float>(pos.y - center.y));
+    sf::Mouse::setPosition(center, win);
+    return d;
+}
+
 void GameCore::updatePlayer(float dt) {
     const float walkSpeed = 3.f;
     const float sprintMult = 1.6f;
     const float rotSpeed = 2.5f;
+    const float BASE_SENS = 0.0005f; // to convert sens to radiants
+    sf::Vector2f d = consumeMouseDelta();
     auto down = [&](const char* id) { return sf::Keyboard::isKeyPressed(_binds.getKey(id)); };
     float moveSpeed = walkSpeed * (down("sprint") ? sprintMult : 1.f);
     float angle = _player->getAngle();
     float posX = _player->getPosX();
     float posY = _player->getPosY();
     int playerHeight = getTileHeight(static_cast<int>(posX), static_cast<int>(posY));
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
-        angle -= rotSpeed * dt;
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
-        angle += rotSpeed * dt;
+    angle += d.x * static_cast<float>(_binds.getHSens()) * BASE_SENS;
+    const float pxPerRad = static_cast<float>(_window->getWindow().getSize().x) / FOV;
+    _pitch -= d.y * static_cast<float>(_binds.getVSens()) * BASE_SENS * pxPerRad;
+    const float maxPitch = _window->getWindow().getSize().y * 0.4f;
+    _pitch = std::clamp(_pitch, -maxPitch, maxPitch);
     float dirX = std::cos(angle);
     float dirY = std::sin(angle);
     float newX = posX;
@@ -426,6 +449,7 @@ void GameCore::setupPlayer() {
     int i = 0;
     int pos;
 
+    _pitch = 0.f; // reset player's angle
     for (; i < _map->getMap(_choosedLevel)._mapArray.size(); i++) {
         pos = _map->getMap(_choosedLevel)._mapArray[i].find('S');
         if (pos != std::string::npos) {
@@ -444,6 +468,9 @@ void GameCore::runGame(bool isDebug) {
     _lean = 0.f;
     _leanOffset = 0.f;
     _rollSlope = 0.f;
+    _window->getWindow().setMouseCursorVisible(false);
+    _window->getWindow().setMouseCursorGrabbed(true);
+    sf::Mouse::setPosition({(int)_window->getWindow().getSize().x / 2, (int)_window->getWindow().getSize().y / 2}, _window->getWindow());
     setupPlayer();
     while (_window->getWindow().isOpen() && _state == GameState::Playing) {
         float dt = clock.restart().asSeconds();
@@ -459,6 +486,7 @@ void GameCore::runGame(bool isDebug) {
                 shootEnemies(w->getDamage());
             w->update(dt);
         }
+
         _window->getWindow().clear();
         drawRaycast();
         drawEnemies();
@@ -471,4 +499,6 @@ void GameCore::runGame(bool isDebug) {
         }
     }
     _map->getMap(_choosedLevel).stopMusic();
+    _window->getWindow().setMouseCursorVisible(true);
+    _window->getWindow().setMouseCursorGrabbed(false);
 }
