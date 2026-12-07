@@ -68,7 +68,7 @@ class GameCore {
     void runGame(bool isDebug);
     void loadEnemyType(const std::vector<std::string>& content, bool isDebug);
     void spawnEnemies();
-    void playCredits();
+    void playVideo(std::string path);
     void updateEnemies(float dt);
     void shootEnemies(float damage);
     void drawEnemies();

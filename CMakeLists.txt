@@ -103,7 +103,7 @@ add_executable(poulerEngine
     src/Enemy/Enemy.cpp
     src/InterfaceItems/InterfaceItems.cpp
     src/Credits/Credits.cpp
-    src/GameCore/PlayCredits/PlayCredits.cpp
+    src/GameCore/PlayVideo/PlayVideo.cpp
     src/GameCore/openURL/openURL.cpp
     src/GameCore/FPS/fps.cpp
     src/Settings/Settings.cpp

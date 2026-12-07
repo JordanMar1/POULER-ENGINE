@@ -2,10 +2,10 @@
 #include "../GameCore.hpp"
 #include <SFML/Window/Keyboard.hpp>
 
-void GameCore::playCredits() {
+void GameCore::playVideo(std::string path) {
     auto& win = _window->getWindow();
     try {
-        VideoPlayer video(_creditsPath);
+        VideoPlayer video(path);
         sf::Sprite sprite(video.texture());
         const sf::Vector2f winSize(win.getSize());
         const sf::Vector2f vidSize(video.size());
