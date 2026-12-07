@@ -20,6 +20,9 @@ class Weapon {
     int getIconWidth() const;
     int getIconHeight() const;
     const std::string& getName() const;
+    void resetAmmo();
+    void resetMag();
+    void setVolume(int vol);
     int getAmmo() const;
     int getMaxAmmo() const;
     int getMag() const;

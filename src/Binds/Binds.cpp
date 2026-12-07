@@ -1,6 +1,7 @@
 #include "Binds.hpp"
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/RenderWindow.hpp>
+#include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/Text.hpp>
 #include <fstream>
 #include <sstream>
@@ -93,6 +94,43 @@ std::string mouseWheelToString(sf::Mouse::Wheel wheel) {
 
 Binds::Binds() {
     load();
+    syncSettings();
+}
+
+Set Binds::getPage() {
+    return _page;
+}
+void Binds::setPage(Set nPage) {
+    _page = nPage;
+}
+
+sf::FloatRect Binds::pageButtonRect(const sf::RenderWindow& win) const {
+    const float w = 220.f;
+    const float h = 50.f;
+    const float margin = 30.f;
+    sf::Vector2f size = win.getView().getSize();
+    return sf::FloatRect({size.x - w - margin, margin}, {w, h});
+}
+
+void Binds::drawPageButton(sf::RenderWindow& win, const sf::Font& font, sf::Color color,
+                           sf::Color sColor) const {
+    sf::FloatRect r = pageButtonRect(win);
+    sf::Vector2f mouse = win.mapPixelToCoords(sf::Mouse::getPosition(win));
+    bool hover = r.contains(mouse);
+
+    sf::RectangleShape box(r.size);
+    box.setPosition(r.position);
+    box.setFillColor(sf::Color(30, 30, 30, 200));
+    box.setOutlineColor(hover ? sColor : color);
+    box.setOutlineThickness(2.f);
+    win.draw(box);
+
+    sf::Text text(font, _page == Set::binds ? "Reglages >" : "< Touches", 20);
+    text.setFillColor(hover ? sColor : color);
+    sf::FloatRect b = text.getLocalBounds();
+    text.setOrigin({b.position.x + b.size.x / 2.f, b.position.y + b.size.y / 2.f});
+    text.setPosition({r.position.x + r.size.x / 2.f, r.position.y + r.size.y / 2.f});
+    win.draw(text);
 }
 
 std::string Binds::valueToDisplayString(const BindValue& v) {
@@ -103,8 +141,14 @@ std::string Binds::valueToDisplayString(const BindValue& v) {
     return mouseWheelToString(std::get<sf::Mouse::Wheel>(v));
 }
 
-void Binds::displayBinds(sf::RenderWindow& win, sf::Font font, sf::Color color, sf::Color ol,
+void Binds::displayBinds(sf::RenderWindow& win, const sf::Font& font, sf::Color color, sf::Color ol,
                          float osize, sf::Color sColor, sf::Color sOl, float sOsize) {
+    drawPageButton(win, font, color, sColor);
+    if (_page == Set::settings) {
+        _settings.display(win, font, color, ol, osize, sColor, sOl, sOsize);
+        return;
+    }
+
     const float startX = 50.f;
     const float startY = 50.f;
     const float lineSpacing = 30.f;
@@ -133,7 +177,31 @@ void Binds::displayBinds(sf::RenderWindow& win, sf::Font font, sf::Color color, 
     win.draw(help);
 }
 
-void Binds::handleEvent(const sf::Event& event, Discord discord) {
+void Binds::handleEvent(const sf::Event& event, Discord& discord, sf::RenderWindow& win) {
+    if (!isRebinding()) {
+        if (const auto* btn = event.getIf<sf::Event::MouseButtonPressed>()) {
+            if (btn->button == sf::Mouse::Button::Left &&
+                pageButtonRect(win).contains(win.mapPixelToCoords(btn->position))) {
+                _page = (_page == Set::binds) ? Set::settings : Set::binds;
+                return;
+            }
+        }
+    }
+    if (_page == Set::settings) {
+        _settings.handleEvent(event, win);
+        syncSettings();
+        return;
+    }
+    handleBindsEvent(event, discord);
+}
+
+void Binds::handleEvent(const sf::Event& event, Discord& discord) {
+    if (_page == Set::settings)
+        return;
+    handleBindsEvent(event, discord);
+}
+
+void Binds::handleBindsEvent(const sf::Event& event, Discord& discord) {
     if (_rebindIndex.has_value()) {
         BindEntry& entry = _entries[*_rebindIndex];
         std::string action = "Rebinding: " + entry.label;

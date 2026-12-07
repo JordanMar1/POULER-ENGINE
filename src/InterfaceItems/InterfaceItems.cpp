@@ -92,7 +92,7 @@ void InterfaceItems::load(const std::vector<std::vector<std::string>>& content, 
                 else {
                     j -= 1;
                     continue;
-                } // clé inconnue : on décale d'un seul
+                }
             } catch (const std::exception&) {
                 std::cerr << "[UI] invalid value '" << v << "' for '" << k << "'\n";
             }
@@ -145,7 +145,6 @@ void InterfaceItems::renderText(sf::RenderWindow& w, Item& it, const std::string
     drawText(w, *f, str, 20, getGradientColor(it.def, ratio), it.def.x, it.def.y);
 }
 
-// x,y = centre de l'image complète ; l'image se "vide" par le haut
 void InterfaceItems::renderImage(sf::RenderWindow& w, Item& it, float ratio, float dt) {
     if (!it.sprite || !it.texture)
         return;
@@ -164,7 +163,6 @@ void InterfaceItems::renderImage(sf::RenderWindow& w, Item& it, float ratio, flo
         scale = heartbeatScale(it.beat_timer, ratio);
     }
     it.sprite->setScale({scale, scale});
-    // origine = centre de l'image complète (en coordonnées locales du rect croppé)
     it.sprite->setOrigin({sz.x / 2.f, sz.y / 2.f - cropTop});
     it.sprite->setPosition({it.def.x, it.def.y});
     w.draw(*it.sprite);
@@ -213,7 +211,6 @@ void InterfaceItems::render(sf::RenderWindow& window, const HudStats& s, float d
     }
 }
 
-// HUD par défaut si aucun interface_item n'est défini dans le fichier de jeu
 void InterfaceItems::drawFallback(sf::RenderWindow& w, const HudStats& s) {
     if (!fallback())
         return;

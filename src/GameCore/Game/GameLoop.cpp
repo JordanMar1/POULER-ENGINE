@@ -1,5 +1,7 @@
 #include "../GameCore.hpp"
 #include <string>
+#include <SFML/Graphics/RenderStates.hpp>
+#include <SFML/Graphics/VertexArray.hpp>
 void GameCore::drawSky(sf::RenderWindow& window, sf::Vector2u winSize, const mapContent& lvl,
                        float playerAngle, float startAngle) {
     const TexEntry* e = lvl.findSkybox(static_cast<int>(_player->getPosY()));
@@ -21,8 +23,7 @@ void GameCore::drawSky(sf::RenderWindow& window, sf::Vector2u winSize, const map
     const float maxPitch = winSize.y * 0.4f;
     const float skyH = winSize.y + 2.f * maxPitch;
 
-    spr.setScale({static_cast<float>(winSize.x) / width,
-                  skyH / static_cast<float>(ts.y)});
+    spr.setScale({static_cast<float>(winSize.x) / width, skyH / static_cast<float>(ts.y)});
     spr.setPosition({0.f, -maxPitch + _pitch});
     window.draw(spr);
 }
@@ -78,7 +79,7 @@ int GameCore::getTileHeight(int mapX, int mapY) const {
     if (mapY < 0 || mapY >= static_cast<int>(map.size()) || mapX < 0 ||
         mapX >= static_cast<int>(map[mapY].size()))
         return 99;
-    if (isWallChar(map[mapY][mapX]))
+    if (isSolidAt(mapX, mapY))
         return 99;
     if (mapY < static_cast<int>(heatmap.size()) && mapX < static_cast<int>(heatmap[mapY].size())) {
         return heatmap[mapY][mapX];
@@ -108,8 +109,10 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
         float rayDirX = std::cos(rayAngle);
         float rayDirY = std::sin(rayAngle);
         float screenX = static_cast<float>(i * colWidth);
-        const float horizon = HORIZON + _pitch + (screenX + colWidth * 0.5f - winSize.x * 0.5f) * _rollSlope;
+        const float horizon =
+            HORIZON + _pitch + (screenX + colWidth * 0.5f - winSize.x * 0.5f) * _rollSlope;
         float topDrawn = static_cast<float>(winSize.y);
+        float minY = 0.f;
         float distance = 0.f;
         bool stopped = false;
         while (!stopped && distance < MAX_DEPTH) {
@@ -121,25 +124,129 @@ void GameCore::computeColumnRange(int startCol, int endCol, int colWidth, float 
             int mapY = static_cast<int>(sampleY);
             float correctedDist = std::max(0.05f, distance * cosCorrection);
             float invDist = projScale / (correctedDist * 100.f);
-            bool isWall =
-                (sampleX < 0.f || sampleY < 0.f || mapY >= mapH || mapX < 0 ||
-                 mapX >= static_cast<int>(map[mapY].size()) || isWallChar(map[mapY][mapX]));
+            bool isWall = (sampleX < 0.f || sampleY < 0.f || mapY >= mapH || mapX < 0 ||
+                           mapX >= static_cast<int>(map[mapY].size()) || isSolidAt(mapX, mapY));
             float worldH = isWall ? 99.f : getTileHeight(mapX, mapY) * stairSize;
             float y = horizon - (worldH - camHeight) * invDist;
-            if (isWall) {
-                _depth[i] = distance;
-                float wallBaseY = horizon - (0.f - camHeight) * invDist;
+            bool lintel = false;
+            float lintelLimit = 0.f;
+            if (!isWall) {
+                const int pmx = static_cast<int>(std::floor(playerX + rayDirX * prevDistance));
+                const int pmy = static_cast<int>(std::floor(playerY + rayDirY * prevDistance));
+                if (pmx != mapX || pmy != mapY) {
+                    auto wi = _wallInst.find(tileKey(mapX, mapY));
+                    if (wi != _wallInst.end() && wi->second.type && wi->second.type->isDoor() &&
+                        wi->second.state == WallState::Open && wi->second.type->getHeight() > 0.f) {
+                        lintel = true;
+                        lintelLimit = wi->second.type->getHeight();
+                    }
+                }
+            }
+            if (isWall || lintel) {
+                if (isWall)
+                    _depth[i] = distance;
+                const float yWallTop = isWall ? y : horizon - (99.f - camHeight) * invDist;
+                float wallBaseY = horizon - ((lintel ? lintelLimit : 0.f) - camHeight) * invDist;
                 if (wallBaseY > topDrawn)
                     wallBaseY = topDrawn;
-                float wallTopY = std::max(0.f, y);
+                float wallTopY = std::max(minY, yWallTop);
                 if (wallBaseY > wallTopY) {
                     int shade =
                         static_cast<int>(255 - std::min(255.f, distance / MAX_DEPTH * 255.f));
-                    out.push_back(
-                        {screenX, wallTopY, wallBaseY - wallTopY, sf::Color(shade, shade, shade)});
+                    const sf::Color col(shade, shade, shade);
+                    WallFrame f, ov;
+                    float ovZ = 0.f;
+                    const Wall* wt = wallFrameAt(mapX, mapY, f, ov, ovZ);
+                    if (!wt || !f.tex) {
+                        out.push_back({screenX, wallTopY, wallBaseY - wallTopY, col});
+                    } else {
+                        float hitU = 0.f;
+                        const int prevMapX =
+                            static_cast<int>(std::floor(playerX + rayDirX * prevDistance));
+                        if (prevMapX != mapX && std::fabs(rayDirX) > 1e-6f) {
+                            float bx = rayDirX > 0.f ? static_cast<float>(mapX) : mapX + 1.f;
+                            float hy = playerY + rayDirY * ((bx - playerX) / rayDirX);
+                            hitU = hy - std::floor(hy);
+                            if (rayDirX > 0.f)
+                                hitU = 1.f - hitU;
+                        } else if (std::fabs(rayDirY) > 1e-6f) {
+                            float by = rayDirY > 0.f ? static_cast<float>(mapY) : mapY + 1.f;
+                            float hx = playerX + rayDirX * ((by - playerY) / rayDirY);
+                            hitU = hx - std::floor(hx);
+                            if (rayDirY < 0.f)
+                                hitU = 1.f - hitU;
+                        }
+                        const float tileUnits =
+                            100.f * static_cast<float>(RAY_COUNT * colWidth) / (FOV * projScale);
+                        const float zLow =
+                            std::max(0.f, camHeight + (horizon - wallBaseY) / invDist);
+                        const float zHigh = camHeight + (horizon - wallTopY) / invDist;
+                        auto emitRange = [&](const WallFrame& fr, bool overlay, float za, float zb,
+                                             float zOrigin, float H) {
+                            if (!fr.tex || fr.rect.size.x <= 0 || fr.rect.size.y <= 0 || zb <= za)
+                                return;
+                            const int rw = fr.rect.size.x, rh = fr.rect.size.y;
+                            const float texU = static_cast<float>(
+                                fr.rect.position.x +
+                                std::clamp(static_cast<int>(hitU * rw), 0, rw - 1));
+                            float z = za;
+                            for (int guard = 0; z < zb - 0.001f && guard < 64; guard++) {
+                                const float k = std::floor((z - zOrigin) / H);
+                                float zNext = std::min(zb, zOrigin + (k + 1.f) * H);
+                                if (zNext <= z)
+                                    zNext = zb;
+                                const float yBottom = horizon - (z - camHeight) * invDist;
+                                const float yTop = horizon - (zNext - camHeight) * invDist;
+                                RaySlice s;
+                                s.x = screenX;
+                                s.yTop = yTop;
+                                s.height = yBottom - yTop;
+                                s.color = col;
+                                s.tex = fr.tex;
+                                s.overlay = overlay;
+                                s.u = texU;
+                                s.v0 =
+                                    fr.rect.position.y + (1.f - (zNext - zOrigin - k * H) / H) * rh;
+                                s.v1 = fr.rect.position.y + (1.f - (z - zOrigin - k * H) / H) * rh;
+                                out.push_back(s);
+                                z = zNext;
+                            }
+                        };
+                        auto repeatHeight = [&](const Wall* w, const WallFrame& fr) {
+                            return w->getTexWorldHeight() > 0.f
+                                       ? w->getTexWorldHeight()
+                                       : tileUnits * static_cast<float>(fr.rect.size.y) /
+                                             static_cast<float>(fr.rect.size.x);
+                        };
+                        const float limit = wt->getHeight() > 0.f ? wt->getHeight() : zHigh;
+                        emitRange(f, false, zLow, std::min(zHigh, limit), 0.f, repeatHeight(wt, f));
+                        if (zHigh > limit) {
+                            const Wall* fw = findWallType('W');
+                            if (fw && fw != wt) {
+                                const WallFrame ff = fw->baseFrame();
+                                if (ff.tex)
+                                    emitRange(ff, false, std::max(zLow, limit), zHigh, 0.f,
+                                              repeatHeight(fw, ff));
+                            }
+                        }
+                        if (ov.tex) {
+                            const float Ho = tileUnits * static_cast<float>(ov.rect.size.y) /
+                                             static_cast<float>(ov.rect.size.x);
+                            const float zc = ovZ - Ho * 0.5f;
+                            emitRange(ov, true, std::max(zLow, zc),
+                                      std::min(std::min(zHigh, limit), zc + Ho), zc, Ho);
+                        }
+                    }
                 }
-                stopped = true;
-            } else if (y < topDrawn) {
+                if (isWall)
+                    stopped = true;
+                else
+                    minY = std::max(minY, horizon - (lintelLimit - camHeight) * invDist);
+            }
+            if (!isWall) {
+                y = std::max(y, minY);
+            }
+            if (!isWall && y < topDrawn) {
                 if (y < 0.f)
                     y = 0.f;
                 const float hd = camHeight - worldH;
@@ -258,28 +365,48 @@ void GameCore::drawRaycast() {
         th.join();
     if (_floorActive)
         presentFloor(window, winSize);
-    size_t total = 0;
-    for (const auto& b : _buffers)
-        total += b.size();
-    sf::VertexArray quads(sf::PrimitiveType::Triangles, total * 6);
-    size_t idx = 0;
+    sf::VertexArray quads(sf::PrimitiveType::Triangles);
+    std::vector<std::pair<const sf::Texture*, sf::VertexArray>> textured, overlays;
     const float w = static_cast<float>(RAY_COL_WIDTH);
+    auto emit = [&](sf::VertexArray& va, const RaySlice& s) {
+        const float x0 = s.x, x1 = s.x + w;
+        const float y0 = s.yTop, y1 = s.yTop + s.height;
+        const float u0 = s.u, u1 = s.u + 1.f;
+        sf::Vertex a{{x0, y0}, s.color, {u0, s.v0}};
+        sf::Vertex b{{x1, y0}, s.color, {u1, s.v0}};
+        sf::Vertex c{{x1, y1}, s.color, {u1, s.v1}};
+        sf::Vertex d{{x0, y1}, s.color, {u0, s.v1}};
+        va.append(a);
+        va.append(b);
+        va.append(c);
+        va.append(c);
+        va.append(d);
+        va.append(a);
+    };
     for (const auto& buf : _buffers) {
         for (const auto& s : buf) {
-            const float x0 = s.x, x1 = s.x + w;
-            const float y0 = s.yTop, y1 = s.yTop + s.height;
-            quads[idx + 0].position = sf::Vector2f(x0, y0);
-            quads[idx + 1].position = sf::Vector2f(x1, y0);
-            quads[idx + 2].position = sf::Vector2f(x1, y1);
-            quads[idx + 3].position = sf::Vector2f(x1, y1);
-            quads[idx + 4].position = sf::Vector2f(x0, y1);
-            quads[idx + 5].position = sf::Vector2f(x0, y0);
-            for (int k = 0; k < 6; k++)
-                quads[idx + k].color = s.color;
-            idx += 6;
+            if (!s.tex) {
+                emit(quads, s);
+                continue;
+            }
+            auto& list = s.overlay ? overlays : textured;
+            auto it = std::find_if(list.begin(), list.end(),
+                                   [&](const auto& p) { return p.first == s.tex; });
+            if (it == list.end()) {
+                list.emplace_back(s.tex, sf::VertexArray(sf::PrimitiveType::Triangles));
+                it = list.end() - 1;
+            }
+            emit(it->second, s);
         }
     }
     window.draw(quads);
+    for (auto* list : {&textured, &overlays}) {
+        for (auto& [tex, va] : *list) {
+            sf::RenderStates states;
+            states.texture = tex;
+            window.draw(va, states);
+        }
+    }
 }
 
 float GameCore::computeLeanOffset(float px, float py, float angle, float want) const {
@@ -305,7 +432,7 @@ float GameCore::computeLeanOffset(float px, float py, float angle, float want) c
 }
 
 bool GameCore::isWalkable(float x, float y) {
-    return !isWallChar(_map.get()->getMap(_choosedLevel)._mapArray[y][x]);
+    return !isSolidAt(static_cast<int>(x), static_cast<int>(y));
 }
 void GameCore::switchWeapon(int dir) {
     int n = (int)_selectedWeapons.size();
@@ -325,7 +452,9 @@ void GameCore::checkGameEvents(bool isDebug) {
             continue;
         }
         if (event->is<sf::Event::FocusGained>())
-            sf::Mouse::setPosition({(int)_window->getWindow().getSize().x / 2, (int)_window->getWindow().getSize().y / 2}, _window->getWindow());
+            sf::Mouse::setPosition({(int)_window->getWindow().getSize().x / 2,
+                                    (int)_window->getWindow().getSize().y / 2},
+                                   _window->getWindow());
         Weapon* w = getEquippedWeapon();
         if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
             if (key->code == sf::Keyboard::Key::F3)
@@ -346,6 +475,8 @@ void GameCore::checkGameEvents(bool isDebug) {
                 switchWeapon(+1);
             if (key->code == _binds.getKey("prevWeapon"))
                 switchWeapon(-1);
+            if (key->code == _binds.getKey("use"))
+                useWall();
         }
 
         if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>()) {
@@ -367,8 +498,7 @@ sf::Vector2f GameCore::consumeMouseDelta() {
     sf::Vector2i center(static_cast<int>(win.getSize().x / 2),
                         static_cast<int>(win.getSize().y / 2));
     sf::Vector2i pos = sf::Mouse::getPosition(win);
-    sf::Vector2f d(static_cast<float>(pos.x - center.x),
-                   static_cast<float>(pos.y - center.y));
+    sf::Vector2f d(static_cast<float>(pos.x - center.x), static_cast<float>(pos.y - center.y));
     sf::Mouse::setPosition(center, win);
     return d;
 }
@@ -377,7 +507,7 @@ void GameCore::updatePlayer(float dt) {
     const float walkSpeed = 3.f;
     const float sprintMult = 1.6f;
     const float rotSpeed = 2.5f;
-    const float BASE_SENS = 0.0005f; // to convert sens to radiants
+    const float BASE_SENS = 0.0005f; // sensitivity in radiants
     sf::Vector2f d = consumeMouseDelta();
     auto down = [&](const char* id) { return sf::Keyboard::isKeyPressed(_binds.getKey(id)); };
     float moveSpeed = walkSpeed * (down("sprint") ? sprintMult : 1.f);
@@ -449,7 +579,13 @@ void GameCore::setupPlayer() {
     int i = 0;
     int pos;
 
-    _pitch = 0.f; // reset player's angle
+    _pitch = 0.f;
+    _player->hp = _player->maxHp;
+    _player->stamina = _player->maxStamina;
+    for (const auto& weapon : _weapons) {
+        weapon->resetAmmo();
+        weapon->resetMag();
+    }
     for (; i < _map->getMap(_choosedLevel)._mapArray.size(); i++) {
         pos = _map->getMap(_choosedLevel)._mapArray[i].find('S');
         if (pos != std::string::npos) {
@@ -463,27 +599,36 @@ void GameCore::setupPlayer() {
 void GameCore::runGame(bool isDebug) {
     _menu->stopMusic();
     _map->getMap(_choosedLevel).playMusic();
+    _map->getMap(_choosedLevel).setMusicVol(_binds.getSettings().getMusicVolume());
     sf::Clock clock;
     spawnEnemies();
+    spawnWalls();
     _lean = 0.f;
     _leanOffset = 0.f;
     _rollSlope = 0.f;
     _window->getWindow().setMouseCursorVisible(false);
     _window->getWindow().setMouseCursorGrabbed(true);
-    sf::Mouse::setPosition({(int)_window->getWindow().getSize().x / 2, (int)_window->getWindow().getSize().y / 2}, _window->getWindow());
+    sf::Mouse::setPosition(
+        {(int)_window->getWindow().getSize().x / 2, (int)_window->getWindow().getSize().y / 2},
+        _window->getWindow());
     setupPlayer();
+    resetFps();
     while (_window->getWindow().isOpen() && _state == GameState::Playing) {
         float dt = clock.restart().asSeconds();
+        updateFps();
         checkGameEvents(isDebug);
         updatePlayer(dt);
         updateEnemies(dt);
+        updateWalls(dt);
         if (Weapon* w = getEquippedWeapon()) {
             int ammoBefore = w->getAmmo();
             if (sf::Keyboard::isKeyPressed(_binds.getKey("shoot")) ||
                 sf::Mouse::isButtonPressed(_binds.getMouseButton("shootMouse")))
                 w->shoot();
-            if (w->getAmmo() < ammoBefore)
-                shootEnemies(w->getDamage());
+            if (w->getAmmo() < ammoBefore) {
+                float enemyDist = shootEnemies(w->getDamage());
+                shootWalls(w->getDamage(), enemyDist);
+            }
             w->update(dt);
         }
 
@@ -492,6 +637,7 @@ void GameCore::runGame(bool isDebug) {
         drawEnemies();
         drawWeapon();
         _hud.render(_window->getWindow(), buildHudStats(), dt);
+        _menu->drawFps(_window->getWindow(), _window->getFps(), static_cast<int>(_smoothedFps));
         _window->getWindow().display();
         if (_player->hp <= 0) {
             _player->hp = _player->maxHp;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Window/Window.hpp"
+#include "../Wall/Wall.hpp"
 #include "../Menu/Menu.hpp"
 #include "../Map/map.hpp"
 #include "../Weapons/Weapon.hpp"
@@ -18,6 +19,8 @@
 #include <cmath>
 #include <algorithm>
 #include <thread>
+#include <unordered_map>
+#include <SFML/Graphics/Texture.hpp>
 
 namespace {
 constexpr int RAY_COL_WIDTH = 2;
@@ -28,6 +31,21 @@ struct RaySlice {
     float yTop = 0.f;
     float height = 0.f;
     sf::Color color = sf::Color::Black;
+    const sf::Texture* tex = nullptr;
+    float u = 0.f;
+    float v0 = 0.f;
+    float v1 = 0.f;
+    bool overlay = false;
+};
+
+enum class WallState { Closed, Opening, Open, Closing, Hit, Breaking, Destroyed };
+
+struct WallInstance {
+    Wall* type = nullptr;
+    int hp = 0;
+    WallState state = WallState::Closed;
+    float timer = 0.f;
+    float hitZ = 0.f;
 };
 
 struct Item {
@@ -60,6 +78,8 @@ class GameCore {
     void checkLevelChoiceEvents(bool isDebug);
     void checkWeaponChoiceEvents(bool isDebug);
     void runMenu(bool isDebug);
+    void runBinds(bool isDebug, float smoothedFps);
+    void applySettings();
     void runOptions(bool isDebug);
     void runLevelChoice(bool isDebug);
     void runWeaponChoice(bool isDebug);
@@ -68,7 +88,22 @@ class GameCore {
     void spawnEnemies();
     void playCredits();
     void updateEnemies(float dt);
-    void shootEnemies(float damage);
+    float shootEnemies(float damage);
+    void loadWallType(const std::vector<std::string>& content, bool isDebug);
+    Wall* findWallType(char c) const;
+    Wall* findDefaultWallType() const;
+    bool isSolidAt(int x, int y) const;
+    const Wall* wallFrameAt(int x, int y, WallFrame& base, WallFrame& overlay,
+                            float& overlayZ) const;
+    void spawnWalls();
+    void updateWalls(float dt);
+    void useWall();
+    void shootWalls(float damage, float enemyDist);
+    bool castToSolid(float maxDist, int& tx, int& ty, float& dist) const;
+    void setWallsVolume(int vol);
+    static int tileKey(int x, int y) {
+        return (y << 16) | x;
+    }
     void drawEnemies();
     bool hasLineOfSight(float x0, float y0, float x1, float y1) const;
     void drawRaycast();
@@ -130,6 +165,17 @@ class GameCore {
     unsigned _floorLw = 1, _floorLh = 1;
     void prepareFloor(sf::Vector2u winSize);
     void presentFloor(sf::RenderWindow& window, sf::Vector2u winSize);
+    sf::Clock _fpsClock;
+    float _smoothedFps = 0.f;
+    bool _fpsFirstFrame = true;
+    void updateFps();
+    void resetFps();
+    void setEnemiesVolume(int vol);
+    int _enemyVolume = _binds.getSettings().getSfxVolume();
+    float _musicVolume = _binds.getSettings().getMusicVolume();
+    std::vector<std::unique_ptr<Wall>> _wallTypes;
+    std::unordered_map<int, WallInstance> _wallInst;
+    bool findTargetDoor(float maxDist, int& tx, int& ty) const;
 };
 #ifndef URL
 #define URL

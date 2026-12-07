@@ -25,6 +25,20 @@ void GameCore::loadEnemyType(const std::vector<std::string>& content, bool isDeb
     _enemyTypes.push_back(std::make_unique<Enemy>(content, isDebug));
 }
 
+void GameCore::setEnemiesVolume(int vol) {
+    _enemyVolume = std::clamp(vol, 0, 100);
+    setWallsVolume(_enemyVolume);
+    const float v = static_cast<float>(_enemyVolume);
+    for (auto& e : _enemies) {
+        if (e._shootSd)
+            e._shootSd->setVolume(v);
+        if (e._hitSd)
+            e._hitSd->setVolume(v);
+        if (e._deathSd)
+            e._deathSd->setVolume(v);
+    }
+}
+
 void GameCore::spawnEnemies() {
     _enemies.clear();
     const auto& map = _map->getMap(_choosedLevel)._mapArray;
@@ -49,6 +63,7 @@ void GameCore::spawnEnemies() {
             }
         }
     }
+    setEnemiesVolume(_enemyVolume);
 }
 
 bool GameCore::hasLineOfSight(float x0, float y0, float x1, float y1) const {
@@ -60,7 +75,7 @@ bool GameCore::hasLineOfSight(float x0, float y0, float x1, float y1) const {
         int mx = static_cast<int>(x0 + dx * i / steps);
         int my = static_cast<int>(y0 + dy * i / steps);
         if (my < 0 || my >= static_cast<int>(map.size()) || mx < 0 ||
-            mx >= static_cast<int>(map[my].size()) || isWallChar(map[my][mx]))
+            mx >= static_cast<int>(map[my].size()) || isSolidAt(mx, my))
             return false;
     }
     return true;
@@ -142,13 +157,13 @@ void GameCore::updateEnemies(float dt) {
 float GameCore::computeCamHeight() const {
     const auto& level = _map->getMap(_choosedLevel);
     const float eyeOffset = level._stairSize * level._maxStepUp + 1.f;
-    int h = getTileHeight(static_cast<int>(_player->getPosX()),
-                          static_cast<int>(_player->getPosY()));
+    int h =
+        getTileHeight(static_cast<int>(_player->getPosX()), static_cast<int>(_player->getPosY()));
     return h * level._stairSize + eyeOffset;
 }
 
 // Called when the player fired: nearest enemy in the crosshair takes damage
-void GameCore::shootEnemies(float damage) {
+float GameCore::shootEnemies(float damage) {
     auto& level = _map->getMap(_choosedLevel);
     const sf::Vector2u winSize = _window->getWindow().getSize();
     const float pa = _player->getAngle();
@@ -184,7 +199,7 @@ void GameCore::shootEnemies(float damage) {
         bestDist = dist;
     }
     if (!best)
-        return;
+        return -1.f;
     best->hp -= static_cast<int>(damage);
     best->hitFlash = 0.15f;
     if (best->hp <= 0) {
@@ -197,6 +212,7 @@ void GameCore::shootEnemies(float damage) {
         if (best->_hitSd)
             best->_hitSd->play();
     }
+    return bestDist;
 }
 
 // Billboard sprites, clipped column by column with the raycaster depth buffer
@@ -275,11 +291,12 @@ void GameCore::drawEnemies() {
             sf::Vertex b{{x1, colTop}, col, {u1, v0}};
             sf::Vertex d{{x1, colBottom}, col, {u1, v1}};
             sf::Vertex e{{x0, colBottom}, col, {u0, v1}};
+            sf::Vertex vBottomLeft{{x0, colBottom}, col, {u0, v1}};
             va.append(a);
             va.append(b);
             va.append(d);
             va.append(d);
-            va.append(e);
+            va.append(vBottomLeft);
             va.append(a);
         }
         if (va.getVertexCount() == 0)

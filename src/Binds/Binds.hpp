@@ -1,11 +1,12 @@
 #pragma once
+#include "../Discord/Discord.hpp"
+#include "../Settings/Settings.hpp"
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
-#include <variant>
-#include <string>
-#include <vector>
 #include <optional>
-#include "../Discord/Discord.hpp"
+#include <string>
+#include <variant>
+#include <vector>
 
 using BindValue = std::variant<sf::Keyboard::Key, sf::Mouse::Button, sf::Mouse::Wheel>;
 
@@ -15,13 +16,18 @@ struct BindEntry {
     BindValue value;
 };
 
+enum Set { binds, settings };
+
 class Binds {
   public:
     Binds();
-
-    void displayBinds(sf::RenderWindow& win, sf::Font font, sf::Color color, sf::Color ol,
+    Set getPage();
+    void setPage(Set nPage);
+    void displayBinds(sf::RenderWindow& win, const sf::Font& font, sf::Color color, sf::Color ol,
                       float osize, sf::Color sColor, sf::Color sOl, float sOsize);
-    void handleEvent(const sf::Event& event, Discord discord);
+    void handleEvent(const sf::Event& event, Discord& discord); // binds only
+    void handleEvent(const sf::Event& event, Discord& discord,
+                     sf::RenderWindow& win); // manages settings
     bool isRebinding() const {
         return _rebindIndex.has_value();
     }
@@ -30,11 +36,28 @@ class Binds {
     sf::Keyboard::Key getKey(const std::string& id) const;
     sf::Mouse::Button getMouseButton(const std::string& id) const;
     sf::Mouse::Wheel getMouseWheel(const std::string& id) const;
+
+    Settings& getSettings() {
+        return _settings;
+    }
+    float getVSens() const {
+        return _settings.getSensY();
+    }
+    float getHSens() const {
+        return _settings.getSensX();
+    }
+
     int fps = 60;
     unsigned int windowWidth = 1920;
     unsigned int windowHeight = 1080;
 
   private:
+    Settings _settings;
+    void syncSettings() {
+        fps = _settings.getFpsLimit();
+    }
+
+    void handleBindsEvent(const sf::Event& event, Discord& discord);
     std::optional<size_t> _rebindIndex;
     size_t _selected = 0;
     size_t findEntry(const std::string& id) const;
@@ -55,9 +78,13 @@ class Binds {
         {"Tirer (souris)", "shootMouse", sf::Mouse::Button::Left},
         {"Verifier munitions", "checkAmmo", sf::Keyboard::Key::R},
         {"Recharger", "reload", sf::Keyboard::Key::T},
-        {"Arme suivante", "nextWeapon", sf::Keyboard::Key::E},
-        {"Arme precedente", "prevWeapon", sf::Keyboard::Key::A},
+        {"Arme suivante", "nextWeapon", sf::Keyboard::Key::Y},
+        {"Arme precedente", "prevWeapon", sf::Keyboard::Key::U},
+        {"Utiliser", "use", sf::Keyboard::Key::F},
         {"Changement rapide", "fastWeapon", sf::Mouse::Wheel::Vertical},
     };
-    ;
+    Set _page = Set::binds;
+    sf::FloatRect pageButtonRect(const sf::RenderWindow& win) const;
+    void drawPageButton(sf::RenderWindow& win, const sf::Font& font, sf::Color color,
+                        sf::Color sColor) const;
 };

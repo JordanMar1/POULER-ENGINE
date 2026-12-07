@@ -6,7 +6,7 @@ Player::Player(std::vector<std::string> content, bool isDebug) {
         if (content[i].compare("hp") == 0 && i + 1 < content.size())
             hp = atoi(content[i + 1].c_str());
         if (content[i].compare("max_hp") == 0 && i + 1 < content.size())
-            maxMaxHp = atoi(content[i + 1].c_str());
+            maxHp = atoi(content[i + 1].c_str());
         if (content[i].compare("height") == 0 && i + 1 < content.size())
             height = atof(content[i + 1].c_str());
         if (content[i].compare("crouch_height") == 0 && i + 1 < content.size())
@@ -24,10 +24,9 @@ Player::Player(std::vector<std::string> content, bool isDebug) {
         if (content[i].compare("max_weapons") == 0 && i + 1 < content.size())
             maxWeapons = atoi(content[i + 1].c_str());
     }
-    maxHp = hp;
     if (isDebug) {
         std::cout << "FOUND PLAYER INFO:" << std::endl;
-        std::cout << "HP: " << hp << " Max HP: " << maxMaxHp << std::endl;
+        std::cout << "HP: " << hp << " Max HP: " << maxHp << std::endl;
         std::cout << "Height: " << height << " Crouch Height: " << crouchHeight << std::endl;
         std::cout << "Speed: " << speed << " Crouch Speed: " << crouchSpeed
                   << " Sprint Speed: " << sprintSpeed << std::endl;

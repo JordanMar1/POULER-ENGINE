@@ -3,24 +3,17 @@
 void GameCore::runMenu(bool isDebug) {
     _menu->stopMusic();
     _menu->playMusic(1);
-    sf::Clock fpsClock;
-    float smoothedFps = 0.f;
-    const float smoothing = 0.9f;
-
+    resetFps();
     while (_window->getWindow().isOpen() && _state == GameState::Menu) {
-        sf::Time dt = fpsClock.restart();
-        float currentFps = 1.f / dt.asSeconds();
-        smoothedFps = smoothing * smoothedFps + (1.f - smoothing) * currentFps;
-
+        updateFps();
         checkMenuEvents(isDebug);
         _window->getWindow().clear();
         _menu->drawImage(_window->getWindow(), 1);
         _menu->drawButtons(_window->getWindow());
-        _menu->drawFps(_window->getWindow(), _window->getFps(), static_cast<int>(smoothedFps));
+        _menu->drawFps(_window->getWindow(), _window->getFps(), static_cast<int>(_smoothedFps));
         _window->getWindow().display();
     }
 }
-
 void GameCore::checkMenuEvents(bool isDebug) {
     bool clicked = false;
     while (const std::optional event = _window->getWindow().pollEvent()) {

@@ -292,7 +292,7 @@ void Weapon::draw(sf::RenderWindow& win) {
 
     const auto& anim = currentAnim();
     if (!anim.empty()) {
-        size_t idx = 0; // Idle = frame 0
+        size_t idx = 0;
         float dur = currentDuration();
         if (state != WeaponState::Idle && dur > 0.f) {
             idx = (size_t)(stateTimer / dur * anim.size());
@@ -327,4 +327,23 @@ int Weapon::getMag() const {
 
 int Weapon::getMaxMag() const {
     return maxMag;
+}
+
+void Weapon::resetAmmo() {
+    ammo = maxAmmo;
+}
+
+void Weapon::resetMag() {
+    mag = maxMag;
+}
+
+void Weapon::setVolume(int vol) {
+    if (shootSound.has_value())
+        shootSound->setVolume(vol);
+    if (checkSound.has_value())
+        checkSound->setVolume(vol);
+    if (reloadSound.has_value())
+        reloadSound->setVolume(vol);
+    if (noAmmoSound.has_value())
+        noAmmoSound->setVolume(vol);
 }

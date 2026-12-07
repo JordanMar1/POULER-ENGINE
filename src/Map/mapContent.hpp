@@ -32,6 +32,7 @@ class mapContent {
     float _stairSize = 5.0f;
     int _maxStepUp = 2;
     void playMusic();
+    void setMusicVol(int vol);
     void stopMusic();
     sf::Image makeSeamless(const sf::Image& src, float blendFrac = 0.2f);
     static const TexEntry* findTex(const std::vector<TexEntry>& v, int row);

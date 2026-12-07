@@ -15,8 +15,9 @@ _deps
 #vgcore files
 vgcore.*
 
-#bindings
+#bindings and settings
 binds.cfg
+settings.cfg
 
 #include
 include

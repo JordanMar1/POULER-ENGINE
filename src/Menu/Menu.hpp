@@ -16,6 +16,7 @@ class Menu {
     ~Menu();
     void pushButton(std::vector<std::string> content, bool isDebug);
     void playMusic(int ind);
+    void setMusicVol(int vol);
     void stopMusic();
     void drawImage(sf::RenderWindow& win, int i);
     void drawButtons(sf::RenderWindow& win);

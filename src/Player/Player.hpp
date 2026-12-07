@@ -9,7 +9,6 @@ class Player {
     ~Player();
     int hp = 100;
     int maxHp = 100;
-    int maxMaxHp = 100;
     double height = 1;
     double crouchHeight = 0.75;
     double speed = 12.0;
@@ -17,7 +16,7 @@ class Player {
     double crouchSpeed = 10.0;
     double staminaCooldown = 30.0;
     double stamina = 100.0;
-    double maxStamina = 150.0;
+    double maxStamina = 100.0;
     double posX = 1.0;
     double posY = 1.0;
     double angle = 0.0;
