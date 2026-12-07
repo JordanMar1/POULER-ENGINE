@@ -68,12 +68,16 @@ void GameCore::run(bool isDebug) {
             break;
         case GameState::Playing:
             lvlPres = "Level - " + _map->getMap(_choosedLevel)._name;
+            if (_map->getMap(_choosedLevel)._begCutsc) {
+                _discord.updatePresence("Checking Briefing...", lvlPres.c_str());
+                playVideo(_map->getMap(_choosedLevel)._begCutsc.value());
+            }
             _discord.updatePresence("Playing...", lvlPres.c_str());
             runGame(isDebug);
             break;
         case GameState::Credits:
             _discord.updatePresence("Playing Credits", "By JordanMar1");
-            playCredits();
+            playVideo(_creditsPath);
             _state = GameState::Menu;
             break;
         case GameState::Exit:

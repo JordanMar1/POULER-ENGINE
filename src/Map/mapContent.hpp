@@ -29,6 +29,8 @@ class mapContent {
     std::vector<std::vector<int>> _Heatmap;
     std::vector<TexEntry> _skyboxes;
     std::vector<TexEntry> _floors;
+    std::optional<std::string> _begCutsc;
+    std::optional<std::string> _endCutsc;
     float _stairSize = 5.0f;
     int _maxStepUp = 2;
     void playMusic();
