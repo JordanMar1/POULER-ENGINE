@@ -4,7 +4,6 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include <optional>
-#include <set>
 #include <string>
 #include <variant>
 #include <vector>
@@ -26,9 +25,9 @@ class Binds {
     void setPage(Set nPage);
     void displayBinds(sf::RenderWindow& win, const sf::Font& font, sf::Color color, sf::Color ol,
                       float osize, sf::Color sColor, sf::Color sOl, float sOsize);
-    void handleEvent(const sf::Event& event, Discord& discord); // binds uniquement
+    void handleEvent(const sf::Event& event, Discord& discord); // binds only
     void handleEvent(const sf::Event& event, Discord& discord,
-                     sf::RenderWindow& win); // gère aussi la page réglages
+                     sf::RenderWindow& win); // manages settings
     bool isRebinding() const {
         return _rebindIndex.has_value();
     }
@@ -41,7 +40,6 @@ class Binds {
     Settings& getSettings() {
         return _settings;
     }
-    // Sensibilités signées : l'inversion est déjà incluse (valeur négative = inversé)
     float getVSens() const {
         return _settings.getSensY();
     }
@@ -49,7 +47,7 @@ class Binds {
         return _settings.getSensX();
     }
 
-    int fps = 60; // synchronisé depuis _settings
+    int fps = 60;
     unsigned int windowWidth = 1920;
     unsigned int windowHeight = 1080;
 
@@ -80,8 +78,9 @@ class Binds {
         {"Tirer (souris)", "shootMouse", sf::Mouse::Button::Left},
         {"Verifier munitions", "checkAmmo", sf::Keyboard::Key::R},
         {"Recharger", "reload", sf::Keyboard::Key::T},
-        {"Arme suivante", "nextWeapon", sf::Keyboard::Key::E},
-        {"Arme precedente", "prevWeapon", sf::Keyboard::Key::A},
+        {"Arme suivante", "nextWeapon", sf::Keyboard::Key::Y},
+        {"Arme precedente", "prevWeapon", sf::Keyboard::Key::U},
+        {"Utiliser", "use", sf::Keyboard::Key::F},
         {"Changement rapide", "fastWeapon", sf::Mouse::Wheel::Vertical},
     };
     Set _page = Set::binds;

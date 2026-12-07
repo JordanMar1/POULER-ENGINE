@@ -16,7 +16,5 @@ void GameCore::updateFps() {
         return;
 
     float currentFps = 1.f / dt;
-    _smoothedFps = (_smoothedFps == 0.f)
-        ? currentFps
-        : 0.9f * _smoothedFps + 0.1f * currentFps;
+    _smoothedFps = (_smoothedFps == 0.f) ? currentFps : 0.9f * _smoothedFps + 0.1f * currentFps;
 }

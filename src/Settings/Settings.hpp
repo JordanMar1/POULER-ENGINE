@@ -10,7 +10,6 @@
 
 class Settings {
   public:
-    // Ordre d'affichage = ordre dans _rows
     enum Id { Fps, Music, Sfx, SensH, InvertH, SensV, InvertV, Count };
 
     Settings();
@@ -21,23 +20,34 @@ class Settings {
     void handleEvent(const sf::Event& event, sf::RenderWindow& win);
     void display(sf::RenderWindow& win, const sf::Font& font, sf::Color color, sf::Color ol,
                  float osize, sf::Color sColor, sf::Color sOl, float sOsize) const;
-
-    // true une seule fois après un changement (pour appliquer les réglages)
     bool consumeChanged();
 
-    int getFpsLimit() const { return static_cast<int>(_rows[Fps].value); }
-    float getMusicVolume() const { return _rows[Music].value; }
-    float getSfxVolume() const { return _rows[Sfx].value; }
-    float getSensX() const { return _rows[SensH].value * (_rows[InvertH].value > 0.5f ? -1.f : 1.f); }
-    float getSensY() const { return _rows[SensV].value * (_rows[InvertV].value > 0.5f ? -1.f : 1.f); }
+    int getFpsLimit() const {
+        return static_cast<int>(_rows[Fps].value);
+    }
+    float getMusicVolume() const {
+        return _rows[Music].value;
+    }
+    float getSfxVolume() const {
+        return _rows[Sfx].value;
+    }
+    float getSensX() const {
+        return _rows[SensH].value * (_rows[InvertH].value > 0.5f ? -1.f : 1.f);
+    }
+    float getSensY() const {
+        return _rows[SensV].value * (_rows[InvertV].value > 0.5f ? -1.f : 1.f);
+    }
 
   private:
     struct Row {
         std::string id;
         std::string label;
-        bool toggle;
-        float min, max, value, step;
-        int decimals;
+        bool toggle = false;
+        float min = 0.f;
+        float max = 100.f;
+        float value = 0.f;
+        float step = 1.f;
+        int decimals = 0;
     };
 
     static constexpr float LABEL_X = 50.f;
@@ -52,7 +62,9 @@ class Settings {
     std::optional<size_t> _dragging;
     bool _changed = false;
 
-    float rowY(size_t i) const { return START_Y + static_cast<float>(i) * SPACING; }
+    float rowY(size_t i) const {
+        return START_Y + static_cast<float>(i) * SPACING;
+    }
     void setValue(size_t i, float v);
     void setFromX(size_t i, float x);
     void adjust(size_t i, int dir);

@@ -292,7 +292,7 @@ void Weapon::draw(sf::RenderWindow& win) {
 
     const auto& anim = currentAnim();
     if (!anim.empty()) {
-        size_t idx = 0; // Idle = frame 0
+        size_t idx = 0;
         float dur = currentDuration();
         if (state != WeaponState::Idle && dur > 0.f) {
             idx = (size_t)(stateTimer / dur * anim.size());

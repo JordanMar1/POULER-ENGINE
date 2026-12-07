@@ -8,17 +8,16 @@
 #include <iomanip>
 #include <sstream>
 
-Settings::Settings() {
-    //            id          label                      toggle min  max    val   step decimals
-    _rows = {
-        {"fps",       "FPS max",                  false, 30.f, 300.f, 60.f,  1.f,  0},
-        {"music",     "Volume musique",           false, 0.f,  100.f, 50.f,  1.f,  0},
-        {"sfx",       "Volume sons",              false, 0.f,  100.f, 50.f,  1.f,  0},
-        {"sens_h",    "Sensibilite horizontale",  false, 1.f,  10.f,  1.f,   0.1f, 1},
-        {"invert_h",  "Inverser horizontal",      true,  0.f,  1.f,   0.f,   1.f,  0},
-        {"sens_v",    "Sensibilite verticale",    false, 1.f,  10.f,  1.f,   0.1f, 1},
-        {"invert_v",  "Inverser vertical",        true,  0.f,  1.f,   0.f,   1.f,  0},
-    };
+Settings::Settings()
+    : _rows{
+          {"fps", "FPS max", false, 30.f, 300.f, 60.f, 1.f, 0},
+          {"music", "Volume musique", false, 0.f, 100.f, 50.f, 1.f, 0},
+          {"sfx", "Volume sons", false, 0.f, 100.f, 50.f, 1.f, 0},
+          {"sens_h", "Sensibilite horizontale", false, 1.f, 10.f, 1.f, 0.1f, 1},
+          {"invert_h", "Inverser horizontal", true, 0.f, 1.f, 0.f, 1.f, 0},
+          {"sens_v", "Sensibilite verticale", false, 1.f, 10.f, 1.f, 0.1f, 1},
+          {"invert_v", "Inverser vertical", true, 0.f, 1.f, 0.f, 1.f, 0},
+      } {
     load();
 }
 
@@ -105,7 +104,6 @@ void Settings::handleEvent(const sf::Event& event, sf::RenderWindow& win) {
             return;
         _selected = *row;
         if (_rows[*row].toggle) {
-            // clic sur la ligne ou sur la case
             if (p.x >= LABEL_X && p.x <= TRACK_X + 150.f) {
                 adjust(*row, 1);
                 save();
@@ -220,5 +218,5 @@ void Settings::load(const std::string& path) {
             }
         }
     }
-    _changed = true; // force l'application au démarrage
+    _changed = true;
 }

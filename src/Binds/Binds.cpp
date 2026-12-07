@@ -8,47 +8,83 @@
 
 std::string keyToString(sf::Keyboard::Key key) {
     switch (key) {
-    case sf::Keyboard::Key::A: return "A";
-    case sf::Keyboard::Key::B: return "B";
-    case sf::Keyboard::Key::C: return "C";
-    case sf::Keyboard::Key::D: return "D";
-    case sf::Keyboard::Key::E: return "E";
-    case sf::Keyboard::Key::F: return "F";
-    case sf::Keyboard::Key::G: return "G";
-    case sf::Keyboard::Key::H: return "H";
-    case sf::Keyboard::Key::I: return "I";
-    case sf::Keyboard::Key::J: return "J";
-    case sf::Keyboard::Key::K: return "K";
-    case sf::Keyboard::Key::L: return "L";
-    case sf::Keyboard::Key::M: return "M";
-    case sf::Keyboard::Key::N: return "N";
-    case sf::Keyboard::Key::O: return "O";
-    case sf::Keyboard::Key::P: return "P";
-    case sf::Keyboard::Key::Q: return "Q";
-    case sf::Keyboard::Key::R: return "R";
-    case sf::Keyboard::Key::S: return "S";
-    case sf::Keyboard::Key::T: return "T";
-    case sf::Keyboard::Key::U: return "U";
-    case sf::Keyboard::Key::V: return "V";
-    case sf::Keyboard::Key::W: return "W";
-    case sf::Keyboard::Key::X: return "X";
-    case sf::Keyboard::Key::Y: return "Y";
-    case sf::Keyboard::Key::Z: return "Z";
-    case sf::Keyboard::Key::Space: return "Espace";
-    case sf::Keyboard::Key::LControl: return "Ctrl Gauche";
-    case sf::Keyboard::Key::RControl: return "Ctrl Droit";
-    case sf::Keyboard::Key::LShift: return "Maj Gauche";
-    case sf::Keyboard::Key::RShift: return "Maj Droit";
-    default: return "Touche #" + std::to_string(static_cast<int>(key));
+    case sf::Keyboard::Key::A:
+        return "A";
+    case sf::Keyboard::Key::B:
+        return "B";
+    case sf::Keyboard::Key::C:
+        return "C";
+    case sf::Keyboard::Key::D:
+        return "D";
+    case sf::Keyboard::Key::E:
+        return "E";
+    case sf::Keyboard::Key::F:
+        return "F";
+    case sf::Keyboard::Key::G:
+        return "G";
+    case sf::Keyboard::Key::H:
+        return "H";
+    case sf::Keyboard::Key::I:
+        return "I";
+    case sf::Keyboard::Key::J:
+        return "J";
+    case sf::Keyboard::Key::K:
+        return "K";
+    case sf::Keyboard::Key::L:
+        return "L";
+    case sf::Keyboard::Key::M:
+        return "M";
+    case sf::Keyboard::Key::N:
+        return "N";
+    case sf::Keyboard::Key::O:
+        return "O";
+    case sf::Keyboard::Key::P:
+        return "P";
+    case sf::Keyboard::Key::Q:
+        return "Q";
+    case sf::Keyboard::Key::R:
+        return "R";
+    case sf::Keyboard::Key::S:
+        return "S";
+    case sf::Keyboard::Key::T:
+        return "T";
+    case sf::Keyboard::Key::U:
+        return "U";
+    case sf::Keyboard::Key::V:
+        return "V";
+    case sf::Keyboard::Key::W:
+        return "W";
+    case sf::Keyboard::Key::X:
+        return "X";
+    case sf::Keyboard::Key::Y:
+        return "Y";
+    case sf::Keyboard::Key::Z:
+        return "Z";
+    case sf::Keyboard::Key::Space:
+        return "Espace";
+    case sf::Keyboard::Key::LControl:
+        return "Ctrl Gauche";
+    case sf::Keyboard::Key::RControl:
+        return "Ctrl Droit";
+    case sf::Keyboard::Key::LShift:
+        return "Maj Gauche";
+    case sf::Keyboard::Key::RShift:
+        return "Maj Droit";
+    default:
+        return "Touche #" + std::to_string(static_cast<int>(key));
     }
 }
 
 std::string mouseButtonToString(sf::Mouse::Button button) {
     switch (button) {
-    case sf::Mouse::Button::Left: return "Clic Gauche";
-    case sf::Mouse::Button::Right: return "Clic Droit";
-    case sf::Mouse::Button::Middle: return "Clic Molette";
-    default: return "Bouton Souris #" + std::to_string(static_cast<int>(button));
+    case sf::Mouse::Button::Left:
+        return "Clic Gauche";
+    case sf::Mouse::Button::Right:
+        return "Clic Droit";
+    case sf::Mouse::Button::Middle:
+        return "Clic Molette";
+    default:
+        return "Bouton Souris #" + std::to_string(static_cast<int>(button));
     }
 }
 
@@ -105,9 +141,8 @@ std::string Binds::valueToDisplayString(const BindValue& v) {
     return mouseWheelToString(std::get<sf::Mouse::Wheel>(v));
 }
 
-void Binds::displayBinds(sf::RenderWindow& win, const sf::Font& font, sf::Color color,
-                         sf::Color ol, float osize, sf::Color sColor, sf::Color sOl,
-                         float sOsize) {
+void Binds::displayBinds(sf::RenderWindow& win, const sf::Font& font, sf::Color color, sf::Color ol,
+                         float osize, sf::Color sColor, sf::Color sOl, float sOsize) {
     drawPageButton(win, font, color, sColor);
     if (_page == Set::settings) {
         _settings.display(win, font, color, ol, osize, sColor, sOl, sOsize);
@@ -162,7 +197,7 @@ void Binds::handleEvent(const sf::Event& event, Discord& discord, sf::RenderWind
 
 void Binds::handleEvent(const sf::Event& event, Discord& discord) {
     if (_page == Set::settings)
-        return; // la page réglages a besoin de la fenêtre : utiliser la version à 3 arguments
+        return;
     handleBindsEvent(event, discord);
 }
 
@@ -223,9 +258,12 @@ BindValue Binds::saveStringToValue(const std::string& s) {
     char type = s[0];
     int value = std::stoi(s.substr(2));
     switch (type) {
-    case 'K': return static_cast<sf::Keyboard::Key>(value);
-    case 'B': return static_cast<sf::Mouse::Button>(value);
-    default: return static_cast<sf::Mouse::Wheel>(value);
+    case 'K':
+        return static_cast<sf::Keyboard::Key>(value);
+    case 'B':
+        return static_cast<sf::Mouse::Button>(value);
+    default:
+        return static_cast<sf::Mouse::Wheel>(value);
     }
 }
 

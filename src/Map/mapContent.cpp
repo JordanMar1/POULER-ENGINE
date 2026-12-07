@@ -120,8 +120,7 @@ const TexEntry* mapContent::findTex(const std::vector<TexEntry>& v, int row) {
     return def;
 }
 
-void mapContent::setMusicVol(int vol)
-{
+void mapContent::setMusicVol(int vol) {
     if (_music) {
         _music->setVolume(vol);
     }

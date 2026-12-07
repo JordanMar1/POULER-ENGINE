@@ -43,7 +43,6 @@ void GameCore::runBinds(bool isDebug, float smoothedFps) {
     win.display();
 }
 
-
 void GameCore::applySettings() {
     Settings& s = _binds.getSettings();
     _window->getWindow().setFramerateLimit(static_cast<unsigned>(_binds.fps));
@@ -54,7 +53,6 @@ void GameCore::applySettings() {
     for (const auto& weapon : _weapons)
         weapon->setVolume(_binds.getSettings().getSfxVolume());
 }
-
 
 void GameCore::runOptions(bool isDebug) {
     _menu->stopMusic();

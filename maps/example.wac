@@ -206,7 +206,7 @@ W             W                   c                         W
 W             W      c                                      W
 W             W                                             W
 W             W                                             W
-W                                                           W
+W             D                                             W
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 W1    W            W                        W               W
@@ -258,7 +258,7 @@ W             W                   c                         W
 W             W      c                                      W
 W             W                                             W
 W             W                                             W
-W                                                           W
+W             D                                             W
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 W1    W            W                        W               W
@@ -397,3 +397,26 @@ WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
 :10:675,0,750,75:
 :0:750,0,825,75:
 #credits:assets/credits/POULER.mp4:
+#wall:
+:char:D:
+:texture:assets/walls/door.jpg:
+:text_sp_x:0,115,225,330,435,545,655|4,143,128,267,251,390,377,516,510,649:
+:text_sp_y:0,174,175,350:
+:open_anim:1-1,2-2:3-3:2-4::
+:closed_rect:1-1,2-2:
+:hit_texture:assets/walls/hit.png:
+:hit_sp_x:13,243,293,521,572,797,849,1077,1128,1356,1410,1632,1688,1910:
+:hit_sp_y:155,386,434,663:
+:HIT_SD:assets/walls/hit.ogg:
+:OPEN_SD:assets/walls/open.ogg:
+:is_destructible:true:
+:is_door:true:
+:hp:70:
+:default:false:
+:OPEN_TIME:1.0:
+:HEIGHT:8.0:
+:TEX_HEIGHT:8.0:
+#wall:
+:char:W:
+:texture:assets/walls/wall.jpg:
+:default:true:

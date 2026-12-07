@@ -30,9 +30,8 @@ struct InterfaceItemDef {
 
 class InterfaceItems {
   public:
-    // content = gamedata.getGameArray()
     void load(const std::vector<std::vector<std::string>>& content, bool debug = true);
-    void triggerCheck(float duration = 3.f); // pour les items "on_check"
+    void triggerCheck(float duration = 3.f);
     void render(sf::RenderWindow& window, const HudStats& stats, float dt);
 
   private:

@@ -107,6 +107,8 @@ add_executable(poulerEngine
     src/GameCore/openURL/openURL.cpp
     src/GameCore/FPS/fps.cpp
     src/Settings/Settings.cpp
+    src/Wall/Wall.cpp
+    src/GameCore/Game/GameCoreWalls.cpp
 )
 
 target_compile_features(poulerEngine PRIVATE cxx_std_20)

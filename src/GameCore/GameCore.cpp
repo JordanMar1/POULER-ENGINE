@@ -29,6 +29,8 @@ GameCore::GameCore(const GameData& gamedata, bool isDebug) {
             loadEnemyType(content[i], isDebug);
         if (content[i][0].compare("interface_item") == 0)
             _hud.load(content, isDebug);
+        if (content[i][0].compare("wall") == 0)
+            loadWallType(content[i], isDebug);
         if (content[i][0].compare("head") == 0)
             std::cout << "head to add" << std::endl;
     }
