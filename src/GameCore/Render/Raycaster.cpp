@@ -117,6 +117,14 @@ void Raycaster::computeColumnRange(const FrameParams& fp, int startCol, int endC
                     wallBaseY = topDrawn;
                 float wallTopY = std::max(minY, yWallTop);
                 if (wallBaseY > wallTopY) {
+                    if (lintel) {
+                        ColumnLintels& cl = _lintels[i];
+                        if (cl.n < 4) {
+                            cl.dist[cl.n] = distance;
+                            cl.bottomY[cl.n] = wallBaseY;
+                            cl.n++;
+                        }
+                    }
                     int shade =
                         static_cast<int>(255 - std::min(255.f, distance / MAX_DEPTH * 255.f));
                     const sf::Color col(shade, shade, shade);
@@ -302,7 +310,7 @@ void Raycaster::render(sf::RenderWindow& window, mapContent& currentLevel, const
     if (_floorActive)
         prepareFloor(winSize);
     _depth.assign(numRays, MAX_DEPTH);
-
+    _lintels.assign(numRays, ColumnLintels{});
     FrameParams fp;
     fp.level = &currentLevel;
     fp.cam = &cam;
@@ -376,4 +384,16 @@ void Raycaster::render(sf::RenderWindow& window, mapContent& currentLevel, const
             window.draw(va, states);
         }
     }
+}
+
+float Raycaster::lintelClipY(int col, float dist) const {
+    float clip = -1e9f;
+    if (col < 0 || col >= static_cast<int>(_lintels.size()))
+        return clip;
+    const ColumnLintels& l = _lintels[col];
+    for (int k = 0; k < l.n; k++) {
+        if (dist > l.dist[k])
+            clip = std::max(clip, l.bottomY[k]);
+    }
+    return clip;
 }

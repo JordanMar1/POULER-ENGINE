@@ -22,14 +22,12 @@ class Raycaster {
   public:
     void render(sf::RenderWindow& window, mapContent& level, const Camera& cam,
                 const LevelWorld& world, const WallManager& walls);
-
-    // Profondeur par colonne, lue par EnemyManager::draw
     const std::vector<float>& depth() const {
         return _depth;
     }
+    float lintelClipY(int col, float dist) const;
 
   private:
-    // Constantes d'une frame, partagées en lecture seule par les threads
     struct FrameParams {
         const mapContent* level = nullptr;
         const Camera* cam = nullptr;
@@ -40,6 +38,11 @@ class Raycaster {
         float projScale = 0.f;
         float startAngle = 0.f;
         float rayAngleStep = 0.f;
+    };
+    struct ColumnLintels {
+        int n = 0;
+        float dist[4] = {0.f, 0.f, 0.f, 0.f};
+        float bottomY[4] = {0.f, 0.f, 0.f, 0.f};
     };
 
     void computeColumnRange(const FrameParams& fp, int startCol, int endCol,
@@ -55,4 +58,5 @@ class Raycaster {
     std::vector<std::uint8_t> _floorPixels;
     bool _floorActive = false;
     unsigned _floorLw = 1, _floorLh = 1;
+    std::vector<ColumnLintels> _lintels;
 };

@@ -26,7 +26,11 @@ int LevelWorld::tileHeight(int mapX, int mapY) const {
 
 bool LevelWorld::canWalkTo(float x, float y, int playerHeight) const {
     int targetHeight = tileHeight(static_cast<int>(x), static_cast<int>(y));
-    return targetHeight <= playerHeight + _level->_maxStepUp;
+    if (targetHeight > playerHeight + _level->_maxStepUp)
+        return false;
+    const float eye =
+        playerHeight * _level->_stairSize + _level->_stairSize * _level->_maxStepUp + 1.f;
+    return canPassUnder(x, y, eye);
 }
 
 bool LevelWorld::isWalkable(float x, float y) const {
@@ -48,6 +52,15 @@ bool LevelWorld::hasLineOfSight(float x0, float y0, float x1, float y1) const {
     return true;
 }
 
+bool LevelWorld::canPassUnder(float x, float y, float eyeHeight) const {
+    constexpr float HEAD_MARGIN = 0.05f;
+    float limit = 0.f;
+    if (_walls.openDoorLintel(static_cast<int>(std::floor(x)), static_cast<int>(std::floor(y)),
+                              limit))
+        return eyeHeight < limit - HEAD_MARGIN;
+    return true;
+}
+
 float LevelWorld::leanOffset(float px, float py, float angle, float want) const {
     if (std::fabs(want) < 0.001f)
         return 0.f;
@@ -58,12 +71,13 @@ float LevelWorld::leanOffset(float px, float py, float angle, float want) const 
     const float rightX = -std::sin(angle);
     const float rightY = std::cos(angle);
     int pH = tileHeight(static_cast<int>(px), static_cast<int>(py));
+    const float eye = eyeHeight(px, py);
     float d = 0.f;
     while (d < maxD) {
         float next = std::min(maxD, d + step);
         float x = px + rightX * sign * (next + margin);
         float y = py + rightY * sign * (next + margin);
-        if (!canWalkTo(x, y, pH))
+        if (!canWalkTo(x, y, pH) || !canPassUnder(x, y, eye))
             break;
         d = next;
     }

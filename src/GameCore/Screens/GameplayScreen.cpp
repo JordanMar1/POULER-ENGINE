@@ -78,7 +78,7 @@ void GameplayScreen::render(mapContent& level, float dt) {
     const Camera& cam = _player.camera();
     win().clear();
     _raycaster.render(win(), level, cam, _world, _walls);
-    _enemies.draw(win(), cam, _raycaster.depth(), _world);
+    _enemies.draw(win(), cam, _raycaster, _world);
     _ctx.weapons.drawEquipped(win());
     _hud.render(win(), buildHudStats(_player.player(), _ctx.weapons.equipped()), dt);
     _ctx.menu.drawFps(win(), _ctx.window.getFps(), static_cast<int>(_ctx.fps.smoothed()));

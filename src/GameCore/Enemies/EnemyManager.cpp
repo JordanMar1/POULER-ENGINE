@@ -190,9 +190,9 @@ float EnemyManager::shoot(float damage, const Camera& cam, const LevelWorld& wor
     return bestDist;
 }
 
-// Billboard sprites, clipped column by column with the raycaster depth buffer
-void EnemyManager::draw(sf::RenderWindow& window, const Camera& cam,
-                        const std::vector<float>& depth, const LevelWorld& world) {
+void EnemyManager::draw(sf::RenderWindow& window, const Camera& cam, const Raycaster& raycaster,
+                        const LevelWorld& world) {
+    const std::vector<float>& depth = raycaster.depth();
     if (_enemies.empty() || depth.empty())
         return;
     const mapContent& level = world.level();
@@ -262,6 +262,14 @@ void EnemyManager::draw(sf::RenderWindow& window, const Camera& cam,
             float u1 = std::clamp(rx + (x1 - left) / w * rw, rx, rx + rw);
             float v0 = static_cast<float>(r.position.y);
             float v1 = v0 + static_cast<float>(r.size.y);
+            // Un linteau (haut d'une porte ouverte/cassée) plus proche cache le haut du sprite
+            const float clipY = raycaster.lintelClipY(c, it.dist);
+            if (colBottom <= clipY)
+                continue;
+            if (colTop < clipY) {
+                v0 += (clipY - colTop) / (colBottom - colTop) * (v1 - v0);
+                colTop = clipY;
+            }
             sf::Vertex a{{x0, colTop}, col, {u0, v0}};
             sf::Vertex b{{x1, colTop}, col, {u1, v0}};
             sf::Vertex d{{x1, colBottom}, col, {u1, v1}};
