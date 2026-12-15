@@ -109,6 +109,8 @@ class GameCore {
     void drawRaycast();
     void drawWeapon(); // In Game Weapon
     void checkWeaponSwitch(const sf::Event& event);
+    void applyMenuView();
+    void applyPixelView();
     int _equippedSlot = 0;
     Weapon* getEquippedWeapon();
     void switchWeapon(int dir);

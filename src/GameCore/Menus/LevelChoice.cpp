@@ -26,6 +26,7 @@ void GameCore::checkLevelChoiceEvents(bool isDebug) {
 }
 
 void GameCore::runLevelChoice(bool isDebug) {
+    applyMenuView();
     _menu->stopMusic();
     _menu->playMusic(3);
     sf::Clock fpsClock;

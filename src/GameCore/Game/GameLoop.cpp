@@ -2,6 +2,7 @@
 #include <string>
 #include <SFML/Graphics/RenderStates.hpp>
 #include <SFML/Graphics/VertexArray.hpp>
+
 void GameCore::drawSky(sf::RenderWindow& window, sf::Vector2u winSize, const mapContent& lvl,
                        float playerAngle, float startAngle) {
     const TexEntry* e = lvl.findSkybox(static_cast<int>(_player->getPosY()));
@@ -451,6 +452,8 @@ void GameCore::checkGameEvents(bool isDebug) {
             _state = GameState::Exit;
             continue;
         }
+        if (event->is<sf::Event::Resized>())
+            applyPixelView();
         if (event->is<sf::Event::FocusGained>())
             sf::Mouse::setPosition({(int)_window->getWindow().getSize().x / 2,
                                     (int)_window->getWindow().getSize().y / 2},
@@ -597,6 +600,7 @@ void GameCore::setupPlayer() {
 }
 
 void GameCore::runGame(bool isDebug) {
+    applyPixelView();
     _menu->stopMusic();
     _map->getMap(_choosedLevel).playMusic();
     _map->getMap(_choosedLevel).setMusicVol(_binds.getSettings().getMusicVolume());

@@ -4,6 +4,7 @@
 
 void GameCore::playVideo(std::string path) {
     auto& win = _window->getWindow();
+    applyPixelView();
     try {
         VideoPlayer video(path);
         sf::Sprite sprite(video.texture());
@@ -22,6 +23,8 @@ void GameCore::playVideo(std::string path) {
                     if (key->code == sf::Keyboard::Key::Escape)
                         running = false;
                 }
+                else if (event->is<sf::Event::Resized>())
+                    applyPixelView();
             }
             video.update();
             if (video.finished())

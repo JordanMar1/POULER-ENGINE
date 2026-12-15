@@ -106,6 +106,7 @@ add_executable(poulerEngine
     src/GameCore/PlayVideo/PlayVideo.cpp
     src/GameCore/openURL/openURL.cpp
     src/GameCore/FPS/fps.cpp
+    src/GameCore/Views/Views.cpp
     src/Settings/Settings.cpp
     src/Wall/Wall.cpp
     src/GameCore/Game/GameCoreWalls.cpp

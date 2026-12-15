@@ -1,6 +1,7 @@
 #include "../GameCore.hpp"
 
 void GameCore::runMenu(bool isDebug) {
+    applyMenuView();
     _menu->stopMusic();
     _menu->playMusic(1);
     resetFps();

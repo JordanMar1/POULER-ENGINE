@@ -107,6 +107,7 @@ void GameCore::runWeaponChoice(bool isDebug) {
     float smoothedFps = 0.f;
     const float smoothing = 0.9f;
 
+    applyMenuView();
     _menu->stopMusic();
     _menu->playMusic(4);
     while (_window->getWindow().isOpen() && _state == GameState::WeaponChoice) {

@@ -34,6 +34,7 @@ void GameCore::checkOptionsEvents(bool isDebug) {
 void GameCore::runBinds(bool isDebug, float smoothedFps) {
     (void)isDebug;
     auto& win = _window->getWindow();
+    applyMenuView();
     win.clear();
     _menu->drawImage(win, 2);
     _menu->drawFps(win, _window->getFps(), static_cast<int>(smoothedFps));
