@@ -1,11 +1,12 @@
-#include <string>
+#include "openURL.hpp"
+#include <cstdlib>
 
 void openURL(const std::string& url) {
-#ifdef _WIN32
-    std::system(("start " + url).c_str());
-#elif __APPLE__
-    std::system(("open " + url).c_str());
-#else
-    std::system(("xdg-open " + url).c_str());
-#endif
+    #ifdef _WIN32
+        std::system(("start " + url).c_str());
+    #elif __APPLE__
+        std::system(("open " + url).c_str());
+    #else
+        std::system(("xdg-open " + url).c_str());
+    #endif
 }

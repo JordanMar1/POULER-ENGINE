@@ -1,34 +1,39 @@
 /*
-** Enemy logic of GameCore: loading, spawn, AI, player hitscan, rendering
+** Enemy logic: loading, spawn, AI, player hitscan, rendering
 */
 
-#include "../GameCore.hpp"
+#include "EnemyManager.hpp"
+#include "../RenderConfig.hpp"
 #include <SFML/Graphics/RenderStates.hpp>
 #include <SFML/Graphics/Vertex.hpp>
 #include <SFML/Graphics/VertexArray.hpp>
-#include <algorithm>
-#include <cmath>
 #include <cstdlib>
-#include <iostream>
 
-static constexpr float PI = 3.14159265358979f;
+using namespace rc;
 
-static float normalizeAngle(float a) {
-    while (a > PI)
-        a -= 2.f * PI;
-    while (a < -PI)
-        a += 2.f * PI;
-    return a;
+namespace {
+
+struct Item {
+    const EnemyInstance* e;
+    float dist;
+    float ang;
+};
+
+void setEnemyState(EnemyInstance& e, EnemyState s, float timer = 0.f) {
+    e.state = s;
+    e.stateTimer = timer;
+    e.animTimer = 0.f;
 }
 
-void GameCore::loadEnemyType(const std::vector<std::string>& content, bool isDebug) {
-    _enemyTypes.push_back(std::make_unique<Enemy>(content, isDebug));
+} // namespace
+
+void EnemyManager::loadType(const std::vector<std::string>& content, bool isDebug) {
+    _types.push_back(std::make_unique<Enemy>(content, isDebug));
 }
 
-void GameCore::setEnemiesVolume(int vol) {
-    _enemyVolume = std::clamp(vol, 0, 100);
-    setWallsVolume(_enemyVolume);
-    const float v = static_cast<float>(_enemyVolume);
+void EnemyManager::setVolume(int vol) {
+    _volume = std::clamp(vol, 0, 100);
+    const float v = static_cast<float>(_volume);
     for (auto& e : _enemies) {
         if (e._shootSd)
             e._shootSd->setVolume(v);
@@ -39,12 +44,11 @@ void GameCore::setEnemiesVolume(int vol) {
     }
 }
 
-void GameCore::spawnEnemies() {
+void EnemyManager::spawn(const std::vector<std::string>& map) {
     _enemies.clear();
-    const auto& map = _map->getMap(_choosedLevel)._mapArray;
     for (size_t y = 0; y < map.size(); y++) {
         for (size_t x = 0; x < map[y].size(); x++) {
-            for (const auto& t : _enemyTypes) {
+            for (const auto& t : _types) {
                 if (t->getChar() == '\0' || t->getChar() != map[y][x])
                     continue;
                 EnemyInstance e;
@@ -63,33 +67,12 @@ void GameCore::spawnEnemies() {
             }
         }
     }
-    setEnemiesVolume(_enemyVolume);
+    setVolume(_volume);
 }
 
-bool GameCore::hasLineOfSight(float x0, float y0, float x1, float y1) const {
-    const auto& map = _map->getMap(_choosedLevel)._mapArray;
-    float dx = x1 - x0, dy = y1 - y0;
-    float len = std::sqrt(dx * dx + dy * dy);
-    int steps = std::max(1, static_cast<int>(len / 0.05f));
-    for (int i = 1; i < steps; i++) {
-        int mx = static_cast<int>(x0 + dx * i / steps);
-        int my = static_cast<int>(y0 + dy * i / steps);
-        if (my < 0 || my >= static_cast<int>(map.size()) || mx < 0 ||
-            mx >= static_cast<int>(map[my].size()) || isSolidAt(mx, my))
-            return false;
-    }
-    return true;
-}
-
-static void setEnemyState(EnemyInstance& e, EnemyState s, float timer = 0.f) {
-    e.state = s;
-    e.stateTimer = timer;
-    e.animTimer = 0.f;
-}
-
-void GameCore::updateEnemies(float dt) {
-    const float px = _player->getPosX();
-    const float py = _player->getPosY();
+void EnemyManager::update(float dt, Player& player, const LevelWorld& world) {
+    const float px = player.getPosX();
+    const float py = player.getPosY();
     for (auto& e : _enemies) {
         if (e.state == EnemyState::Dead)
             continue;
@@ -99,7 +82,7 @@ void GameCore::updateEnemies(float dt) {
         e.animTimer += dt;
         float dx = px - e.x, dy = py - e.y;
         float dist = std::sqrt(dx * dx + dy * dy);
-        bool los = dist < t.getAggroDist() && hasLineOfSight(e.x, e.y, px, py);
+        bool los = dist < t.getAggroDist() && world.hasLineOfSight(e.x, e.y, px, py);
         switch (e.state) {
         case EnemyState::Idle:
             if (los)
@@ -136,15 +119,15 @@ void GameCore::updateEnemies(float dt) {
                 if (e._shootSd)
                     e._shootSd->play();
                 if (std::rand() % 100 < t.getAccuracy())
-                    _player->hp = std::max(0, static_cast<int>(_player->hp) - t.getDmg());
+                    player.hp = std::max(0, static_cast<int>(player.hp) - t.getDmg());
             } else if (dist > t.getMinDist()) {
                 float step = t.getSpeed() * dt;
                 float nx = e.x + dx / dist * step;
                 float ny = e.y + dy / dist * step;
-                int h = getTileHeight(static_cast<int>(e.x), static_cast<int>(e.y));
-                if (canWalkTo(nx, e.y, h))
+                int h = world.tileHeight(static_cast<int>(e.x), static_cast<int>(e.y));
+                if (world.canWalkTo(nx, e.y, h))
                     e.x = nx;
-                if (canWalkTo(e.x, ny, h))
+                if (world.canWalkTo(e.x, ny, h))
                     e.y = ny;
             }
             break;
@@ -154,25 +137,17 @@ void GameCore::updateEnemies(float dt) {
     }
 }
 
-float GameCore::computeCamHeight() const {
-    const auto& level = _map->getMap(_choosedLevel);
-    const float eyeOffset = level._stairSize * level._maxStepUp + 1.f;
-    int h =
-        getTileHeight(static_cast<int>(_player->getPosX()), static_cast<int>(_player->getPosY()));
-    return h * level._stairSize + eyeOffset;
-}
-
 // Called when the player fired: nearest enemy in the crosshair takes damage
-float GameCore::shootEnemies(float damage) {
-    auto& level = _map->getMap(_choosedLevel);
-    const sf::Vector2u winSize = _window->getWindow().getSize();
-    const float pa = _player->getAngle();
-    const float cx = _player->getPosX() - std::sin(pa) * _leanOffset;
-    const float cy = _player->getPosY() + std::cos(pa) * _leanOffset;
+float EnemyManager::shoot(float damage, const Camera& cam, const LevelWorld& world,
+                          sf::Vector2u winSize) {
+    const mapContent& level = world.level();
+    const float pa = cam.angle;
+    const float cx = cam.x;
+    const float cy = cam.y;
     const float PROJ_SCALE = static_cast<float>(winSize.y) * 6.f;
-    const float horizon = static_cast<float>(winSize.y) / 2.f + _pitch;
+    const float horizon = static_cast<float>(winSize.y) / 2.f + cam.pitch;
     const float crossY = static_cast<float>(winSize.y) / 2.f;
-    const float camHeight = computeCamHeight();
+    const float camHeight = world.eyeHeight(cam.posX, cam.posY);
     EnemyInstance* best = nullptr;
     float bestDist = 1e9f;
     for (auto& e : _enemies) {
@@ -188,12 +163,12 @@ float GameCore::shootEnemies(float damage) {
         float corrected = std::max(0.05f, dist * std::cos(ang));
         float invDist = PROJ_SCALE / (corrected * 100.f);
         float floorH =
-            getTileHeight(static_cast<int>(e.x), static_cast<int>(e.y)) * level._stairSize;
+            world.tileHeight(static_cast<int>(e.x), static_cast<int>(e.y)) * level._stairSize;
         float bottom = horizon - (floorH - camHeight) * invDist;
         float top = horizon - (floorH + e.type->getHeight() - camHeight) * invDist;
         if (crossY < top || crossY > bottom)
             continue;
-        if (!hasLineOfSight(cx, cy, e.x, e.y))
+        if (!world.hasLineOfSight(cx, cy, e.x, e.y))
             continue;
         best = &e;
         bestDist = dist;
@@ -216,20 +191,20 @@ float GameCore::shootEnemies(float damage) {
 }
 
 // Billboard sprites, clipped column by column with the raycaster depth buffer
-void GameCore::drawEnemies() {
-    if (_enemies.empty() || _depth.empty())
+void EnemyManager::draw(sf::RenderWindow& window, const Camera& cam,
+                        const std::vector<float>& depth, const LevelWorld& world) {
+    if (_enemies.empty() || depth.empty())
         return;
-    auto& level = _map->getMap(_choosedLevel);
-    sf::RenderWindow& window = _window->getWindow();
+    const mapContent& level = world.level();
     sf::Vector2u winSize = window.getSize();
-    const float HORIZON = static_cast<float>(winSize.y) / 2.f + _pitch;
+    const float HORIZON = static_cast<float>(winSize.y) / 2.f + cam.pitch;
     const float PROJ_SCALE = static_cast<float>(winSize.y) * 6.f;
-    const int numRays = static_cast<int>(_depth.size());
+    const int numRays = static_cast<int>(depth.size());
     const float screenW = static_cast<float>(numRays * RAY_COL_WIDTH);
-    const float px = _camX;
-    const float py = _camY;
-    const float pa = _player->getAngle();
-    const float camHeight = computeCamHeight();
+    const float px = cam.x;
+    const float py = cam.y;
+    const float pa = cam.angle;
+    const float camHeight = world.eyeHeight(cam.posX, cam.posY);
     const float halfW = winSize.x * 0.5f;
     std::vector<Item> items;
     for (const auto& e : _enemies) {
@@ -255,8 +230,8 @@ void GameCore::drawEnemies() {
 
         float corrected = std::max(0.05f, it.dist * std::cos(it.ang));
         float invDist = PROJ_SCALE / (corrected * 100.f);
-        float floorH =
-            getTileHeight(static_cast<int>(it.e->x), static_cast<int>(it.e->y)) * level._stairSize;
+        float floorH = world.tileHeight(static_cast<int>(it.e->x), static_cast<int>(it.e->y)) *
+                       level._stairSize;
         float bottom = HORIZON - (floorH - camHeight) * invDist;
         float top = HORIZON - (floorH + t.getHeight() - camHeight) * invDist;
         float h = bottom - top;
@@ -275,11 +250,11 @@ void GameCore::drawEnemies() {
 
         sf::VertexArray va(sf::PrimitiveType::Triangles);
         for (int c = colStart; c <= colEnd; c++) {
-            if (it.dist >= _depth[c])
+            if (it.dist >= depth[c])
                 continue;
             float x0 = static_cast<float>(c * RAY_COL_WIDTH);
             float x1 = x0 + RAY_COL_WIDTH;
-            float rollOff = (x0 + RAY_COL_WIDTH * 0.5f - halfW) * _rollSlope;
+            float rollOff = (x0 + RAY_COL_WIDTH * 0.5f - halfW) * cam.rollSlope;
             float colTop = top + rollOff;
             float colBottom = bottom + rollOff;
             float rx = static_cast<float>(r.position.x), rw = static_cast<float>(r.size.x);
@@ -290,7 +265,6 @@ void GameCore::drawEnemies() {
             sf::Vertex a{{x0, colTop}, col, {u0, v0}};
             sf::Vertex b{{x1, colTop}, col, {u1, v0}};
             sf::Vertex d{{x1, colBottom}, col, {u1, v1}};
-            sf::Vertex e{{x0, colBottom}, col, {u0, v1}};
             sf::Vertex vBottomLeft{{x0, colBottom}, col, {u0, v1}};
             va.append(a);
             va.append(b);

@@ -1,0 +1,27 @@
+#pragma once
+
+#include "../Window/Window.hpp"
+#include "../Wall/Wall.hpp"
+#include "../Menu/Menu.hpp"
+#include "../Map/map.hpp"
+#include "../Weapons/Weapon.hpp"
+#include "../Binds/Binds.hpp"
+#include "../Player/Player.hpp"
+#include "../InterfaceItems/InterfaceItems.hpp"
+#include "../Enemy/Enemy.hpp"
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Texture.hpp>
+#include <SFML/System/Sleep.hpp>
+#include <SFML/System/Time.hpp>
+#include <SFML/Window/Keyboard.hpp>
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <functional>
+#include <iostream>
+#include <memory>
+#include <optional>
+#include <string>
+#include <thread>
+#include <unordered_map>
+#include <vector>
