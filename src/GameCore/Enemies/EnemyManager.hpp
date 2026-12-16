@@ -1,0 +1,22 @@
+#pragma once
+
+#include "../Camera.hpp"
+#include "../Common.hpp"
+#include "../World/LevelWorld.hpp"
+#include "../Render/Raycaster.hpp"
+
+class EnemyManager {
+  public:
+    void loadType(const std::vector<std::string>& content, bool isDebug);
+    void spawn(const std::vector<std::string>& mapArray);
+    void update(float dt, Player& player, const LevelWorld& world);
+    float shoot(float damage, const Camera& cam, const LevelWorld& world, sf::Vector2u winSize);
+    void draw(sf::RenderWindow& window, const Camera& cam, const Raycaster& raycaster,
+              const LevelWorld& world);
+    void setVolume(int vol);
+
+  private:
+    std::vector<std::unique_ptr<Enemy>> _types;
+    std::vector<EnemyInstance> _enemies;
+    int _volume = 100;
+};

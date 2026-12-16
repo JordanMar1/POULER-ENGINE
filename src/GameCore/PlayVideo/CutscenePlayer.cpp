@@ -1,18 +1,19 @@
+#include "CutscenePlayer.hpp"
 #include "../../Credits/Credits.hpp"
-#include "../GameCore.hpp"
+#include "../Common.hpp"
+#include "../Views/ViewManager.hpp"
 #include <SFML/Window/Keyboard.hpp>
 
-void GameCore::playVideo(std::string path) {
-    auto& win = _window->getWindow();
-    applyPixelView();
+void CutscenePlayer::play(const std::string& path, sf::RenderWindow& win, Menu* menu) {
+    ViewManager::applyPixelView(win);
     try {
         VideoPlayer video(path);
         sf::Sprite sprite(video.texture());
         const sf::Vector2f winSize(win.getSize());
         const sf::Vector2f vidSize(video.size());
         sprite.setScale({winSize.x / vidSize.x, winSize.y / vidSize.y});
-        if (_menu)
-            _menu->stopMusic();
+        if (menu)
+            menu->stopMusic();
         video.start();
         bool running = true;
         while (running && win.isOpen()) {
@@ -22,9 +23,8 @@ void GameCore::playVideo(std::string path) {
                 else if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
                     if (key->code == sf::Keyboard::Key::Escape)
                         running = false;
-                }
-                else if (event->is<sf::Event::Resized>())
-                    applyPixelView();
+                } else if (event->is<sf::Event::Resized>())
+                    ViewManager::applyPixelView(win);
             }
             video.update();
             if (video.finished())

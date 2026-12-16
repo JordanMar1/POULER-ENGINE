@@ -1,0 +1,121 @@
+#include "GameplayScreen.hpp"
+#include "../Hud/HudBuilder.hpp"
+#include "../Views/ViewManager.hpp"
+#include <SFML/Window/Mouse.hpp>
+
+namespace {
+sf::Vector2i windowCenter(const sf::RenderWindow& w) {
+    return {static_cast<int>(w.getSize().x / 2), static_cast<int>(w.getSize().y / 2)};
+}
+} // namespace
+
+void GameplayScreen::handleEvents(bool isDebug) {
+    while (const std::optional event = win().pollEvent()) {
+        if (event->is<sf::Event::Closed>()) {
+            win().close();
+            _ctx.state = GameState::Exit;
+            continue;
+        }
+        if (event->is<sf::Event::Resized>())
+            ViewManager::applyPixelView(win());
+        if (event->is<sf::Event::FocusGained>())
+            sf::Mouse::setPosition(windowCenter(win()), win());
+        Weapon* w = _ctx.weapons.equipped();
+        if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
+            if (key->code == sf::Keyboard::Key::F3)
+                _ctx.window.toggleFps(isDebug);
+            if (key->code == sf::Keyboard::Key::F11)
+                _ctx.window.toggleFullscreen(isDebug);
+            if (key->code == sf::Keyboard::Key::Escape)
+                _ctx.state = GameState::LevelChoice;
+            if (w) {
+                if (key->code == _ctx.binds.getKey("checkAmmo")) {
+                    w->check();
+                    _hud.triggerCheck();
+                }
+                if (key->code == _ctx.binds.getKey("reload"))
+                    w->reload();
+            }
+            if (key->code == _ctx.binds.getKey("nextWeapon"))
+                _ctx.weapons.switchWeapon(+1);
+            if (key->code == _ctx.binds.getKey("prevWeapon"))
+                _ctx.weapons.switchWeapon(-1);
+            if (key->code == _ctx.binds.getKey("use"))
+                _walls.use(_player.camera());
+        }
+
+        if (const auto* wheel = event->getIf<sf::Event::MouseWheelScrolled>()) {
+            if (wheel->wheel == _ctx.binds.getMouseWheel("fastWeapon")) {
+                if (wheel->delta > 0.f)
+                    _ctx.weapons.switchWeapon(-1);
+                else if (wheel->delta < 0.f)
+                    _ctx.weapons.switchWeapon(+1);
+            }
+        }
+    }
+}
+
+void GameplayScreen::handleShooting(float dt) {
+    Weapon* w = _ctx.weapons.equipped();
+    if (!w)
+        return;
+    const Camera& cam = _player.camera();
+    int ammoBefore = w->getAmmo();
+    if (sf::Keyboard::isKeyPressed(_ctx.binds.getKey("shoot")) ||
+        sf::Mouse::isButtonPressed(_ctx.binds.getMouseButton("shootMouse")))
+        w->shoot();
+    if (w->getAmmo() < ammoBefore) {
+        const sf::Vector2u winSize = win().getSize();
+        const float projScale = static_cast<float>(winSize.y) * 6.f;
+        float enemyDist = _enemies.shoot(w->getDamage(), cam, _world, winSize);
+        _walls.shoot(w->getDamage(), enemyDist, cam, _world.eyeHeight(cam.posX, cam.posY),
+                     projScale);
+    }
+    w->update(dt);
+}
+
+void GameplayScreen::render(mapContent& level, float dt) {
+    const Camera& cam = _player.camera();
+    win().clear();
+    _raycaster.render(win(), level, cam, _world, _walls);
+    _enemies.draw(win(), cam, _raycaster, _world);
+    _ctx.weapons.drawEquipped(win());
+    _hud.render(win(), buildHudStats(_player.player(), _ctx.weapons.equipped()), dt);
+    _ctx.menu.drawFps(win(), _ctx.window.getFps(), static_cast<int>(_ctx.fps.smoothed()));
+    win().display();
+}
+
+void GameplayScreen::run(bool isDebug) {
+    ViewManager::applyPixelView(win());
+    _ctx.menu.stopMusic();
+    mapContent& level = _ctx.map.getMap(_ctx.chosenLevel);
+    level.playMusic();
+    level.setMusicVol(_ctx.binds.getSettings().getMusicVolume());
+    sf::Clock clock;
+    _world.setLevel(level);
+    _enemies.spawn(level._mapArray);
+    _walls.spawn(level._mapArray);
+    win().setMouseCursorVisible(false);
+    win().setMouseCursorGrabbed(true);
+    sf::Mouse::setPosition(windowCenter(win()), win());
+    _player.setup(level);
+    _ctx.weapons.resetAll();
+    _ctx.fps.reset();
+    while (win().isOpen() && _ctx.state == GameState::Playing) {
+        float dt = clock.restart().asSeconds();
+        _ctx.fps.update();
+        handleEvents(isDebug);
+        _player.update(dt, _world, _ctx.binds, win());
+        _enemies.update(dt, _player.player(), _world);
+        _walls.update(dt);
+        handleShooting(dt);
+        render(level, dt);
+        if (_player.player().hp <= 0) {
+            _player.player().hp = _player.player().maxHp;
+            _ctx.state = GameState::LevelChoice;
+        }
+    }
+    level.stopMusic();
+    win().setMouseCursorVisible(true);
+    win().setMouseCursorGrabbed(false);
+}

@@ -1,0 +1,32 @@
+#pragma once
+
+#include "../Controller/PlayerController.hpp"
+#include "../Enemies/EnemyManager.hpp"
+#include "../Render/Raycaster.hpp"
+#include "../Walls/WallManager.hpp"
+#include "../World/LevelWorld.hpp"
+#include "IScreen.hpp"
+
+class GameplayScreen : public IScreen {
+  public:
+    GameplayScreen(GameContext& ctx, PlayerController& player, EnemyManager& enemies,
+                   WallManager& walls, LevelWorld& world, Raycaster& raycaster, InterfaceItems& hud)
+        : IScreen(ctx), _player(player), _enemies(enemies), _walls(walls), _world(world),
+          _raycaster(raycaster), _hud(hud) {
+    }
+    void run(bool isDebug) override;
+
+  protected:
+    void handleEvents(bool isDebug) override;
+
+  private:
+    void handleShooting(float dt);
+    void render(mapContent& level, float dt);
+
+    PlayerController& _player;
+    EnemyManager& _enemies;
+    WallManager& _walls;
+    LevelWorld& _world;
+    Raycaster& _raycaster;
+    InterfaceItems& _hud;
+};

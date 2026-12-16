@@ -1,4 +1,5 @@
-#include <string>
+#include "openURL.hpp"
+#include <cstdlib>
 
 void openURL(const std::string& url) {
 #ifdef _WIN32

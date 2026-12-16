@@ -85,14 +85,6 @@ add_executable(poulerEngine
     src/Error/ErrorHandler.cpp
     src/GameData/GameData.cpp
     src/Window/Window.cpp
-    src/GameCore/GameCore.cpp
-    src/GameCore/Game/GameCoreEnemies.cpp
-    src/GameCore/Game/GameLoop.cpp
-    src/GameCore/Game/GameSettings.cpp
-    src/GameCore/Menus/LevelChoice.cpp
-    src/GameCore/Menus/MainMenu.cpp
-    src/GameCore/Menus/Options.cpp
-    src/GameCore/Menus/WeaponChoice.cpp
     src/Menu/Menu.cpp
     src/Map/map.cpp
     src/Map/mapContent.cpp
@@ -103,13 +95,25 @@ add_executable(poulerEngine
     src/Enemy/Enemy.cpp
     src/InterfaceItems/InterfaceItems.cpp
     src/Credits/Credits.cpp
-    src/GameCore/PlayVideo/PlayVideo.cpp
-    src/GameCore/openURL/openURL.cpp
-    src/GameCore/FPS/fps.cpp
-    src/GameCore/Views/Views.cpp
     src/Settings/Settings.cpp
     src/Wall/Wall.cpp
-    src/GameCore/Game/GameCoreWalls.cpp
+    src/GameCore/GameCore.cpp
+    src/GameCore/FPS/FpsCounter.cpp
+    src/GameCore/Views/ViewManager.cpp
+    src/GameCore/PlayVideo/CutscenePlayer.cpp
+    src/GameCore/openURL/openURL.cpp
+    src/GameCore/Hud/HudBuilder.cpp
+    src/GameCore/Inventory/WeaponInventory.cpp
+    src/GameCore/Walls/WallManager.cpp
+    src/GameCore/World/LevelWorld.cpp
+    src/GameCore/Enemies/EnemyManager.cpp
+    src/GameCore/Controller/PlayerController.cpp
+    src/GameCore/Render/Raycaster.cpp
+    src/GameCore/Screens/MenuScreen.cpp
+    src/GameCore/Screens/OptionsScreen.cpp
+    src/GameCore/Screens/LevelChoiceScreen.cpp
+    src/GameCore/Screens/WeaponChoiceScreen.cpp
+    src/GameCore/Screens/GameplayScreen.cpp
 )
 
 target_compile_features(poulerEngine PRIVATE cxx_std_20)
