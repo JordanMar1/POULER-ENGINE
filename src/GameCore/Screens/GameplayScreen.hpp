@@ -14,7 +14,7 @@ class GameplayScreen : public IScreen {
         : IScreen(ctx), _player(player), _enemies(enemies), _walls(walls), _world(world),
           _raycaster(raycaster), _hud(hud) {
     }
-    void run(bool isDebug) override;
+    void run(bool isDebug, Steam st) override;
 
   protected:
     void handleEvents(bool isDebug) override;

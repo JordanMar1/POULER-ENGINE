@@ -19,7 +19,7 @@ function Do-Fclean {
     Do-Clean
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
         "CMakeCache.txt", "Makefile", $NAME, "$NAME.exe", "binds.cfg",
-        "cmake_install.cmake", "*.a", "_deps", "*.lnk", "include"
+        "cmake_install.cmake", "*.a", "_deps", "*.lnk", "include", "*.so"
     Clear-Host
 }
 

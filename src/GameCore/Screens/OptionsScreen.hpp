@@ -7,12 +7,12 @@ class OptionsScreen : public IScreen {
     OptionsScreen(GameContext& ctx, std::function<void()> onSettingsChanged)
         : IScreen(ctx), _onSettingsChanged(std::move(onSettingsChanged)) {
     }
-    void run(bool isDebug) override;
+    void run(bool isDebug, Steam st) override;
 
   protected:
     void handleEvents(bool isDebug) override;
 
   private:
-    void drawBinds(float smoothedFps);
+    void drawBinds(float smoothedFps, Steam st);
     std::function<void()> _onSettingsChanged;
 };

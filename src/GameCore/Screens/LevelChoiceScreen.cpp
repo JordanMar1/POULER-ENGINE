@@ -27,7 +27,7 @@ void LevelChoiceScreen::handleEvents(bool isDebug) {
     }
 }
 
-void LevelChoiceScreen::run(bool isDebug) {
+void LevelChoiceScreen::run(bool isDebug, Steam st) {
     Menu& menu = _ctx.menu;
     ViewManager::applyMenuView(win());
     menu.stopMusic();
@@ -43,6 +43,7 @@ void LevelChoiceScreen::run(bool isDebug) {
         _ctx.map.displayMaps(isDebug, _ctx.chosenLevel, win(), menu.getFont(3), menu.getColor(3),
                              menu.getBColor(3), menu.getBSize(3), menu.getColor(5),
                              menu.getBColor(5), menu.getBSize(5));
+        st.update();
         win().display();
     }
 }

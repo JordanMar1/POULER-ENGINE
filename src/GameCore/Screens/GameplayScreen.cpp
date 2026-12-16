@@ -85,7 +85,7 @@ void GameplayScreen::render(mapContent& level, float dt) {
     win().display();
 }
 
-void GameplayScreen::run(bool isDebug) {
+void GameplayScreen::run(bool isDebug, Steam st) {
     ViewManager::applyPixelView(win());
     _ctx.menu.stopMusic();
     mapContent& level = _ctx.map.getMap(_ctx.chosenLevel);
@@ -109,6 +109,7 @@ void GameplayScreen::run(bool isDebug) {
         _enemies.update(dt, _player.player(), _world);
         _walls.update(dt);
         handleShooting(dt);
+        st.update();
         render(level, dt);
         if (_player.player().hp <= 0) {
             _player.player().hp = _player.player().maxHp;

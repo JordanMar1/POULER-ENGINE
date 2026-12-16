@@ -32,7 +32,7 @@ void OptionsScreen::handleEvents(bool isDebug) {
     }
 }
 
-void OptionsScreen::drawBinds(float smoothedFps) {
+void OptionsScreen::drawBinds(float smoothedFps, Steam st) {
     auto& w = win();
     Menu& menu = _ctx.menu;
     ViewManager::applyMenuView(w);
@@ -42,17 +42,18 @@ void OptionsScreen::drawBinds(float smoothedFps) {
     _ctx.binds.displayBinds(w, menu.getFont(2), menu.getColor(2), menu.getBColor(2),
                             menu.getBSize(2), menu.getColor(6), menu.getBColor(6),
                             menu.getBSize(6));
+    st.update();
     w.display();
 }
 
-void OptionsScreen::run(bool isDebug) {
+void OptionsScreen::run(bool isDebug, Steam st) {
     _ctx.menu.stopMusic();
     _ctx.menu.playMusic(2);
     _ctx.fps.reset();
 
     while (win().isOpen() && _ctx.state == GameState::Options) {
         _ctx.fps.update();
-        drawBinds(_ctx.fps.smoothed());
+        drawBinds(_ctx.fps.smoothed(), st);
         if (_ctx.binds.getSettings().consumeChanged())
             _onSettingsChanged();
         handleEvents(isDebug);
