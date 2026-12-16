@@ -7,25 +7,31 @@ find_package(Threads REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
     libavformat libavcodec libswscale libswresample libavutil)
+
+# ==============================================================================
+# 1. Dépendances (récupérées avec git)
+# ==============================================================================
 include(FetchContent)
 
 FetchContent_Declare(
     discord_rpc_src
-    URL https://github.com/discord/discord-rpc/archive/refs/tags/v3.4.0.tar.gz
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include/discord-rpc
-    SOURCE_SUBDIR pas_de_cmake
+    GIT_REPOSITORY https://github.com/discord/discord-rpc.git
+    GIT_TAG        v3.4.0
+    GIT_SHALLOW    TRUE
+    SOURCE_SUBDIR  pas_de_cmake
 )
 FetchContent_Declare(
     rapidjson_src
-    URL https://github.com/Tencent/rapidjson/archive/refs/tags/v1.1.0.tar.gz
-    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include/rapidjson
-    SOURCE_SUBDIR pas_de_cmake
+    GIT_REPOSITORY https://github.com/Tencent/rapidjson.git
+    GIT_TAG        v1.1.0
+    GIT_SHALLOW    TRUE
+    SOURCE_SUBDIR  pas_de_cmake
 )
-
 FetchContent_MakeAvailable(discord_rpc_src rapidjson_src)
 
+# ==============================================================================
+# 2. Discord RPC
+# ==============================================================================
 set(DRPC ${discord_rpc_src_SOURCE_DIR}/src)
 
 set(DISCORD_SRC
@@ -62,7 +68,7 @@ add_library(discord_rpc_lib STATIC ${DISCORD_SRC})
 
 target_include_directories(discord_rpc_lib
     PUBLIC  ${discord_rpc_src_SOURCE_DIR}/include
-    PRIVATE ${rapidjson_src_SOURCE_DIR}/include
+    PRIVATE ${rapidjson_src_SOURCE_DIR}/include ${DRPC}
 )
 target_compile_features(discord_rpc_lib PRIVATE cxx_std_17)
 
@@ -98,6 +104,7 @@ add_executable(poulerEngine
     src/Settings/Settings.cpp
     src/Wall/Wall.cpp
     src/GameCore/GameCore.cpp
+    src/GameCore/steamworks/steam.cpp
     src/GameCore/FPS/FpsCounter.cpp
     src/GameCore/Views/ViewManager.cpp
     src/GameCore/PlayVideo/CutscenePlayer.cpp
@@ -131,3 +138,37 @@ target_link_libraries(poulerEngine PRIVATE
     PkgConfig::FFMPEG
     Threads::Threads
 )
+
+# ==============================================================================
+# 4. Steamworks (activé seulement si le SDK est présent)
+# ==============================================================================
+set(STEAM_SDK ${CMAKE_CURRENT_SOURCE_DIR}/src/steam/sdk)
+
+if(EXISTS ${STEAM_SDK}/public/steam/steam_api.h)
+    add_library(steam_api SHARED IMPORTED)
+    set_target_properties(steam_api PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES ${STEAM_SDK}/public)
+
+    if(WIN32)
+        set_target_properties(steam_api PROPERTIES
+            IMPORTED_IMPLIB   ${STEAM_SDK}/redistributable_bin/win64/steam_api64.lib
+            IMPORTED_LOCATION ${STEAM_SDK}/redistributable_bin/win64/steam_api64.dll)
+    elseif(APPLE)
+        set_target_properties(steam_api PROPERTIES
+            IMPORTED_LOCATION ${STEAM_SDK}/redistributable_bin/osx/libsteam_api.dylib)
+    else()
+        set_target_properties(steam_api PROPERTIES
+            IMPORTED_LOCATION ${STEAM_SDK}/redistributable_bin/linux64/libsteam_api.so)
+        set_target_properties(poulerEngine PROPERTIES BUILD_RPATH "$ORIGIN")
+    endif()
+
+    target_link_libraries(poulerEngine PRIVATE steam_api)
+    target_compile_definitions(poulerEngine PRIVATE POULER_STEAM)
+
+    add_custom_command(TARGET poulerEngine POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:steam_api> $<TARGET_FILE_DIR:poulerEngine>)
+    message(STATUS "Steamworks : activé")
+else()
+    message(STATUS "Steamworks : SDK absent de ${STEAM_SDK}, compilation sans Steam")
+endif()

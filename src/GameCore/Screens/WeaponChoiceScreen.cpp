@@ -87,7 +87,7 @@ void WeaponChoiceScreen::drawPlayButton() {
     win().draw(text);
 }
 
-void WeaponChoiceScreen::run(bool isDebug) {
+void WeaponChoiceScreen::run(bool isDebug, Steam st) {
     Menu& menu = _ctx.menu;
     ViewManager::applyMenuView(win());
     menu.stopMusic();
@@ -101,6 +101,7 @@ void WeaponChoiceScreen::run(bool isDebug) {
         menu.drawFps(win(), _ctx.window.getFps(), static_cast<int>(_ctx.fps.smoothed()));
         drawWeapons();
         drawPlayButton();
+        st.update();
         win().display();
     }
 }

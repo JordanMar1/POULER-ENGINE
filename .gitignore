@@ -21,3 +21,8 @@ settings.cfg
 
 #include
 include
+
+#steamworks
+src/steam/sdk
+libsteam_api.so
+steam_appid.txt

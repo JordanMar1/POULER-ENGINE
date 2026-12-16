@@ -14,6 +14,7 @@
 #include "Screens/WeaponChoiceScreen.hpp"
 #include "Walls/WallManager.hpp"
 #include "World/LevelWorld.hpp"
+#include "steamworks/steam.hpp"
 
 class GameCore {
   public:
@@ -43,4 +44,5 @@ class GameCore {
     std::unique_ptr<LevelChoiceScreen> _levelScreen;
     std::unique_ptr<WeaponChoiceScreen> _weaponScreen;
     std::unique_ptr<GameplayScreen> _gameScreen;
+    Steam _st;
 };

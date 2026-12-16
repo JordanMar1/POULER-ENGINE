@@ -2,7 +2,7 @@
 #include "../Views/ViewManager.hpp"
 #include "../openURL/openURL.hpp"
 
-void MenuScreen::run(bool isDebug) {
+void MenuScreen::run(bool isDebug, Steam st) {
     ViewManager::applyMenuView(win());
     _ctx.menu.stopMusic();
     _ctx.menu.playMusic(1);
@@ -14,6 +14,7 @@ void MenuScreen::run(bool isDebug) {
         _ctx.menu.drawImage(win(), 1);
         _ctx.menu.drawButtons(win());
         _ctx.menu.drawFps(win(), _ctx.window.getFps(), static_cast<int>(_ctx.fps.smoothed()));
+        st.update();
         win().display();
     }
 }

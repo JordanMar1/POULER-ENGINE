@@ -7,7 +7,7 @@ class WeaponChoiceScreen : public IScreen {
   public:
     WeaponChoiceScreen(GameContext& ctx, PlayerController& player) : IScreen(ctx), _player(player) {
     }
-    void run(bool isDebug) override;
+    void run(bool isDebug, Steam st) override;
 
   protected:
     void handleEvents(bool isDebug) override;

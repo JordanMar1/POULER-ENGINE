@@ -4,7 +4,7 @@
 #include "../Views/ViewManager.hpp"
 #include <SFML/Window/Keyboard.hpp>
 
-void CutscenePlayer::play(const std::string& path, sf::RenderWindow& win, Menu* menu) {
+void CutscenePlayer::play(const std::string& path, sf::RenderWindow& win, Menu* menu, Steam st) {
     ViewManager::applyPixelView(win);
     try {
         VideoPlayer video(path);
@@ -31,6 +31,7 @@ void CutscenePlayer::play(const std::string& path, sf::RenderWindow& win, Menu* 
                 running = false;
             win.clear();
             win.draw(sprite);
+            st.update();
             win.display();
         }
     } catch (const std::exception& e) {
