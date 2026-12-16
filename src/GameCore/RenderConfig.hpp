@@ -2,7 +2,6 @@
 
 #include <cmath>
 
-
 namespace rc {
 
 constexpr float FOV = 1.0472f;

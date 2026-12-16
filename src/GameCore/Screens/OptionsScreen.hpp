@@ -8,8 +8,10 @@ class OptionsScreen : public IScreen {
         : IScreen(ctx), _onSettingsChanged(std::move(onSettingsChanged)) {
     }
     void run(bool isDebug) override;
+
   protected:
     void handleEvents(bool isDebug) override;
+
   private:
     void drawBinds(float smoothedFps);
     std::function<void()> _onSettingsChanged;

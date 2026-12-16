@@ -26,8 +26,7 @@ class WallManager {
     bool openDoorLintel(int x, int y, float& limit) const;
 
     void use(const Camera& cam, float reach = USE_REACH);
-    void shoot(float damage, float enemyDist, const Camera& cam, float camHeight,
-               float projScale);
+    void shoot(float damage, float enemyDist, const Camera& cam, float camHeight, float projScale);
     bool castToSolid(const Camera& cam, float maxDist, int& tx, int& ty, float& dist) const;
     bool findTargetDoor(const Camera& cam, float maxDist, int& tx, int& ty) const;
 

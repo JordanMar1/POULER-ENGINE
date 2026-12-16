@@ -33,8 +33,7 @@ GameCore::GameCore(const GameData& gamedata, bool isDebug) : _world(_walls) {
             std::cout << "head to add" << std::endl;
     }
 
-    _ctx = std::make_unique<GameContext>(*_window, *_menu, _binds, *_map, _discord, _fps,
-                                         _weapons);
+    _ctx = std::make_unique<GameContext>(*_window, *_menu, _binds, *_map, _discord, _fps, _weapons);
     _menuScreen = std::make_unique<MenuScreen>(*_ctx);
     _optionsScreen = std::make_unique<OptionsScreen>(*_ctx, [this] { applySettings(); });
     _levelScreen = std::make_unique<LevelChoiceScreen>(*_ctx);

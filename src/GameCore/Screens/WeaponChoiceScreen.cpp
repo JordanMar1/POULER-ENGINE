@@ -34,8 +34,8 @@ void WeaponChoiceScreen::handleEvents(bool isDebug) {
                 if (_cursor == n)
                     _ctx.state = GameState::Playing;
                 else
-                    _ctx.weapons.toggleSelected(
-                        _cursor, static_cast<size_t>(_player.player().maxWeapons));
+                    _ctx.weapons.toggleSelected(_cursor,
+                                                static_cast<size_t>(_player.player().maxWeapons));
             }
         }
     }
@@ -48,7 +48,7 @@ void WeaponChoiceScreen::drawWeapons() {
         Weapon& w = _ctx.weapons.at(i);
         w.drawSelect(win(), x, y,
                      _ctx.weapons.isSelected(static_cast<int>(i)) ? sf::Color::Red
-                                                                   : sf::Color::White,
+                                                                  : sf::Color::White,
                      static_cast<int>(i) == _cursor);
         if (i % 5 == 0 && i != 0) {
             y += 50 + w.getIconHeight();

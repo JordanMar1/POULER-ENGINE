@@ -5,8 +5,7 @@
 
 class WeaponChoiceScreen : public IScreen {
   public:
-    WeaponChoiceScreen(GameContext& ctx, PlayerController& player)
-        : IScreen(ctx), _player(player) {
+    WeaponChoiceScreen(GameContext& ctx, PlayerController& player) : IScreen(ctx), _player(player) {
     }
     void run(bool isDebug) override;
 

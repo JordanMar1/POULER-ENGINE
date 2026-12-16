@@ -10,8 +10,7 @@
 class GameplayScreen : public IScreen {
   public:
     GameplayScreen(GameContext& ctx, PlayerController& player, EnemyManager& enemies,
-                   WallManager& walls, LevelWorld& world, Raycaster& raycaster,
-                   InterfaceItems& hud)
+                   WallManager& walls, LevelWorld& world, Raycaster& raycaster, InterfaceItems& hud)
         : IScreen(ctx), _player(player), _enemies(enemies), _walls(walls), _world(world),
           _raycaster(raycaster), _hud(hud) {
     }

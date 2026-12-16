@@ -95,9 +95,9 @@ void Raycaster::computeColumnRange(const FrameParams& fp, int startCol, int endC
             int mapY = static_cast<int>(sampleY);
             float correctedDist = std::max(0.05f, distance * cosCorrection);
             float invDist = projScale / (correctedDist * 100.f);
-            bool isWall = (sampleX < 0.f || sampleY < 0.f || mapY >= mapH || mapX < 0 ||
-                           mapX >= static_cast<int>(map[mapY].size()) ||
-                           walls.isSolidAt(mapX, mapY));
+            bool isWall =
+                (sampleX < 0.f || sampleY < 0.f || mapY >= mapH || mapX < 0 ||
+                 mapX >= static_cast<int>(map[mapY].size()) || walls.isSolidAt(mapX, mapY));
             float worldH = isWall ? 99.f : world.tileHeight(mapX, mapY) * stairSize;
             float y = horizon - (worldH - camHeight) * invDist;
             bool lintel = false;
