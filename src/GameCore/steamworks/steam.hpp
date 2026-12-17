@@ -8,4 +8,6 @@ class Steam {
         void update();
         void shutdown();
         void setStatus(std::string st);
+    private:
+        bool _isPb = false;
 };
