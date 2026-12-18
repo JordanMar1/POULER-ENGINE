@@ -28,8 +28,8 @@ bool LevelWorld::canWalkTo(float x, float y, int playerHeight, float bodyHeight)
     int targetHeight = tileHeight(static_cast<int>(x), static_cast<int>(y));
     if (targetHeight > playerHeight + _level->_maxStepUp)
         return false;
-    const float eye = playerHeight * _level->_stairSize +
-                      _level->_stairSize * _level->_maxStepUp + bodyHeight;
+    const float eye =
+        playerHeight * _level->_stairSize + _level->_stairSize * _level->_maxStepUp + bodyHeight;
     return canPassUnder(x, y, eye);
 }
 
@@ -61,8 +61,7 @@ bool LevelWorld::canPassUnder(float x, float y, float eyeHeight) const {
     return true;
 }
 
-float LevelWorld::leanOffset(float px, float py, float angle, float want,
-                             float bodyHeight) const {
+float LevelWorld::leanOffset(float px, float py, float angle, float want, float bodyHeight) const {
     if (std::fabs(want) < 0.001f)
         return 0.f;
     const float sign = want < 0.f ? -1.f : 1.f;

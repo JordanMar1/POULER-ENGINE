@@ -94,7 +94,8 @@ void PlayerController::update(float dt, const LevelWorld& world, Binds& binds,
     const float bodyHeight = static_cast<float>(_player->height) - crouchDrop * _crouchT;
     const float standSpeed =
         static_cast<float>(down("sprint") ? _player->sprintSpeed : _player->speed);
-    float moveSpeed = standSpeed + (static_cast<float>(_player->crouchSpeed) - standSpeed) * _crouchT;
+    float moveSpeed =
+        standSpeed + (static_cast<float>(_player->crouchSpeed) - standSpeed) * _crouchT;
     float angle = _player->getAngle();
     float posX = _player->getPosX();
     float posY = _player->getPosY();

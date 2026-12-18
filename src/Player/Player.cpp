@@ -26,7 +26,7 @@ Player::Player(std::vector<std::string> content, bool isDebug) {
         if (content[i].compare("crouch_time") == 0 && i + 1 < content.size())
             crouchTime = atof(content[i + 1].c_str());
         if (content[i].compare("crouch_height") == 0 && i + 1 < content.size())
-            crouchHeight = - atof(content[i + 1].c_str());
+            crouchHeight = -atof(content[i + 1].c_str());
     }
     if (isDebug) {
         std::cout << "FOUND PLAYER INFO:" << std::endl;
