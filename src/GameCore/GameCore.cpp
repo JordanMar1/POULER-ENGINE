@@ -60,6 +60,7 @@ void GameCore::applySettings() {
 // MAIN LOOP
 void GameCore::run(bool isDebug) {
     _st.init();
+    bool win = false;
     _discord.initDiscord();
     std::string lvlPres = "Level - " + _map->getMap(_ctx->chosenLevel)._name;
     _binds.load();
@@ -98,8 +99,22 @@ void GameCore::run(bool isDebug) {
                                      _window->getWindow(), _menu.get(), _st);
             }
             _st.setStatus("Playing -" + lvlPres);
+            win = _gameScreen->play(isDebug, _st);
             _discord.updatePresence("Playing - ", lvlPres.c_str());
-            _gameScreen->run(isDebug, _st);
+            if (win && _map->getMap(_ctx->chosenLevel)._endCutsc) {
+                _discord.updatePresence("Checking Debriefing...", lvlPres.c_str());
+                _st.setStatus("Checking Debriefing - " + lvlPres);
+                CutscenePlayer::play(_map->getMap(_ctx->chosenLevel)._endCutsc.value(),
+                                     _window->getWindow(), _menu.get(), _st);
+            } else {
+                if (_map->getMap(_ctx->chosenLevel)._deathCutsc) {
+                    _discord.updatePresence("Died on level - ", lvlPres.c_str());
+                    _st.setStatus("Died on level - " + lvlPres);
+                    CutscenePlayer::play(_map->getMap(_ctx->chosenLevel)._deathCutsc.value(),
+                                         _window->getWindow(), _menu.get(), _st);
+
+                }
+            }
             break;
         case GameState::Credits:
             _st.setStatus("Playing Credits - By JordanMar1");

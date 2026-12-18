@@ -34,6 +34,10 @@ mapContent::mapContent(const std::vector<std::string> content, bool isDebug) {
     for (size_t i = 1; i < n; i++) {
         if (content[i] == "begCutsc" && i + 1 < n)
             _begCutsc = content[i + 1];
+        if (content[i] == "endCutsc" && i + 1 < n)
+            _endCutsc = content[i + 1];
+        if (content[i] == "deaCutsc" && i + 1 < n)
+            _deathCutsc = content[i + 1];
         if (content[i] == "name" && i + 1 < n)
             _name = content[i + 1];
         if (content[i] == "music" && i + 1 < n) {
