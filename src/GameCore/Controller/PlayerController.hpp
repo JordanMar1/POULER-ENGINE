@@ -29,5 +29,6 @@ class PlayerController {
     std::unique_ptr<Player> _player;
     Camera _cam;
     float _lean = 0.f;
+    float _crouchT = 0.f;
     bool _onTeleporter = false;
 };

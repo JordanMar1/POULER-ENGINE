@@ -10,7 +10,7 @@ class Player {
     int hp = 100;
     int maxHp = 100;
     double height = 1;
-    double crouchHeight = 0.75;
+    double crouchHeight = -1.3;
     double speed = 12.0;
     double sprintSpeed = 16.0;
     double crouchSpeed = 10.0;
@@ -20,6 +20,7 @@ class Player {
     double posX = 1.0;
     double posY = 1.0;
     double angle = 0.0;
+    float crouchTime = 0.15f;
     double getPosX() const {
         return posX;
     }

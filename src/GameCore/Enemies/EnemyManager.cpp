@@ -1,7 +1,3 @@
-/*
-** Enemy logic: loading, spawn, AI, player hitscan, rendering
-*/
-
 #include "EnemyManager.hpp"
 #include "../RenderConfig.hpp"
 #include <SFML/Graphics/RenderStates.hpp>
@@ -147,7 +143,7 @@ float EnemyManager::shoot(float damage, const Camera& cam, const LevelWorld& wor
     const float PROJ_SCALE = static_cast<float>(winSize.y) * 6.f;
     const float horizon = static_cast<float>(winSize.y) / 2.f + cam.pitch;
     const float crossY = static_cast<float>(winSize.y) / 2.f;
-    const float camHeight = world.eyeHeight(cam.posX, cam.posY);
+    const float camHeight = world.eyeHeight(cam.posX, cam.posY) - cam.eyeDrop;
     EnemyInstance* best = nullptr;
     float bestDist = 1e9f;
     for (auto& e : _enemies) {
@@ -204,7 +200,7 @@ void EnemyManager::draw(sf::RenderWindow& window, const Camera& cam, const Rayca
     const float px = cam.x;
     const float py = cam.y;
     const float pa = cam.angle;
-    const float camHeight = world.eyeHeight(cam.posX, cam.posY);
+    const float camHeight = world.eyeHeight(cam.posX, cam.posY) - cam.eyeDrop;
     const float halfW = winSize.x * 0.5f;
     std::vector<Item> items;
     for (const auto& e : _enemies) {

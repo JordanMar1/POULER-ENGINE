@@ -9,4 +9,5 @@ struct Camera {
     float pitch = 0.f;
     float leanOffset = 0.f;
     float rollSlope = 0.f;
+    float eyeDrop = 0.f;
 };

@@ -442,7 +442,7 @@ void Raycaster::render(sf::RenderWindow& window, mapContent& currentLevel, const
         return;
     const sf::Vector2u winSize = window.getSize();
     const float PROJ_SCALE = static_cast<float>(winSize.y) * 6.f;
-    const float camHeight = world.eyeHeight(cam.posX, cam.posY);
+    const float camHeight = world.eyeHeight(cam.posX, cam.posY) - cam.eyeDrop;
     const int numRays = std::max(1, static_cast<int>(winSize.x) / RAY_COL_WIDTH);
     const float rayAngleStep = FOV / static_cast<float>(numRays);
     const float startAngle = cam.angle - FOV / 2.f;

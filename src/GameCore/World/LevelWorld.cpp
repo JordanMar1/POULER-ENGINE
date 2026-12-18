@@ -24,12 +24,12 @@ int LevelWorld::tileHeight(int mapX, int mapY) const {
     return 0;
 }
 
-bool LevelWorld::canWalkTo(float x, float y, int playerHeight) const {
+bool LevelWorld::canWalkTo(float x, float y, int playerHeight, float bodyHeight) const {
     int targetHeight = tileHeight(static_cast<int>(x), static_cast<int>(y));
     if (targetHeight > playerHeight + _level->_maxStepUp)
         return false;
     const float eye =
-        playerHeight * _level->_stairSize + _level->_stairSize * _level->_maxStepUp + 1.f;
+        playerHeight * _level->_stairSize + _level->_stairSize * _level->_maxStepUp + bodyHeight;
     return canPassUnder(x, y, eye);
 }
 
@@ -61,7 +61,7 @@ bool LevelWorld::canPassUnder(float x, float y, float eyeHeight) const {
     return true;
 }
 
-float LevelWorld::leanOffset(float px, float py, float angle, float want) const {
+float LevelWorld::leanOffset(float px, float py, float angle, float want, float bodyHeight) const {
     if (std::fabs(want) < 0.001f)
         return 0.f;
     const float sign = want < 0.f ? -1.f : 1.f;
@@ -71,21 +71,21 @@ float LevelWorld::leanOffset(float px, float py, float angle, float want) const 
     const float rightX = -std::sin(angle);
     const float rightY = std::cos(angle);
     int pH = tileHeight(static_cast<int>(px), static_cast<int>(py));
-    const float eye = eyeHeight(px, py);
+    const float eye = eyeHeight(px, py, bodyHeight);
     float d = 0.f;
     while (d < maxD) {
         float next = std::min(maxD, d + step);
         float x = px + rightX * sign * (next + margin);
         float y = py + rightY * sign * (next + margin);
-        if (!canWalkTo(x, y, pH) || !canPassUnder(x, y, eye))
+        if (!canWalkTo(x, y, pH, bodyHeight) || !canPassUnder(x, y, eye))
             break;
         d = next;
     }
     return sign * d;
 }
 
-float LevelWorld::eyeHeight(float px, float py) const {
-    const float eyeOffset = _level->_stairSize * _level->_maxStepUp + 1.f;
+float LevelWorld::eyeHeight(float px, float py, float bodyHeight) const {
+    const float eyeOffset = _level->_stairSize * _level->_maxStepUp + bodyHeight;
     int h = tileHeight(static_cast<int>(px), static_cast<int>(py));
     return h * _level->_stairSize + eyeOffset;
 }
