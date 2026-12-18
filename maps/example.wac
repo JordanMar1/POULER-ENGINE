@@ -195,6 +195,7 @@
 :name:Nuggetisassion - Offensive Generale:
 :begCutsc:assets/cutscene/ANTISPOILER.mp4:
 :endCutsc:assets/cutscene/win.mp4:
+:deaCutsc:assets/cutscene/Death.mp4:
 :id:1:
 :stair_size:5.0:
 :MAX_SU:2:

@@ -31,6 +31,7 @@ class mapContent {
     std::vector<TexEntry> _floors;
     std::optional<std::string> _begCutsc;
     std::optional<std::string> _endCutsc;
+    std::optional<std::string> _deathCutsc;
     float _stairSize = 5.0f;
     int _maxStepUp = 2;
     void playMusic();
