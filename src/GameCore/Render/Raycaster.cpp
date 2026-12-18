@@ -167,8 +167,7 @@ void Raycaster::computeColumnRange(const FrameParams& fp, int startCol, int endC
     const float camHeight = fp.camHeight;
     const float projScale = fp.projScale;
     const float projDiv = projScale / 100.f;
-    const float tileUnits =
-        100.f * static_cast<float>(RAY_COUNT * colWidth) / (FOV * projScale);
+    const float tileUnits = 100.f * static_cast<float>(RAY_COUNT * colWidth) / (FOV * projScale);
     const float invMaxDepth = 1.f / MAX_DEPTH;
 
     const float HORIZON = static_cast<float>(winSize.y) / 2.f;
@@ -196,16 +195,14 @@ void Raycaster::computeColumnRange(const FrameParams& fp, int startCol, int endC
         const float dDy = parY ? 1e30f : std::fabs(1.f / rayDirY);
         const int stepX = rayDirX < 0.f ? -1 : 1;
         const int stepY = rayDirY < 0.f ? -1 : 1;
-        float sideX =
-            parX ? 1e30f
-                 : (rayDirX < 0.f ? playerX - static_cast<float>(mapX)
-                                  : static_cast<float>(mapX) + 1.f - playerX) *
-                       dDx;
-        float sideY =
-            parY ? 1e30f
-                 : (rayDirY < 0.f ? playerY - static_cast<float>(mapY)
-                                  : static_cast<float>(mapY) + 1.f - playerY) *
-                       dDy;
+        float sideX = parX ? 1e30f
+                           : (rayDirX < 0.f ? playerX - static_cast<float>(mapX)
+                                            : static_cast<float>(mapX) + 1.f - playerX) *
+                                 dDx;
+        float sideY = parY ? 1e30f
+                           : (rayDirY < 0.f ? playerY - static_cast<float>(mapY)
+                                            : static_cast<float>(mapY) + 1.f - playerY) *
+                                 dDy;
         float cellH = fp.startCellH;
 
         auto flatSpan = [&](float yTop, float shadeDist) {
@@ -271,22 +268,21 @@ void Raycaster::computeColumnRange(const FrameParams& fp, int startCol, int endC
                     }
                     int r = 90, g = 90, b = 90;
                     if (pix) {
-                        const unsigned tx =
-                            std::min(tw - 1, static_cast<unsigned>((wx - static_cast<float>(fx)) * tw));
-                        const unsigned ty =
-                            std::min(th - 1, static_cast<unsigned>((wy - static_cast<float>(fy)) * th));
+                        const unsigned tx = std::min(
+                            tw - 1, static_cast<unsigned>((wx - static_cast<float>(fx)) * tw));
+                        const unsigned ty = std::min(
+                            th - 1, static_cast<unsigned>((wy - static_cast<float>(fy)) * th));
                         const std::uint8_t* p = pix + (static_cast<size_t>(ty) * tw + tx) * 4;
                         r = p[0];
                         g = p[1];
                         b = p[2];
                     }
-                    const int sh = static_cast<int>(
-                        256.f * (1.f - std::min(1.f, dist * invMaxDepth) * 0.75f));
+                    const int sh =
+                        static_cast<int>(256.f * (1.f - std::min(1.f, dist * invMaxDepth) * 0.75f));
                     const std::uint8_t cr = static_cast<std::uint8_t>((r * sh) >> 8);
                     const std::uint8_t cg = static_cast<std::uint8_t>((g * sh) >> 8);
                     const std::uint8_t cb = static_cast<std::uint8_t>((b * sh) >> 8);
-                    std::uint8_t* o =
-                        &_floorPixels[(static_cast<size_t>(py) * _floorLw + px0) * 4];
+                    std::uint8_t* o = &_floorPixels[(static_cast<size_t>(py) * _floorLw + px0) * 4];
                     for (int px = px0; px <= px1; px++, o += 4) {
                         o[0] = cr;
                         o[1] = cg;
@@ -321,8 +317,8 @@ void Raycaster::computeColumnRange(const FrameParams& fp, int startCol, int endC
 
             floorSpan(horizon - (cellH - camHeight) * invDist, cellH, distance);
 
-            const bool outside = mapX < 0 || mapY < 0 || mapY >= mapH ||
-                                 mapX >= static_cast<int>(map[mapY].size());
+            const bool outside =
+                mapX < 0 || mapY < 0 || mapY >= mapH || mapX >= static_cast<int>(map[mapY].size());
             const bool isWall = outside || walls.isSolidAt(mapX, mapY);
             const float worldH = isWall ? 99.f : world.tileHeight(mapX, mapY) * stairSize;
             float y = horizon - (worldH - camHeight) * invDist;
@@ -472,10 +468,9 @@ void Raycaster::render(sf::RenderWindow& window, mapContent& currentLevel, const
     _fp.startMapX = static_cast<int>(std::floor(cam.x));
     _fp.startMapY = static_cast<int>(std::floor(cam.y));
     _fp.startCellH = 0.f;
-    if (_fp.startMapY >= 0 && _fp.startMapY < static_cast<int>(map.size()) &&
-        _fp.startMapX >= 0 && _fp.startMapX < static_cast<int>(map[_fp.startMapY].size()))
-        _fp.startCellH =
-            world.tileHeight(_fp.startMapX, _fp.startMapY) * currentLevel._stairSize;
+    if (_fp.startMapY >= 0 && _fp.startMapY < static_cast<int>(map.size()) && _fp.startMapX >= 0 &&
+        _fp.startMapX < static_cast<int>(map[_fp.startMapY].size()))
+        _fp.startCellH = world.tileHeight(_fp.startMapX, _fp.startMapY) * currentLevel._stairSize;
 
     ensurePool();
     runParallel(numRays);

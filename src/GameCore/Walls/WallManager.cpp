@@ -10,7 +10,7 @@ constexpr float RAY_STEP = 0.02f;
 bool isWallChar(char c) {
     return c == 'W';
 }
-}
+} // namespace
 
 void WallManager::loadType(const std::vector<std::string>& content, bool isDebug) {
     _types.push_back(std::make_unique<Wall>(content, isDebug));
