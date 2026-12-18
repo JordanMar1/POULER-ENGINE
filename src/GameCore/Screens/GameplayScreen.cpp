@@ -85,8 +85,9 @@ void GameplayScreen::render(mapContent& level, float dt) {
     win().display();
 }
 
-void GameplayScreen::run(bool isDebug, Steam& st) {
+bool GameplayScreen::play(bool isDebug, Steam& st) {
     ViewManager::applyPixelView(win());
+    bool end = false;
     _ctx.menu.stopMusic();
     mapContent& level = _ctx.map.getMap(_ctx.chosenLevel);
     level.playMusic();
@@ -117,9 +118,17 @@ void GameplayScreen::run(bool isDebug, Steam& st) {
         if (_player.player().hp <= 0) {
             _player.player().hp = _player.player().maxHp;
             _ctx.state = GameState::LevelChoice;
+            end = false;
+        }
+        if (level._mapArray[_player.player().posY][_player.player().posX] == 'e') {
+            _player.player().hp = _player.player().maxHp;
+            _ctx.state = GameState::LevelChoice;
+            end = true;
         }
     }
     level.stopMusic();
     win().setMouseCursorVisible(true);
     win().setMouseCursorGrabbed(false);
+    _ctx.state = GameState::LevelChoice;
+    return end;
 }

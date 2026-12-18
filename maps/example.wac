@@ -194,6 +194,7 @@
 #map:
 :name:Nuggetisassion - Offensive Generale:
 :begCutsc:assets/cutscene/ANTISPOILER.mp4:
+:endCutsc:assets/cutscene/win.mp4:
 :id:1:
 :stair_size:5.0:
 :MAX_SU:2:
@@ -210,7 +211,7 @@ W             W                                             W
 W             D                                             W
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-W1    W            W                        W               W
+W1    W           eW                        W               W
 W     W            W                        W               W
 WWWWW WWWWW WWWWWWWW                        WWWWWWWWWW   WWWW
 W                                           W               W

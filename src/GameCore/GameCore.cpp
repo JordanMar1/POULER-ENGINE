@@ -99,7 +99,12 @@ void GameCore::run(bool isDebug) {
             }
             _st.setStatus("Playing -" + lvlPres);
             _discord.updatePresence("Playing - ", lvlPres.c_str());
-            _gameScreen->run(isDebug, _st);
+            if (_gameScreen->play(isDebug, _st) && _map->getMap(_ctx->chosenLevel)._endCutsc) {
+                _discord.updatePresence("Checking Debriefing...", lvlPres.c_str());
+                _st.setStatus("Checking Debriefing - " + lvlPres);
+                CutscenePlayer::play(_map->getMap(_ctx->chosenLevel)._endCutsc.value(),
+                                     _window->getWindow(), _menu.get(), _st);
+            }
             break;
         case GameState::Credits:
             _st.setStatus("Playing Credits - By JordanMar1");
