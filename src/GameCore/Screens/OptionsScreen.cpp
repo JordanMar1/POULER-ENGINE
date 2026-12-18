@@ -32,7 +32,7 @@ void OptionsScreen::handleEvents(bool isDebug) {
     }
 }
 
-void OptionsScreen::drawBinds(float smoothedFps, Steam st) {
+void OptionsScreen::drawBinds(float smoothedFps, Steam& st) {
     auto& w = win();
     Menu& menu = _ctx.menu;
     ViewManager::applyMenuView(w);
@@ -46,7 +46,7 @@ void OptionsScreen::drawBinds(float smoothedFps, Steam st) {
     w.display();
 }
 
-void OptionsScreen::run(bool isDebug, Steam st) {
+void OptionsScreen::run(bool isDebug, Steam& st) {
     _ctx.menu.stopMusic();
     _ctx.menu.playMusic(2);
     _ctx.fps.reset();

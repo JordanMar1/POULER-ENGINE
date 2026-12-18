@@ -50,7 +50,7 @@ void WeaponChoiceScreen::drawWeapons() {
                      _ctx.weapons.isSelected(static_cast<int>(i)) ? sf::Color::Red
                                                                   : sf::Color::White,
                      static_cast<int>(i) == _cursor);
-        if (i % 5 == 0 && i != 0) {
+        if ((i + 1) % 5 == 0) {
             y += 50 + w.getIconHeight();
             x = 50;
         } else
@@ -58,7 +58,7 @@ void WeaponChoiceScreen::drawWeapons() {
     }
 }
 
-void WeaponChoiceScreen::drawPlayButton() {
+void WeaponChoiceScreen::layoutPlayButton() {
     Menu& menu = _ctx.menu;
     sf::Vector2u windowSize = win().getSize();
 
@@ -67,27 +67,34 @@ void WeaponChoiceScreen::drawPlayButton() {
     float margin = 30.f;
     sf::Vector2f buttonPos(windowSize.x - buttonWidth - margin,
                            windowSize.y - buttonHeight - margin);
-    sf::RectangleShape button(sf::Vector2f(buttonWidth, buttonHeight));
-    button.setPosition(buttonPos);
-    button.setFillColor(sf::Color::White);
-    if (_cursor == static_cast<int>(_ctx.weapons.size()))
-        button.setOutlineColor(sf::Color::Red);
-    button.setOutlineThickness(2.f);
-    const sf::Font& font = menu.getFont(4);
-    sf::Text text(font, "Pley", 24);
-    text.setFillColor(menu.getColor(4));
-    text.setOutlineColor(menu.getBColor(4));
-    text.setOutlineThickness(menu.getBSize(4));
-    sf::FloatRect textBounds = text.getLocalBounds();
-    text.setOrigin(sf::Vector2f(textBounds.position.x + textBounds.size.x / 2.f,
-                                textBounds.position.y + textBounds.size.y / 2.f));
-    text.setPosition(
+    _button.setSize(sf::Vector2f(buttonWidth, buttonHeight));
+    _button.setPosition(buttonPos);
+    _button.setFillColor(sf::Color::White);
+    _button.setOutlineThickness(2.f);
+    _playText.reset();
+    _playFont = menu.getFont(4);
+    _playText.emplace(_playFont, "Pley", 24);
+    _playText->setFillColor(menu.getColor(4));
+    _playText->setOutlineColor(menu.getBColor(4));
+    _playText->setOutlineThickness(menu.getBSize(4));
+    sf::FloatRect textBounds = _playText->getLocalBounds();
+    _playText->setOrigin(sf::Vector2f(textBounds.position.x + textBounds.size.x / 2.f,
+                                      textBounds.position.y + textBounds.size.y / 2.f));
+    _playText->setPosition(
         sf::Vector2f(buttonPos.x + buttonWidth / 2.f, buttonPos.y + buttonHeight / 2.f));
-    win().draw(button);
-    win().draw(text);
+    _buttonLayoutSize = windowSize;
 }
 
-void WeaponChoiceScreen::run(bool isDebug, Steam st) {
+void WeaponChoiceScreen::drawPlayButton() {
+    if (!_playText || win().getSize() != _buttonLayoutSize)
+        layoutPlayButton();
+    _button.setOutlineColor(_cursor == static_cast<int>(_ctx.weapons.size()) ? sf::Color::Red
+                                                                             : sf::Color::White);
+    win().draw(_button);
+    win().draw(*_playText);
+}
+
+void WeaponChoiceScreen::run(bool isDebug, Steam& st) {
     Menu& menu = _ctx.menu;
     ViewManager::applyMenuView(win());
     menu.stopMusic();

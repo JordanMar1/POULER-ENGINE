@@ -4,6 +4,13 @@
 #include "../Common.hpp"
 #include "../Walls/WallManager.hpp"
 #include "../World/LevelWorld.hpp"
+#include <atomic>
+#include <condition_variable>
+#include <cstdint>
+#include <mutex>
+#include <thread>
+#include <utility>
+#include <vector>
 
 struct RaySlice {
     float x = 0.f;
@@ -17,9 +24,13 @@ struct RaySlice {
     bool overlay = false;
 };
 
-// Rendering class
 class Raycaster {
   public:
+    Raycaster() = default;
+    ~Raycaster();
+    Raycaster(const Raycaster&) = delete;
+    Raycaster& operator=(const Raycaster&) = delete;
+
     void render(sf::RenderWindow& window, mapContent& level, const Camera& cam,
                 const LevelWorld& world, const WallManager& walls);
     const std::vector<float>& depth() const {
@@ -38,6 +49,11 @@ class Raycaster {
         float projScale = 0.f;
         float startAngle = 0.f;
         float rayAngleStep = 0.f;
+        float camCos = 1.f;
+        float camSin = 0.f;
+        int startMapX = 0;
+        int startMapY = 0;
+        float startCellH = 0.f;
     };
     struct ColumnLintels {
         int n = 0;
@@ -52,6 +68,13 @@ class Raycaster {
     void prepareFloor(sf::Vector2u winSize);
     void presentFloor(sf::RenderWindow& window, sf::Vector2u winSize);
 
+    void rebuildTables(int numRays, float rayAngleStep);
+
+    void ensurePool();
+    void runParallel(int numRays);
+    void runChunks(int tid);
+    void workerLoop(int tid);
+
     std::vector<std::vector<RaySlice>> _buffers;
     std::vector<float> _depth;
     sf::Texture _floorTex;
@@ -59,4 +82,24 @@ class Raycaster {
     bool _floorActive = false;
     unsigned _floorLw = 1, _floorLh = 1;
     std::vector<ColumnLintels> _lintels;
+
+    std::vector<float> _offCos, _offSin;
+    std::vector<int> _pxFirst, _pxLast;
+    int _tabRays = 0;
+    unsigned _tabLw = 0;
+    float _tabStep = 0.f;
+
+    sf::VertexArray _quads = sf::VertexArray(sf::PrimitiveType::Triangles);
+    std::vector<std::pair<const sf::Texture*, sf::VertexArray>> _textured, _overlays;
+
+    FrameParams _fp;
+    std::vector<std::thread> _workers;
+    std::mutex _mtx;
+    std::condition_variable _cvWork, _cvDone;
+    unsigned _generation = 0;
+    unsigned _pending = 0;
+    bool _quit = false;
+    bool _poolReady = false;
+    std::atomic<int> _next{0};
+    int _numRays = 0;
 };
