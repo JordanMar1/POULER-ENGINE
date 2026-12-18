@@ -23,6 +23,10 @@ Player::Player(std::vector<std::string> content, bool isDebug) {
             staminaCooldown = atof(content[i + 1].c_str());
         if (content[i].compare("max_weapons") == 0 && i + 1 < content.size())
             maxWeapons = atoi(content[i + 1].c_str());
+        if (content[i].compare("crouch_time") == 0 && i + 1 < content.size())
+            crouchTime = atof(content[i + 1].c_str());
+        if (content[i].compare("crouch_height") == 0 && i + 1 < content.size())
+            crouchHeight = - atof(content[i + 1].c_str());
     }
     if (isDebug) {
         std::cout << "FOUND PLAYER INFO:" << std::endl;
@@ -33,6 +37,7 @@ Player::Player(std::vector<std::string> content, bool isDebug) {
         std::cout << "Stamina: " << stamina << " Stamina Cooldown: " << staminaCooldown
                   << std::endl;
         std::cout << "Max Weapons: " << maxWeapons << std::endl;
+        std::cout << "Crouch Speed: " << crouchSpeed << std::endl;
     }
 }
 

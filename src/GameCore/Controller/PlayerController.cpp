@@ -19,6 +19,8 @@ void PlayerController::setup(const mapContent& level) {
     _cam.leanOffset = 0.f;
     _cam.rollSlope = 0.f;
     _lean = 0.f;
+    _crouchT = 0.f;
+    _cam.eyeDrop = 0.f;
     _player->hp = _player->maxHp;
     _player->stamina = _player->maxStamina;
     for (size_t i = 0; i < level._mapArray.size(); i++) {
@@ -80,12 +82,19 @@ void PlayerController::tryTeleport(const mapContent& level) {
 
 void PlayerController::update(float dt, const LevelWorld& world, Binds& binds,
                               sf::RenderWindow& win) {
-    const float walkSpeed = 3.f;
-    const float sprintMult = 1.6f;
-    const float BASE_SENS = 0.0005f; // sensitivity in radiants
+    const float BASE_SENS = 0.0005f;
     sf::Vector2f d = consumeMouseDelta(win);
     auto down = [&](const char* id) { return sf::Keyboard::isKeyPressed(binds.getKey(id)); };
-    float moveSpeed = walkSpeed * (down("sprint") ? sprintMult : 1.f);
+    const bool crouching = down("crouch");
+    const float crouchDrop = static_cast<float>(_player->height - _player->crouchHeight);
+    const float crouchTime = _player->crouchTime;
+    const float crouchStep = dt / crouchTime;
+    _crouchT += std::clamp((crouching ? 1.f : 0.f) - _crouchT, -crouchStep, crouchStep);
+    _cam.eyeDrop = crouchDrop * _crouchT;
+    const float bodyHeight = static_cast<float>(_player->height) - crouchDrop * _crouchT;
+    const float standSpeed =
+        static_cast<float>(down("sprint") ? _player->sprintSpeed : _player->speed);
+    float moveSpeed = standSpeed + (static_cast<float>(_player->crouchSpeed) - standSpeed) * _crouchT;
     float angle = _player->getAngle();
     float posX = _player->getPosX();
     float posY = _player->getPosY();
@@ -116,9 +125,9 @@ void PlayerController::update(float dt, const LevelWorld& world, Binds& binds,
         newX -= dirY * moveSpeed * dt;
         newY += dirX * moveSpeed * dt;
     }
-    if (world.canWalkTo(newX, posY, playerHeight))
+    if (world.canWalkTo(newX, posY, playerHeight, bodyHeight))
         posX = newX;
-    if (world.canWalkTo(posX, newY, playerHeight))
+    if (world.canWalkTo(posX, newY, playerHeight, bodyHeight))
         posY = newY;
     _player->angle = angle;
     _player->posX = posX;
@@ -133,7 +142,7 @@ void PlayerController::update(float dt, const LevelWorld& world, Binds& binds,
     if (down("leanRight"))
         leanTarget += 1.f;
     _lean += (leanTarget - _lean) * std::min(1.f, leanSpeed * dt);
-    _cam.leanOffset = world.leanOffset(posX, posY, angle, _lean * maxLeanDist);
+    _cam.leanOffset = world.leanOffset(posX, posY, angle, _lean * maxLeanDist, bodyHeight);
     _cam.rollSlope = -(_cam.leanOffset / maxLeanDist) * std::tan(maxRollRad);
     tryTeleport(world.level());
     refreshCamera();

@@ -68,8 +68,8 @@ void GameplayScreen::handleShooting(float dt) {
         const sf::Vector2u winSize = win().getSize();
         const float projScale = static_cast<float>(winSize.y) * 6.f;
         float enemyDist = _enemies.shoot(w->getDamage(), cam, _world, winSize);
-        _walls.shoot(w->getDamage(), enemyDist, cam, _world.eyeHeight(cam.posX, cam.posY),
-                     projScale);
+        _walls.shoot(w->getDamage(), enemyDist, cam,
+                     _world.eyeHeight(cam.posX, cam.posY) - cam.eyeDrop, projScale);
     }
     w->update(dt);
 }
