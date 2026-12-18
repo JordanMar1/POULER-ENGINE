@@ -14,7 +14,7 @@ class GameplayScreen : public IScreen {
         : IScreen(ctx), _player(player), _enemies(enemies), _walls(walls), _world(world),
           _raycaster(raycaster), _hud(hud) {
     }
-    void run(bool isDebug, Steam st) override;
+    void run(bool isDebug, Steam& st) override;
 
   protected:
     void handleEvents(bool isDebug) override;
@@ -29,4 +29,6 @@ class GameplayScreen : public IScreen {
     LevelWorld& _world;
     Raycaster& _raycaster;
     InterfaceItems& _hud;
+    sf::Keyboard::Key _shootKey = sf::Keyboard::Key::Unknown;
+    sf::Mouse::Button _shootMouse = sf::Mouse::Button::Left;
 };

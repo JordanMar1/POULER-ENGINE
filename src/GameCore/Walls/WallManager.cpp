@@ -1,5 +1,7 @@
 #include "WallManager.hpp"
 #include "../RenderConfig.hpp"
+#include <algorithm>
+#include <cmath>
 
 using namespace rc;
 
@@ -12,6 +14,7 @@ bool isWallChar(char c) {
 
 void WallManager::loadType(const std::vector<std::string>& content, bool isDebug) {
     _types.push_back(std::make_unique<Wall>(content, isDebug));
+    _fillType = findType('W');
 }
 
 Wall* WallManager::findType(char c) const {
@@ -29,43 +32,19 @@ Wall* WallManager::findDefaultType() const {
         if (w->isDefault())
             return w.get();
     }
-    return findType('W');
+    return _fillType ? _fillType : findType('W');
 }
 
-// check if the wall has to block the player or not
-bool WallManager::isSolidAt(int x, int y) const {
-    if (!_map)
-        return true;
-    const auto& map = *_map;
-    if (y < 0 || y >= static_cast<int>(map.size()) || x < 0 || x >= static_cast<int>(map[y].size()))
-        return true;
-    const char c = map[y][x];
-    if (!isWallChar(c) && !findType(c))
-        return false;
-    auto it = _inst.find(tileKey(x, y));
-    if (it == _inst.end())
-        return true;
-    return it->second.state != WallState::Open && it->second.state != WallState::Destroyed;
-}
-
-// displays walls and hit texture
 const Wall* WallManager::frameAt(int x, int y, WallFrame& base, WallFrame& overlay,
                                  float& overlayZ) const {
     overlay = {};
     overlayZ = 0.f;
-    if (!_map)
+    const WallInstance* wp = instAt(x, y);
+    if (!wp || !wp->type)
         return nullptr;
-    const auto& map = *_map;
-    if (y < 0 || y >= static_cast<int>(map.size()) || x < 0 || x >= static_cast<int>(map[y].size()))
-        return nullptr;
-    const Wall* t = findType(map[y][x]);
-    if (!t)
-        return nullptr;
+    const WallInstance& w = *wp;
+    const Wall* t = w.type;
     base = t->baseFrame();
-    auto it = _inst.find(tileKey(x, y));
-    if (it == _inst.end())
-        return t;
-    const WallInstance& w = it->second;
     overlayZ = w.hitZ;
     auto prog = [&](float duration) { return std::clamp(w.timer / duration, 0.f, 1.f); };
     switch (w.state) {
@@ -88,10 +67,10 @@ const Wall* WallManager::frameAt(int x, int y, WallFrame& base, WallFrame& overl
 }
 
 bool WallManager::openDoorLintel(int x, int y, float& limit) const {
-    auto wi = _inst.find(tileKey(x, y));
-    if (wi == _inst.end() || !wi->second.type)
+    const WallInstance* wp = instAt(x, y);
+    if (!wp || !wp->type)
         return false;
-    const WallInstance& w = wi->second;
+    const WallInstance& w = *wp;
     const bool openDoor = w.type->isDoor() && w.state == WallState::Open;
     const bool destroyed = w.state == WallState::Destroyed;
     if (!openDoor && !destroyed)
@@ -105,15 +84,29 @@ bool WallManager::openDoorLintel(int x, int y, float& limit) const {
 void WallManager::spawn(const std::vector<std::string>& mapArray) {
     _map = &mapArray;
     _inst.clear();
+    _fillType = findType('W');
+
+    _gh = static_cast<int>(mapArray.size());
+    _gw = 0;
+    for (const auto& row : mapArray)
+        _gw = std::max(_gw, static_cast<int>(row.size()));
+    _grid.assign(static_cast<size_t>(_gw) * static_cast<size_t>(_gh), CellCache{});
+
     for (size_t y = 0; y < mapArray.size(); y++) {
         for (size_t x = 0; x < mapArray[y].size(); x++) {
-            Wall* t = findType(mapArray[y][x]);
-            if (!t)
+            CellCache& cell = _grid[y * static_cast<size_t>(_gw) + x];
+            const char c = mapArray[y][x];
+            Wall* t = findType(c);
+            if (!t) {
+                cell.kind = isWallChar(c) ? CellKind::PlainSolid : CellKind::Empty;
                 continue;
+            }
             WallInstance w;
             w.type = t;
             w.hp = t->getHp();
-            _inst[tileKey(static_cast<int>(x), static_cast<int>(y))] = w;
+            WallInstance& ref = (_inst[tileKey(static_cast<int>(x), static_cast<int>(y))] = w);
+            cell.inst = &ref;
+            cell.kind = CellKind::Wall;
         }
     }
     setVolume(_volume);
@@ -163,7 +156,6 @@ void WallManager::update(float dt) {
     }
 }
 
-// finds the first solid wall in the camera's axe
 bool WallManager::castToSolid(const Camera& cam, float maxDist, int& tx, int& ty,
                               float& dist) const {
     const float dx = std::cos(cam.angle), dy = std::sin(cam.angle);
@@ -180,7 +172,6 @@ bool WallManager::castToSolid(const Camera& cam, float maxDist, int& tx, int& ty
     return false;
 }
 
-// find the nearest door to open it
 bool WallManager::findTargetDoor(const Camera& cam, float maxDist, int& tx, int& ty) const {
     if (!_map)
         return false;
@@ -192,8 +183,8 @@ bool WallManager::findTargetDoor(const Camera& cam, float maxDist, int& tx, int&
         if (y < 0 || y >= static_cast<int>(map.size()) || x < 0 ||
             x >= static_cast<int>(map[y].size()))
             return false;
-        auto it = _inst.find(tileKey(x, y));
-        if (it != _inst.end() && it->second.type && it->second.type->isDoor()) {
+        const WallInstance* wi = instAt(x, y);
+        if (wi && wi->type && wi->type->isDoor()) {
             tx = x;
             ty = y;
             return true;
@@ -208,10 +199,10 @@ void WallManager::use(const Camera& cam, float reach) {
     int tx = 0, ty = 0;
     if (!findTargetDoor(cam, reach, tx, ty))
         return;
-    auto it = _inst.find(tileKey(tx, ty));
-    if (it == _inst.end())
+    WallInstance* wp = instAt(tx, ty);
+    if (!wp)
         return;
-    WallInstance& w = it->second;
+    WallInstance& w = *wp;
     if (w.state == WallState::Closed) {
         w.state = WallState::Opening;
         w.timer = 0.f;
@@ -231,10 +222,10 @@ void WallManager::shoot(float damage, float enemyDist, const Camera& cam, float 
         return;
     if (enemyDist >= 0.f && enemyDist <= d)
         return;
-    auto it = _inst.find(tileKey(tx, ty));
-    if (it == _inst.end())
+    WallInstance* wp = instAt(tx, ty);
+    if (!wp)
         return;
-    WallInstance& w = it->second;
+    WallInstance& w = *wp;
     if (!w.type->isDestructible())
         return;
     if (w.state != WallState::Closed && w.state != WallState::Hit)

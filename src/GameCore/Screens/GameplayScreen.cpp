@@ -2,6 +2,7 @@
 #include "../Hud/HudBuilder.hpp"
 #include "../Views/ViewManager.hpp"
 #include <SFML/Window/Mouse.hpp>
+#include <algorithm>
 
 namespace {
 sf::Vector2i windowCenter(const sf::RenderWindow& w) {
@@ -20,8 +21,8 @@ void GameplayScreen::handleEvents(bool isDebug) {
             ViewManager::applyPixelView(win());
         if (event->is<sf::Event::FocusGained>())
             sf::Mouse::setPosition(windowCenter(win()), win());
-        Weapon* w = _ctx.weapons.equipped();
         if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
+            Weapon* w = _ctx.weapons.equipped();
             if (key->code == sf::Keyboard::Key::F3)
                 _ctx.window.toggleFps(isDebug);
             if (key->code == sf::Keyboard::Key::F11)
@@ -61,8 +62,7 @@ void GameplayScreen::handleShooting(float dt) {
         return;
     const Camera& cam = _player.camera();
     int ammoBefore = w->getAmmo();
-    if (sf::Keyboard::isKeyPressed(_ctx.binds.getKey("shoot")) ||
-        sf::Mouse::isButtonPressed(_ctx.binds.getMouseButton("shootMouse")))
+    if (sf::Keyboard::isKeyPressed(_shootKey) || sf::Mouse::isButtonPressed(_shootMouse))
         w->shoot();
     if (w->getAmmo() < ammoBefore) {
         const sf::Vector2u winSize = win().getSize();
@@ -85,7 +85,7 @@ void GameplayScreen::render(mapContent& level, float dt) {
     win().display();
 }
 
-void GameplayScreen::run(bool isDebug, Steam st) {
+void GameplayScreen::run(bool isDebug, Steam& st) {
     ViewManager::applyPixelView(win());
     _ctx.menu.stopMusic();
     mapContent& level = _ctx.map.getMap(_ctx.chosenLevel);
@@ -101,8 +101,11 @@ void GameplayScreen::run(bool isDebug, Steam st) {
     _player.setup(level);
     _ctx.weapons.resetAll();
     _ctx.fps.reset();
+    _shootKey = _ctx.binds.getKey("shoot");
+    _shootMouse = _ctx.binds.getMouseButton("shootMouse");
+    clock.restart();
     while (win().isOpen() && _ctx.state == GameState::Playing) {
-        float dt = clock.restart().asSeconds();
+        float dt = std::min(clock.restart().asSeconds(), 0.05f);
         _ctx.fps.update();
         handleEvents(isDebug);
         _player.update(dt, _world, _ctx.binds, win());

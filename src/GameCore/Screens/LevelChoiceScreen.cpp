@@ -27,7 +27,7 @@ void LevelChoiceScreen::handleEvents(bool isDebug) {
     }
 }
 
-void LevelChoiceScreen::run(bool isDebug, Steam st) {
+void LevelChoiceScreen::run(bool isDebug, Steam& st) {
     Menu& menu = _ctx.menu;
     ViewManager::applyMenuView(win());
     menu.stopMusic();
