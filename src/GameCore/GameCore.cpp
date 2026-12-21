@@ -57,10 +57,29 @@ void GameCore::applySettings() {
     _weapons.setVolume(sfx);
 }
 
+void GameCore::PlayEndCutsc(std::optional<bool> win) {
+    if (!win)
+        return;
+    std::string lvlPres = "Level - " + _map->getMap(_ctx->chosenLevel)._name;
+    if (win && _map->getMap(_ctx->chosenLevel)._endCutsc) {
+        _discord.updatePresence("Checking Debriefing...", lvlPres.c_str());
+        _st.setStatus("Checking Debriefing - " + lvlPres);
+        CutscenePlayer::play(_map->getMap(_ctx->chosenLevel)._endCutsc.value(),
+                             _window->getWindow(), _menu.get(), _st);
+    } else {
+        if (_map->getMap(_ctx->chosenLevel)._deathCutsc) {
+            _discord.updatePresence("Died on level - ", lvlPres.c_str());
+            _st.setStatus("Died on level - " + lvlPres);
+            CutscenePlayer::play(_map->getMap(_ctx->chosenLevel)._deathCutsc.value(),
+                                 _window->getWindow(), _menu.get(), _st);
+        }
+    }
+}
+
 // MAIN LOOP
 void GameCore::run(bool isDebug) {
     _st.init();
-    bool win = false;
+    std::optional<bool> win;
     _discord.initDiscord();
     std::string lvlPres = "Level - " + _map->getMap(_ctx->chosenLevel)._name;
     _binds.load();
@@ -101,20 +120,7 @@ void GameCore::run(bool isDebug) {
             _st.setStatus("Playing -" + lvlPres);
             win = _gameScreen->play(isDebug, _st);
             _discord.updatePresence("Playing - ", lvlPres.c_str());
-            if (win && _map->getMap(_ctx->chosenLevel)._endCutsc) {
-                _discord.updatePresence("Checking Debriefing...", lvlPres.c_str());
-                _st.setStatus("Checking Debriefing - " + lvlPres);
-                CutscenePlayer::play(_map->getMap(_ctx->chosenLevel)._endCutsc.value(),
-                                     _window->getWindow(), _menu.get(), _st);
-            } else {
-                if (_map->getMap(_ctx->chosenLevel)._deathCutsc) {
-                    _discord.updatePresence("Died on level - ", lvlPres.c_str());
-                    _st.setStatus("Died on level - " + lvlPres);
-                    CutscenePlayer::play(_map->getMap(_ctx->chosenLevel)._deathCutsc.value(),
-                                         _window->getWindow(), _menu.get(), _st);
 
-                }
-            }
             break;
         case GameState::Credits:
             _st.setStatus("Playing Credits - By JordanMar1");
