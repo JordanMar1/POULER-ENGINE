@@ -40,6 +40,7 @@ struct EnemyInstance {
     std::optional<sf::Sound> _shootSd;
     std::optional<sf::Sound> _hitSd;
     std::optional<sf::Sound> _deathSd;
+    bool hunter = false;
 };
 
 class Enemy {

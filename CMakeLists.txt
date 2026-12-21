@@ -114,6 +114,7 @@ add_executable(poulerEngine
     src/GameCore/Walls/WallManager.cpp
     src/GameCore/World/LevelWorld.cpp
     src/GameCore/Enemies/EnemyManager.cpp
+    src/GameCore/ArenaDirector/ArenaDirector.cpp
     src/GameCore/Controller/PlayerController.cpp
     src/GameCore/Render/Raycaster.cpp
     src/GameCore/Screens/MenuScreen.cpp

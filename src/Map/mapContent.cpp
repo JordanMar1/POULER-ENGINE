@@ -15,7 +15,7 @@ sf::Image mapContent::makeSeamless(const sf::Image& src, float blendFrac) {
         for (unsigned x = 0; x < newW; x++) {
             sf::Color c = src.getPixel({x, y});
             if (x < blend) {
-                float t = static_cast<float>(x) / blend; // 0 = fin de l'image, 1 = début
+                float t = static_cast<float>(x) / blend;
                 sf::Color tail = src.getPixel({newW + x, y});
                 c.r = static_cast<std::uint8_t>(tail.r + (c.r - tail.r) * t);
                 c.g = static_cast<std::uint8_t>(tail.g + (c.g - tail.g) * t);

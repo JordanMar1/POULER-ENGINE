@@ -11,15 +11,15 @@ class WeaponChoiceScreen : public IScreen {
   public:
     WeaponChoiceScreen(GameContext& ctx, PlayerController& player) : IScreen(ctx), _player(player) {
     }
-    void run(bool isDebug, Steam& st) override;
+    void run(bool isDebug, Steam& st, bool isArena) override;
 
   protected:
     void handleEvents(bool isDebug) override;
 
   private:
-    void drawWeapons();
+    void drawWeapons(bool isArena);
     void layoutPlayButton();
-    void drawPlayButton();
+    void drawPlayButton(bool isArena);
 
     PlayerController& _player;
     int _cursor = 0;

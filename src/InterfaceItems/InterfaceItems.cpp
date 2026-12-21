@@ -40,7 +40,6 @@ static float safeRatio(float v, float m) {
     return m > 0.f ? std::clamp(v / m, 0.f, 1.f) : 0.f;
 }
 
-// ---------- chargement depuis GameData ----------
 void InterfaceItems::load(const std::vector<std::vector<std::string>>& content, bool debug) {
     _fallbackFont.reset();
     sf::Font f;
@@ -128,7 +127,6 @@ void InterfaceItems::triggerCheck(float duration) {
             it.check_timer = duration;
 }
 
-// ---------- rendu ----------
 void InterfaceItems::drawText(sf::RenderWindow& w, const sf::Font& font, const std::string& str,
                               unsigned size, sf::Color color, float x, float y) {
     sf::Text t(font, str, size);

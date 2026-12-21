@@ -40,32 +40,6 @@ void EnemyManager::setVolume(int vol) {
     }
 }
 
-void EnemyManager::spawn(const std::vector<std::string>& map) {
-    _enemies.clear();
-    for (size_t y = 0; y < map.size(); y++) {
-        for (size_t x = 0; x < map[y].size(); x++) {
-            for (const auto& t : _types) {
-                if (t->getChar() == '\0' || t->getChar() != map[y][x])
-                    continue;
-                EnemyInstance e;
-                e.type = t.get();
-                e.x = x + 0.5f;
-                e.y = y + 0.5f;
-                e.hp = t->getHp();
-                e.ammo = t->getAmmo();
-                if (auto* b = t->getShootBuffer())
-                    e._shootSd.emplace(*b);
-                if (auto* b = t->getHitBuffer())
-                    e._hitSd.emplace(*b);
-                if (auto* b = t->getDeathBuffer())
-                    e._deathSd.emplace(*b);
-                _enemies.push_back(e);
-            }
-        }
-    }
-    setVolume(_volume);
-}
-
 void EnemyManager::update(float dt, Player& player, const LevelWorld& world) {
     const float px = player.getPosX();
     const float py = player.getPosY();
@@ -97,7 +71,7 @@ void EnemyManager::update(float dt, Player& player, const LevelWorld& world) {
             }
             break;
         case EnemyState::Chase:
-            if (!los && dist > t.getAggroDist() * 1.5f) {
+            if (!e.hunter && !los && dist > t.getAggroDist() * 1.5f) {
                 setEnemyState(e, EnemyState::Idle);
                 break;
             }
@@ -258,7 +232,6 @@ void EnemyManager::draw(sf::RenderWindow& window, const Camera& cam, const Rayca
             float u1 = std::clamp(rx + (x1 - left) / w * rw, rx, rx + rw);
             float v0 = static_cast<float>(r.position.y);
             float v1 = v0 + static_cast<float>(r.size.y);
-            // Un linteau (haut d'une porte ouverte/cassée) plus proche cache le haut du sprite
             const float clipY = raycaster.lintelClipY(c, it.dist);
             if (colBottom <= clipY)
                 continue;
@@ -283,4 +256,53 @@ void EnemyManager::draw(sf::RenderWindow& window, const Camera& cam, const Rayca
         states.texture = &t.getTexture();
         window.draw(va, states);
     }
+}
+
+void EnemyManager::spawn(const std::vector<std::string>& map) {
+    _enemies.clear();
+    for (size_t y = 0; y < map.size(); y++)
+        for (size_t x = 0; x < map[y].size(); x++)
+            for (size_t i = 0; i < _types.size(); i++)
+                if (_types[i]->getChar() != '\0' && _types[i]->getChar() == map[y][x])
+                    spawnAt(i, x + 0.5f, y + 0.5f, false);
+}
+
+void EnemyManager::spawnAt(std::size_t type, float x, float y, bool hunter) {
+    const Enemy& t = *_types[type];
+    EnemyInstance e;
+    e.type = _types[type].get();
+    e.x = x;
+    e.y = y;
+    e.hp = t.getHp();
+    e.ammo = t.getAmmo();
+    e.hunter = hunter;
+    if (hunter)
+        setEnemyState(e, EnemyState::Chase);
+    if (auto* b = t.getShootBuffer())
+        e._shootSd.emplace(*b);
+    if (auto* b = t.getHitBuffer())
+        e._hitSd.emplace(*b);
+    if (auto* b = t.getDeathBuffer())
+        e._deathSd.emplace(*b);
+    _enemies.push_back(e);
+    setVolume(_volume);
+}
+
+std::size_t EnemyManager::aliveCount() const {
+    return std::count_if(_enemies.begin(), _enemies.end(),
+                         [](const auto& e) { return e.state != EnemyState::Dead; });
+}
+
+bool EnemyManager::isOccupied(float x, float y) const {
+    return std::any_of(_enemies.begin(), _enemies.end(), [&](const auto& e) {
+        return e.state != EnemyState::Dead && std::hypot(e.x - x, e.y - y) < 1.f;
+    });
+}
+
+void EnemyManager::removeDead() {
+    auto done = [](const auto& e) {
+        return e.state == EnemyState::Dead &&
+               (!e._deathSd || e._deathSd->getStatus() == sf::Sound::Status::Stopped);
+    };
+    _enemies.erase(std::remove_if(_enemies.begin(), _enemies.end(), done), _enemies.end());
 }

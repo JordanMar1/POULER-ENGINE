@@ -46,7 +46,7 @@ void OptionsScreen::drawBinds(float smoothedFps, Steam& st) {
     w.display();
 }
 
-void OptionsScreen::run(bool isDebug, Steam& st) {
+void OptionsScreen::run(bool isDebug, Steam& st, bool isArena) {
     _ctx.menu.stopMusic();
     _ctx.menu.playMusic(2);
     _ctx.fps.reset();

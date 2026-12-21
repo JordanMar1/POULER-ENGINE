@@ -2,7 +2,7 @@
 #include "../Views/ViewManager.hpp"
 #include "../openURL/openURL.hpp"
 
-void MenuScreen::run(bool isDebug, Steam& st) {
+void MenuScreen::run(bool isDebug, Steam& st, bool isArena) {
     ViewManager::applyMenuView(win());
     _ctx.menu.stopMusic();
     _ctx.menu.playMusic(1);
