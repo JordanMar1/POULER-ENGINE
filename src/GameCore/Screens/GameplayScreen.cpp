@@ -85,9 +85,9 @@ void GameplayScreen::render(mapContent& level, float dt) {
     win().display();
 }
 
-bool GameplayScreen::play(bool isDebug, Steam& st) {
+std::optional<bool> GameplayScreen::play(bool isDebug, Steam& st) {
     ViewManager::applyPixelView(win());
-    bool end = false;
+    std::optional<bool> end;
     _ctx.menu.stopMusic();
     mapContent& level = _ctx.map.getMap(_ctx.chosenLevel);
     level.playMusic();

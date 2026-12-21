@@ -17,7 +17,8 @@ class GameplayScreen : public IScreen {
     void run(bool isDebug, Steam& st) override {
         play(isDebug, st);
     }
-    bool play(bool isDebug, Steam& st);
+
+    std::optional<bool> play(bool isDebug, Steam& st);
 
   protected:
     void handleEvents(bool isDebug) override;
