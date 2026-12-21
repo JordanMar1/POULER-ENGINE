@@ -26,6 +26,18 @@
 :selected_opt_og:0:
 :selected_opt_ob:0:
 :selected_opt_o_size:1.5:
+:selected_arena_r:0:
+:selected_arena_g:255:
+:selected_arena_b:0:
+:selected_arena_or:0:
+:selected_arena_og:0:
+:selected_arena_ob:0:
+:arena_select_text_r:255:
+:arena_select_text_g:255:
+:arena_select_text_b:255:
+:arena_select_text_or:255:
+:arena_select_text_og:255:
+:arena_select_text_ob:255:
 :level_select_text_r:255:
 :level_select_text_g:255:
 :level_select_text_b:255:
@@ -49,6 +61,7 @@
 :options_font:assets/fonts/options.ttf:
 :weapon_choice_font:assets/fonts/weapon_choice.ttf:
 :level_choice_font:assets/fonts/level_choice.ttf:
+:arena_font:assets/fonts/arena.ttf:
 #menu_button:
 :x:250:
 :y:900:

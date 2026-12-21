@@ -1,5 +1,6 @@
 #include "LevelChoiceScreen.hpp"
 #include "../Views/ViewManager.hpp"
+#include <SFML/Window/Keyboard.hpp>
 
 void LevelChoiceScreen::handleEvents(bool isDebug) {
     while (const std::optional event = win().pollEvent()) {
@@ -12,6 +13,8 @@ void LevelChoiceScreen::handleEvents(bool isDebug) {
                 _ctx.window.toggleFps(isDebug);
             if (key->code == sf::Keyboard::Key::F11)
                 _ctx.window.toggleFullscreen(isDebug);
+            if (key->code == sf::Keyboard::Key::Z)
+                _arenaValue = !_arenaValue;
             if (key->code == sf::Keyboard::Key::Up)
                 _ctx.chosenLevel =
                     (_ctx.chosenLevel == 0) ? _ctx.map.getNbLvl() - 1 : _ctx.chosenLevel - 1;
@@ -40,9 +43,10 @@ void LevelChoiceScreen::run(bool isDebug, Steam& st) {
         win().clear();
         menu.drawImage(win(), 3);
         menu.drawFps(win(), _ctx.window.getFps(), static_cast<int>(_ctx.fps.smoothed()));
-        _ctx.map.displayMaps(isDebug, _ctx.chosenLevel, win(), menu.getFont(3), menu.getColor(3),
-                             menu.getBColor(3), menu.getBSize(3), menu.getColor(5),
-                             menu.getBColor(5), menu.getBSize(5));
+        _ctx.map.displayMaps(isDebug, _ctx.chosenLevel, win(), menu.getFont(3, _arenaValue),
+                             menu.getColor(3, _arenaValue), menu.getBColor(3, _arenaValue),
+                             menu.getBSize(3), menu.getColor(5, _arenaValue),
+                             menu.getBColor(5, _arenaValue), menu.getBSize(5));
         st.update();
         win().display();
     }

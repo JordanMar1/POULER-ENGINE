@@ -23,13 +23,16 @@ class Menu {
     void drawFps(sf::RenderWindow& win, bool isFps, int Fc);
     int checkButtonClick(sf::RenderWindow& win, sf::RectangleShape rect, int id, bool clicked);
     int checkButtons(sf::RenderWindow& win, bool clicked);
-    const sf::Font getFont(int ind) const;
-    const sf::Color getColor(int ind) const;
-    const sf::Color getBColor(int ind) const;
+    const sf::Font getFont(int ind, bool arenaValue = false) const;
+    const sf::Color getColor(int ind, bool arenaValue = false) const;
+    const sf::Color getBColor(int ind, bool arenaValue = false) const;
     const float getBSize(int ind) const;
     std::string getButtonLink(sf::RenderWindow& win, bool clicked);
 
   private:
+    bool loadFont(sf::Font& font, const std::vector<std::string>& content, const std::string& key,
+                  bool isDebug);
+    void loadFonts(const std::vector<std::string>& content, bool isDebug);
     void setupColors(std::vector<std::string>, bool isDebug);
     sf::Image _bg;
     sf::Image _options;
@@ -42,6 +45,7 @@ class Menu {
     sf::Font _menuFont;
     sf::Font _optFont = _menuFont;
     sf::Font _lvlFont = _menuFont;
+    sf::Font _arenaFont = _menuFont;
     sf::Font _wpFont = _menuFont;
     sf::Color _optionsColor = sf::Color::White;
     sf::Color _optionsBColor = sf::Color::Black;
@@ -51,6 +55,10 @@ class Menu {
     sf::Color _levelBColor = sf::Color::Black;
     sf::Color _selectedLColor = sf::Color::Red;
     sf::Color _selectedLBColor = sf::Color::Black;
+    sf::Color _arenaColor = sf::Color::White;
+    sf::Color _arenaBColor = sf::Color::Black;
+    sf::Color _selectedAColor = sf::Color::Green;
+    sf::Color _selectedABColor = sf::Color::Black;
     sf::Color _selectedOColor = sf::Color::Yellow;
     sf::Color _selectedOBColor = sf::Color::Black;
     float _optionsBSize = 1.0f;

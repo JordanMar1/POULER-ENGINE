@@ -6,6 +6,7 @@ class LevelChoiceScreen : public IScreen {
   public:
     using IScreen::IScreen;
     void run(bool isDebug, Steam& st) override;
+    bool _arenaValue = false;
 
   protected:
     void handleEvents(bool isDebug) override;
