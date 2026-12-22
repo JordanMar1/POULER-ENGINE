@@ -122,10 +122,10 @@ void GameCore::run(bool isDebug) {
                                      _window->getWindow(), _menu.get(), _st);
             }
             _st.setStatus("Playing -" + lvlPres);
+            _discord.updatePresence("Playing - ", lvlPres.c_str());
             win = _gameScreen->play(isDebug, _st, arena);
             if (!arena)
                 PlayEndCutsc(win);
-            _discord.updatePresence("Playing - ", lvlPres.c_str());
             break;
         case GameState::Credits:
             _st.setStatus("Playing Credits - By JordanMar1");
@@ -133,12 +133,10 @@ void GameCore::run(bool isDebug) {
             CutscenePlayer::play(_creditsPath, _window->getWindow(), _menu.get(), _st);
             _ctx->state = GameState::Menu;
             break;
-        case GameState::Exit:
-            _st.shutdown();
-            _discord.shutdownDiscord();
-            return;
         default:
             break;
         }
     }
+    _st.shutdown();
+    _discord.shutdownDiscord();
 }
