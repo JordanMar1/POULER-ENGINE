@@ -139,7 +139,7 @@ std::optional<bool> GameplayScreen::play(bool isDebug, Steam& st, bool isArena) 
         _ctx.fps.update();
         handleEvents(isDebug);
         _player.update(dt, _world, _ctx.binds, win());
-        _enemies.update(dt, _player.player(), _world);
+        _enemies.update(dt, _player.player(), _world, _walls);
         if (isArena &&
             _arena.update(dt, _enemies, _player.player().getPosX(), _player.player().getPosY()))
             _ctx.weapons.resetAll();

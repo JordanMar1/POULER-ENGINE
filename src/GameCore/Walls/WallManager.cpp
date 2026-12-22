@@ -21,7 +21,7 @@ bool WallManager::fitsUnderLintel(int x, int y, float height) const {
     float limit = 0.f;
     if (!openDoorLintel(x, y, limit))
         return true;
-    return height / 2.1 <= limit;
+    return height / 1.5 <= limit;
 }
 
 Wall* WallManager::findType(char c) const {
