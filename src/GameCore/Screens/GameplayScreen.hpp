@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Controller/PlayerController.hpp"
+#include "../ArenaDirector/ArenaDirector.hpp"
 #include "../Enemies/EnemyManager.hpp"
 #include "../Render/Raycaster.hpp"
 #include "../Walls/WallManager.hpp"
@@ -14,11 +15,11 @@ class GameplayScreen : public IScreen {
         : IScreen(ctx), _player(player), _enemies(enemies), _walls(walls), _world(world),
           _raycaster(raycaster), _hud(hud) {
     }
-    void run(bool isDebug, Steam& st) override {
-        play(isDebug, st);
+    void run(bool isDebug, Steam& st, bool isArena) override {
+        play(isDebug, st, isArena);
     }
 
-    std::optional<bool> play(bool isDebug, Steam& st);
+    std::optional<bool> play(bool isDebug, Steam& st, bool isArena);
 
   protected:
     void handleEvents(bool isDebug) override;
@@ -26,7 +27,9 @@ class GameplayScreen : public IScreen {
   private:
     void handleShooting(float dt);
     void render(mapContent& level, float dt);
-
+    ArenaDirector _arena;
+    sf::Font _arenaFont;
+    bool _isArena = false;
     PlayerController& _player;
     EnemyManager& _enemies;
     WallManager& _walls;

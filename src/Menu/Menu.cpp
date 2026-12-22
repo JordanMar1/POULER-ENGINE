@@ -12,44 +12,44 @@
 #include <iostream>
 
 Menu::Menu(std::vector<std::string> content, bool isDebug) {
-    for (int i = 0; i < content.size(); i++) {
-        if (content[i].compare("background") == 0 && i + 1 < content.size()) {
+    for (std::size_t i = 0; i + 1 < content.size(); i++) {
+        if (content[i] == "background") {
             if (isDebug)
                 std::cout << "BACKGROUND FOUND : " << content[i + 1] << std::endl;
             if (!_bg.loadFromFile(content[i + 1])) {
                 if (isDebug)
-                    std::cerr << "Unable to load background image" << content[i + 1] << std::endl;
+                    std::cerr << "Unable to load background image " << content[i + 1] << std::endl;
                 throw Error::FileFailureException();
             }
         }
-        if (content[i].compare("options") == 0 && i + 1 < content.size()) {
+        if (content[i] == "options") {
             if (isDebug)
                 std::cout << "OPTIONS'S BACKGROUND FOUND : " << content[i + 1] << std::endl;
             if (!_options.loadFromFile(content[i + 1])) {
                 if (isDebug)
-                    std::cerr << "Unable to load background image" << content[i + 1] << std::endl;
+                    std::cerr << "Unable to load background image " << content[i + 1] << std::endl;
                 throw Error::FileFailureException();
             }
         }
-        if (content[i].compare("weapon_select") == 0 && i + 1 < content.size()) {
+        if (content[i] == "weapon_select") {
             if (isDebug)
-                std::cout << "OPTIONS'S BACKGROUND FOUND : " << content[i + 1] << std::endl;
+                std::cout << "WEAPON SELECT BACKGROUND FOUND : " << content[i + 1] << std::endl;
             if (!_wpSelect.loadFromFile(content[i + 1])) {
                 if (isDebug)
-                    std::cerr << "Unable to load background image" << content[i + 1] << std::endl;
+                    std::cerr << "Unable to load background image " << content[i + 1] << std::endl;
                 throw Error::FileFailureException();
             }
         }
-        if (content[i].compare("level_select") == 0 && i + 1 < content.size()) {
+        if (content[i] == "level_select") {
             if (isDebug)
-                std::cout << "OPTIONS'S BACKGROUND FOUND : " << content[i + 1] << std::endl;
+                std::cout << "LEVEL SELECT BACKGROUND FOUND : " << content[i + 1] << std::endl;
             if (!_lvlSelect.loadFromFile(content[i + 1])) {
                 if (isDebug)
-                    std::cerr << "Unable to load background image" << content[i + 1] << std::endl;
+                    std::cerr << "Unable to load background image " << content[i + 1] << std::endl;
                 throw Error::FileFailureException();
             }
         }
-        if (content[i].compare("music") == 0 && i + 1 < content.size()) {
+        if (content[i] == "music") {
             if (isDebug)
                 std::cout << "MUSIC FOUND : " << content[i + 1] << std::endl;
             _music.emplace();
@@ -59,74 +59,83 @@ Menu::Menu(std::vector<std::string> content, bool isDebug) {
                 throw Error::FileFailureException();
             }
         }
-        if (content[i].compare("weapon_select_music") == 0 && i + 1 < content.size()) {
+        if (content[i] == "weapon_select_music") {
             if (isDebug)
                 std::cout << "WEAPON MUSIC FOUND : " << content[i + 1] << std::endl;
             _wpMusic.emplace();
             if (!_wpMusic->openFromFile(content[i + 1])) {
                 if (isDebug)
-                    std::cerr << "Unable to load menu's music" << std::endl;
+                    std::cerr << "Unable to load weapon select music" << std::endl;
                 throw Error::FileFailureException();
             }
         }
-        if (content[i].compare("level_select_music") == 0 && i + 1 < content.size()) {
+        if (content[i] == "level_select_music") {
             if (isDebug)
                 std::cout << "LEVEL MUSIC FOUND : " << content[i + 1] << std::endl;
             _lvlMusic.emplace();
             if (!_lvlMusic->openFromFile(content[i + 1])) {
                 if (isDebug)
-                    std::cerr << "Unable to load menu's music" << std::endl;
+                    std::cerr << "Unable to load level select music" << std::endl;
                 throw Error::FileFailureException();
             }
         }
-        if (content[i].compare("options_music") == 0 && i + 1 < content.size()) {
+        if (content[i] == "options_music") {
             if (isDebug)
                 std::cout << "OPTIONS MUSIC FOUND : " << content[i + 1] << std::endl;
             _optMusic.emplace();
             if (!_optMusic->openFromFile(content[i + 1])) {
                 if (isDebug)
-                    std::cerr << "Unable to load menu's music" << std::endl;
-                throw Error::FileFailureException();
-            }
-        }
-        if (content[i].compare("menu_font") == 0 && i + 1 < content.size()) {
-            if (isDebug)
-                std::cout << "MENU FONT FOUND : " << content[i + 1] << std::endl;
-            if (!_menuFont.openFromFile(content[i + 1])) {
-                if (isDebug)
-                    std::cerr << "Unable to load Menu's font" << std::endl;
-                throw Error::FileFailureException();
-            }
-        }
-        if (content[i].compare("options_font") == 0 && i + 1 < content.size()) {
-            if (isDebug)
-                std::cout << "OPTIONS FONT FOUND : " << content[i + 1] << std::endl;
-            if (!_optFont.openFromFile(content[i + 1])) {
-                if (isDebug)
-                    std::cerr << "Unable to load Menu's font" << std::endl;
-                throw Error::FileFailureException();
-            }
-        }
-        if (content[i].compare("weapon_choice_font") == 0 && i + 1 < content.size()) {
-            if (isDebug)
-                std::cout << "WEAPON SELECT FONT FOUND : " << content[i + 1] << std::endl;
-            if (!_wpFont.openFromFile(content[i + 1])) {
-                if (isDebug)
-                    std::cerr << "Unable to load Menu's font" << std::endl;
-                throw Error::FileFailureException();
-            }
-        }
-        if (content[i].compare("level_choice_font") == 0 && i + 1 < content.size()) {
-            if (isDebug)
-                std::cout << "LEVEL SELECT FONT FOUND : " << content[i + 1] << std::endl;
-            if (!_lvlFont.openFromFile(content[i + 1])) {
-                if (isDebug)
-                    std::cerr << "Unable to load Menu's font" << std::endl;
+                    std::cerr << "Unable to load options music" << std::endl;
                 throw Error::FileFailureException();
             }
         }
     }
+    loadFonts(content, isDebug);
     setupColors(content, isDebug);
+}
+
+bool Menu::loadFont(sf::Font& font, const std::vector<std::string>& content, const std::string& key,
+                    bool isDebug) {
+    for (std::size_t i = 0; i + 1 < content.size(); i++) {
+        if (content[i] != key)
+            continue;
+        if (font.openFromFile(content[i + 1])) {
+            if (isDebug)
+                std::cout << "FONT FOUND (" << key << ") : " << content[i + 1] << std::endl;
+            return true;
+        }
+        std::cerr << "Unable to load font (" << key << ") : " << content[i + 1] << std::endl;
+        return false;
+    }
+    if (isDebug)
+        std::cerr << "No font in config for " << key << std::endl;
+    return false;
+}
+
+void Menu::loadFonts(const std::vector<std::string>& content, bool isDebug) {
+    struct Entry {
+        sf::Font* font = NULL;
+        const char* key = NULL;
+        bool loaded = false;
+    };
+    std::array<Entry, 5> entries{{{&_menuFont, "menu_font"},
+                                  {&_optFont, "options_font"},
+                                  {&_wpFont, "weapon_choice_font"},
+                                  {&_lvlFont, "level_choice_font"},
+                                  {&_arenaFont, "arena_font"}}};
+    const sf::Font* fallback = nullptr;
+
+    for (Entry& e : entries) {
+        e.loaded = loadFont(*e.font, content, e.key, isDebug);
+        if (e.loaded && !fallback)
+            fallback = e.font;
+    }
+    if (!fallback)
+        throw Error::FileFailureException();
+    for (Entry& e : entries) {
+        if (!e.loaded)
+            *e.font = *fallback;
+    }
 }
 
 Menu::~Menu() {
@@ -333,18 +342,18 @@ void Menu::drawFps(sf::RenderWindow& win, bool isFps, int Fc) {
     win.draw(fpsText);
 }
 
-const sf::Font Menu::getFont(int ind) const {
+const sf::Font Menu::getFont(int ind, bool arenaValue) const {
     if (ind == 1)
         return _menuFont;
     if (ind == 2)
         return _optFont;
     if (ind == 3)
-        return _lvlFont;
+        return arenaValue ? _arenaFont : _lvlFont;
     else
         return _wpFont;
 }
 
-const sf::Color Menu::getColor(int ind) const {
+const sf::Color Menu::getColor(int ind, bool _isArena) const {
     if (ind == 2)
         return _optionsColor;
     if (ind == 3)
@@ -352,8 +361,8 @@ const sf::Color Menu::getColor(int ind) const {
     if (ind == 4)
         return _weaponsColor;
     if (ind == 5)
-        return _selectedLColor;
-    return _selectedOColor;
+        return _isArena ? _selectedAColor : _selectedLColor;
+    return _isArena ? _selectedOColor : _selectedOColor;
 }
 
 const float Menu::getBSize(int ind) const {
@@ -368,11 +377,11 @@ const float Menu::getBSize(int ind) const {
     return _selectedOBSize;
 }
 
-const sf::Color Menu::getBColor(int ind) const {
+const sf::Color Menu::getBColor(int ind, bool arenaValue) const {
     if (ind == 2)
         return _optionsBColor;
     if (ind == 3)
-        return _levelBColor;
+        return arenaValue ? _arenaBColor : _levelBColor;
     if (ind == 4)
         return _weaponsBColor;
     if (ind == 5)

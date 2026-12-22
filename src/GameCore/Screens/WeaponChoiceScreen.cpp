@@ -41,14 +41,15 @@ void WeaponChoiceScreen::handleEvents(bool isDebug) {
     }
 }
 
-void WeaponChoiceScreen::drawWeapons() {
+void WeaponChoiceScreen::drawWeapons(bool isArena) {
     int x = 50;
     int y = 50;
     for (size_t i = 0; i < _ctx.weapons.size(); i++) {
         Weapon& w = _ctx.weapons.at(i);
         w.drawSelect(win(), x, y,
-                     _ctx.weapons.isSelected(static_cast<int>(i)) ? sf::Color::Red
-                                                                  : sf::Color::White,
+                     _ctx.weapons.isSelected(static_cast<int>(i))
+                         ? (isArena ? sf::Color::Green : sf::Color::Red)
+                         : sf::Color::White,
                      static_cast<int>(i) == _cursor);
         if ((i + 1) % 5 == 0) {
             y += 50 + w.getIconHeight();
@@ -85,16 +86,17 @@ void WeaponChoiceScreen::layoutPlayButton() {
     _buttonLayoutSize = windowSize;
 }
 
-void WeaponChoiceScreen::drawPlayButton() {
+void WeaponChoiceScreen::drawPlayButton(bool isArena) {
     if (!_playText || win().getSize() != _buttonLayoutSize)
         layoutPlayButton();
-    _button.setOutlineColor(_cursor == static_cast<int>(_ctx.weapons.size()) ? sf::Color::Red
-                                                                             : sf::Color::White);
+    _button.setOutlineColor(_cursor == static_cast<int>(_ctx.weapons.size())
+                                ? (isArena ? sf::Color::Green : sf::Color::Red)
+                                : sf::Color::White);
     win().draw(_button);
     win().draw(*_playText);
 }
 
-void WeaponChoiceScreen::run(bool isDebug, Steam& st) {
+void WeaponChoiceScreen::run(bool isDebug, Steam& st, bool isArena) {
     Menu& menu = _ctx.menu;
     ViewManager::applyMenuView(win());
     menu.stopMusic();
@@ -106,8 +108,8 @@ void WeaponChoiceScreen::run(bool isDebug, Steam& st) {
         win().clear();
         menu.drawImage(win(), 4);
         menu.drawFps(win(), _ctx.window.getFps(), static_cast<int>(_ctx.fps.smoothed()));
-        drawWeapons();
-        drawPlayButton();
+        drawWeapons(isArena);
+        drawPlayButton(isArena);
         st.update();
         win().display();
     }

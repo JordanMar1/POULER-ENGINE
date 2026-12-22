@@ -7,7 +7,7 @@ class Steam {
     bool init();
     void update();
     void shutdown();
-    void setStatus(std::string st);
+    void setStatus(const std::string& st);
 
   private:
     bool _isPb = false;

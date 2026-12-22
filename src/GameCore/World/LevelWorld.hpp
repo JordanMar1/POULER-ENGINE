@@ -3,7 +3,7 @@
 #include "../Common.hpp"
 #include "../Walls/WallManager.hpp"
 
-// Requêtes sur la géométrie du niveau (hauteurs, collisions, ligne de vue)
+// Vertical management
 class LevelWorld {
   public:
     explicit LevelWorld(const WallManager& walls) : _walls(walls) {

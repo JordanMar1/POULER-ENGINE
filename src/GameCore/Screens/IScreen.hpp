@@ -8,7 +8,7 @@ class IScreen {
     explicit IScreen(GameContext& ctx) : _ctx(ctx) {
     }
     virtual ~IScreen() = default;
-    virtual void run(bool isDebug, Steam& st) = 0;
+    virtual void run(bool isDebug, Steam& st, bool isArena = false) = 0;
 
   protected:
     virtual void handleEvents(bool isDebug) = 0;

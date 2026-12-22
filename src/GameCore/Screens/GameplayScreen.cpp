@@ -82,10 +82,15 @@ void GameplayScreen::render(mapContent& level, float dt) {
     _ctx.weapons.drawEquipped(win());
     _hud.render(win(), buildHudStats(_player.player(), _ctx.weapons.equipped()), dt);
     _ctx.menu.drawFps(win(), _ctx.window.getFps(), static_cast<int>(_ctx.fps.smoothed()));
+    if (_isArena) {
+        sf::Text waveText(_arenaFont, "Vague " + std::to_string(_arena.wave()), 32);
+        waveText.setPosition({10.f, 40.f});
+        win().draw(waveText);
+    }
     win().display();
 }
 
-std::optional<bool> GameplayScreen::play(bool isDebug, Steam& st) {
+std::optional<bool> GameplayScreen::play(bool isDebug, Steam& st, bool isArena) {
     ViewManager::applyPixelView(win());
     std::optional<bool> end;
     _ctx.menu.stopMusic();
@@ -94,7 +99,14 @@ std::optional<bool> GameplayScreen::play(bool isDebug, Steam& st) {
     level.setMusicVol(_ctx.binds.getSettings().getMusicVolume());
     sf::Clock clock;
     _world.setLevel(level);
-    _enemies.spawn(level._mapArray);
+    _isArena = isArena;
+    if (isArena) {
+        _arena.reset(level._mapArray);
+        _enemies.spawn({});
+        _arenaFont = _ctx.menu.getFont(3, true);
+    } else {
+        _enemies.spawn(level._mapArray);
+    }
     _walls.spawn(level._mapArray);
     win().setMouseCursorVisible(false);
     win().setMouseCursorGrabbed(true);
@@ -111,6 +123,9 @@ std::optional<bool> GameplayScreen::play(bool isDebug, Steam& st) {
         handleEvents(isDebug);
         _player.update(dt, _world, _ctx.binds, win());
         _enemies.update(dt, _player.player(), _world);
+        if (isArena &&
+            _arena.update(dt, _enemies, _player.player().getPosX(), _player.player().getPosY()))
+            _ctx.weapons.resetAll();
         _walls.update(dt);
         handleShooting(dt);
         st.update();

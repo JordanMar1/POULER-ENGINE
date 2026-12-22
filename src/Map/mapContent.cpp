@@ -15,7 +15,7 @@ sf::Image mapContent::makeSeamless(const sf::Image& src, float blendFrac) {
         for (unsigned x = 0; x < newW; x++) {
             sf::Color c = src.getPixel({x, y});
             if (x < blend) {
-                float t = static_cast<float>(x) / blend; // 0 = fin de l'image, 1 = début
+                float t = static_cast<float>(x) / blend;
                 sf::Color tail = src.getPixel({newW + x, y});
                 c.r = static_cast<std::uint8_t>(tail.r + (c.r - tail.r) * t);
                 c.g = static_cast<std::uint8_t>(tail.g + (c.g - tail.g) * t);
@@ -63,6 +63,12 @@ mapContent::mapContent(const std::vector<std::string> content, bool isDebug) {
                 _Heatmap.push_back(line);
                 i++;
             }
+        }
+        if (content[i] == "type") {
+            if (content[i + 1] == "arena")
+                _arena = true;
+            if (content[i + 1] == "default")
+                _arena = false;
         }
         if ((content[i] == "skybox" || content[i] == "floor") && i + 3 < n &&
             content[i + 1] == "l") {

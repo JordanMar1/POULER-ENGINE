@@ -26,6 +26,18 @@
 :selected_opt_og:0:
 :selected_opt_ob:0:
 :selected_opt_o_size:1.5:
+:selected_arena_r:0:
+:selected_arena_g:255:
+:selected_arena_b:0:
+:selected_arena_or:0:
+:selected_arena_og:0:
+:selected_arena_ob:0:
+:arena_select_text_r:255:
+:arena_select_text_g:255:
+:arena_select_text_b:255:
+:arena_select_text_or:255:
+:arena_select_text_og:255:
+:arena_select_text_ob:255:
 :level_select_text_r:255:
 :level_select_text_g:255:
 :level_select_text_b:255:
@@ -49,6 +61,7 @@
 :options_font:assets/fonts/options.ttf:
 :weapon_choice_font:assets/fonts/weapon_choice.ttf:
 :level_choice_font:assets/fonts/level_choice.ttf:
+:arena_font:assets/fonts/arena.ttf:
 #menu_button:
 :x:250:
 :y:900:
@@ -202,24 +215,24 @@
 :type:1:
 :content:
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-W        1    W                                             W
+W        1    W                                           c W
 W             W                                             W
 W  S          W                                             W
 W             W                   c                         W
 W             W      c                                      W
 W             W                                             W
 W             W                                             W
-W             D                                             W
+W             D                       c                   c W
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-W1    W           eW                        W               W
-W     W            W                        W               W
+W1    W           eW            c           W               W
+W     Wc        c  W                        W               W
 WWWWW WWWWW WWWWWWWW                        WWWWWWWWWW   WWWW
 W                                           W               W
 W                  WWWWWWWWWWWWWWWWWWWWWWWWWW               W
 W                  W          W             W               W
 W                             W             W               W
-W                  W                                        W
+W                  W                 c                      W
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
 :end:
 :heatmap:
@@ -248,54 +261,103 @@ WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
 :floor:l:0-9:assets/maps/floor.jpg:d:
 :skybox:l:10-19:assets/maps/roof.jpg:
 :floor:l:10-19:assets/maps/prosecutor.jpg:
+:type:default:
 #map:
-:name:Poulucy NuggeDavid:
+:name:Arene circulaire:
 :id:1:
+:stair_size:5.0:
+:MAX_SU:2:
 :type:1:
 :content:
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-W      1      W                                             W
-W             W                                             W
-W  S          W                                             W
-W             W                   c                         W
-W             W      c                                      W
-W             W                                             W
-W             W                                             W
-W             D                                             W
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-W1    W            W                        W               W
-W     W            W                        W               W
-WWWWW WWWWW WWWWWWWW                        WWWWWWWWWW   WWWW
-W                                           W               W
-W                  WWWWWWWWWWWWWWWWWWWWWWWWWW               W
-W                  W          W             W               W
-W                             W             W               W
-W                  W                                        W
-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
+
+             WWWWWWWWWWWWWWW
+           WWW             WWW
+         WWW                 WWW
+        WW                     WW
+       WW           A           WW
+      WW                         WW
+     WW     A               A     WW
+    WW                             WW
+   WW                               WW
+   W                                 W
+  WW                                 WW
+  W                              A    W
+ WW    A                              WW
+ W                                     W
+ W                                     W
+ W                                     W
+ W                                     W
+ W                                     W
+ W                                     W
+ W   A              S              A   W
+ W                                     W
+ W                                     W
+ W                                     W
+ W                                     W
+ W                                     W
+ W                                     W
+ WW                                   WW
+  W    A                         A    W
+  WW                                 WW
+   W                                 W
+   WW                               WW
+    WW                             WW
+     WW      A              A     WW
+      WW                         WW
+       WW           A           WW
+        WW                     WW
+         WWW                 WWW
+           WWW             WWW
+             WWWWWWWWWWWWWWW
+                                         :
 :end:
 :heatmap:
-0000000000000000000000000000000000000000000000000000000000000
-0123456789000000000000000000000000000000000000000000000000000
-0000000000000000000000000000000000000000000000000000000000000
-0000000000000000000000000000000000000000000000000000000000000
-0000000000000000000000000000000000000000000000000000000000000
-0000000000000000000000000000000000000000000000000000000000000
-0000000000000000000000000000000000000000000000000000000000000
-0000000000000000000000000000000000000000000000000000000000000
-0000000000000000000000000000000000000000000000000000000000000
-0000000000000000000000000000000000000000000000000000000000000
-2222222222222222222222222222222222222222222222222222222222222
-2122222222222222222222222222222222222222222222222222222222222
-2222222222222222222222222222222222222222222222222222222222222
-2222222222222222222222222222222222222222222222222222222222222
-2222222222222222222222222222222222222222222222222222222222222
-2222222222222222222222222222222222222222222222222222222222222
-2222222222222222222222222222222222222222222222222222222222222
-2222222222222222222222222222222222222222222222222222222222222
-2222222222222222222222222222222222222222222222222222222222222:
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000
+00000000000000000000000000000000000000000:
 :end:
 :music:assets/sounds/menu.ogg:
+:skybox:l:0-9:assets/maps/skybox.jpg:d:
+:floor:l:0-9:assets/maps/floor.jpg:d:
+:type:arena:
 #player:
 :max_hp:100:
 :height:1:

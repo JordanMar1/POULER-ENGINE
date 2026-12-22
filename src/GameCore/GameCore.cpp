@@ -61,7 +61,7 @@ void GameCore::PlayEndCutsc(std::optional<bool> win) {
     if (!win)
         return;
     std::string lvlPres = "Level - " + _map->getMap(_ctx->chosenLevel)._name;
-    if (win && _map->getMap(_ctx->chosenLevel)._endCutsc) {
+    if (win.value() && _map->getMap(_ctx->chosenLevel)._endCutsc) {
         _discord.updatePresence("Checking Debriefing...", lvlPres.c_str());
         _st.setStatus("Checking Debriefing - " + lvlPres);
         CutscenePlayer::play(_map->getMap(_ctx->chosenLevel)._endCutsc.value(),
@@ -80,6 +80,7 @@ void GameCore::PlayEndCutsc(std::optional<bool> win) {
 void GameCore::run(bool isDebug) {
     _st.init();
     std::optional<bool> win;
+    bool arena = false;
     _discord.initDiscord();
     std::string lvlPres = "Level - " + _map->getMap(_ctx->chosenLevel)._name;
     _binds.load();
@@ -91,36 +92,40 @@ void GameCore::run(bool isDebug) {
         case GameState::Menu:
             _st.setStatus("In menu - Waiting");
             _discord.updatePresence("In Menu", "Waiting...");
-            _menuScreen->run(isDebug, _st);
+            _menuScreen->run(isDebug, _st, arena);
             break;
         case GameState::Options:
             _discord.updatePresence("Changing Settings", "Waiting...");
             _st.setStatus("Changing Settings - Waiting...");
-            _optionsScreen->run(isDebug, _st);
+            _optionsScreen->run(isDebug, _st, arena);
             break;
         case GameState::LevelChoice:
             _discord.updatePresence("Choosing Level", "Waiting...");
             _st.setStatus("Choosing Level - Waiting...");
-            _levelScreen->run(isDebug, _st);
+            _levelScreen->run(isDebug, _st, arena);
+            arena = _levelScreen->_arenaValue;
             break;
         case GameState::WeaponChoice:
-            lvlPres = "Level choosed :" + _map->getMap(_ctx->chosenLevel)._name;
+            lvlPres = std::string(arena ? "Arena" : "Level") +
+                      " chosen : " + _map->getMap(_ctx->chosenLevel)._name;
             _discord.updatePresence("Choosing Weapons", lvlPres.c_str());
             _st.setStatus("Choosing Weapons - Waiting...\n" + lvlPres);
-            _weaponScreen->run(isDebug, _st);
+            _weaponScreen->run(isDebug, _st, arena);
             break;
         case GameState::Playing:
-            lvlPres = "Level - " + _map->getMap(_ctx->chosenLevel)._name;
-            if (_map->getMap(_ctx->chosenLevel)._begCutsc) {
+            lvlPres = std::string(arena ? "Arena" : "Level") + " - " +
+                      _map->getMap(_ctx->chosenLevel)._name;
+            if (_map->getMap(_ctx->chosenLevel)._begCutsc && !arena) {
                 _discord.updatePresence("Checking Briefing...", lvlPres.c_str());
                 _st.setStatus("Checking Briefing - " + lvlPres);
                 CutscenePlayer::play(_map->getMap(_ctx->chosenLevel)._begCutsc.value(),
                                      _window->getWindow(), _menu.get(), _st);
             }
             _st.setStatus("Playing -" + lvlPres);
-            win = _gameScreen->play(isDebug, _st);
             _discord.updatePresence("Playing - ", lvlPres.c_str());
-
+            win = _gameScreen->play(isDebug, _st, arena);
+            if (!arena)
+                PlayEndCutsc(win);
             break;
         case GameState::Credits:
             _st.setStatus("Playing Credits - By JordanMar1");
@@ -128,12 +133,10 @@ void GameCore::run(bool isDebug) {
             CutscenePlayer::play(_creditsPath, _window->getWindow(), _menu.get(), _st);
             _ctx->state = GameState::Menu;
             break;
-        case GameState::Exit:
-            _st.shutdown();
-            _discord.shutdownDiscord();
-            return;
         default:
             break;
         }
     }
+    _st.shutdown();
+    _discord.shutdownDiscord();
 }

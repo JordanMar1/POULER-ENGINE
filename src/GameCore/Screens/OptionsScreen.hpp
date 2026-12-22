@@ -7,7 +7,7 @@ class OptionsScreen : public IScreen {
     OptionsScreen(GameContext& ctx, std::function<void()> onSettingsChanged)
         : IScreen(ctx), _onSettingsChanged(std::move(onSettingsChanged)) {
     }
-    void run(bool isDebug, Steam& st) override;
+    void run(bool isDebug, Steam& st, bool isArena) override;
 
   protected:
     void handleEvents(bool isDebug) override;
