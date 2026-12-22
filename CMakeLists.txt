@@ -122,6 +122,7 @@ add_executable(poulerEngine
     src/GameCore/Screens/LevelChoiceScreen.cpp
     src/GameCore/Screens/WeaponChoiceScreen.cpp
     src/GameCore/Screens/GameplayScreen.cpp
+    src/Head/Head.cpp
 )
 
 target_compile_features(poulerEngine PRIVATE cxx_std_20)

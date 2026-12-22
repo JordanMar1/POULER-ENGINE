@@ -15,6 +15,7 @@
 #include "Walls/WallManager.hpp"
 #include "World/LevelWorld.hpp"
 #include "steamworks/steam.hpp"
+#include "../Head/Head.hpp"
 
 class GameCore {
   public:
@@ -25,6 +26,7 @@ class GameCore {
   private:
     void applySettings();
     void PlayEndCutsc(std::optional<bool> win);
+   std::vector<Head> _heads;
     Binds _binds;
     Discord _discord;
     std::unique_ptr<Window> _window;

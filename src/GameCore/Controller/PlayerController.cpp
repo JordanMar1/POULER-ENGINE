@@ -92,8 +92,30 @@ void PlayerController::update(float dt, const LevelWorld& world, Binds& binds,
     _crouchT += std::clamp((crouching ? 1.f : 0.f) - _crouchT, -crouchStep, crouchStep);
     _cam.eyeDrop = crouchDrop * _crouchT;
     const float bodyHeight = static_cast<float>(_player->height) - crouchDrop * _crouchT;
+
+    const bool forward = down("forward") || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up);
+    const bool backward = down("backward") || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down);
+    const bool left = down("left");
+    const bool right = down("right");
+    const bool isMoving = forward || backward || left || right;
+
+    const bool sprinting = down("sprint") && isMoving && !crouching &&
+                           _player->stamina > 0.0 && !_player->exhausted;
+    if (sprinting) {
+        _player->stamina -= _player->staminaConsumption * dt;
+        if (_player->stamina <= 0.0) {
+            _player->stamina = 0.0;
+            _player->exhausted = true;
+        }
+    } else {
+        _player->stamina = std::min(_player->stamina + _player->staminaRecovery * dt,
+                                    _player->maxStamina);
+        if (_player->stamina >= _player->staminaCooldown)
+            _player->exhausted = false;
+    }
+
     const float standSpeed =
-        static_cast<float>(down("sprint") ? _player->sprintSpeed : _player->speed);
+        static_cast<float>(sprinting ? _player->sprintSpeed : _player->speed);
     float moveSpeed =
         standSpeed + (static_cast<float>(_player->crouchSpeed) - standSpeed) * _crouchT;
     float angle = _player->getAngle();
@@ -110,19 +132,19 @@ void PlayerController::update(float dt, const LevelWorld& world, Binds& binds,
     float newX = posX;
     float newY = posY;
 
-    if (down("forward") || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up)) {
+    if (forward) {
         newX += dirX * moveSpeed * dt;
         newY += dirY * moveSpeed * dt;
     }
-    if (down("backward") || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down)) {
+    if (backward) {
         newX -= dirX * moveSpeed * dt;
         newY -= dirY * moveSpeed * dt;
     }
-    if (down("left")) {
+    if (left) {
         newX += dirY * moveSpeed * dt;
         newY -= dirX * moveSpeed * dt;
     }
-    if (down("right")) {
+    if (right) {
         newX -= dirY * moveSpeed * dt;
         newY += dirX * moveSpeed * dt;
     }
