@@ -6,6 +6,7 @@
 #include "../Render/Raycaster.hpp"
 #include "../Walls/WallManager.hpp"
 #include "../World/LevelWorld.hpp"
+#include "../../Head/Head.hpp"
 #include "IScreen.hpp"
 
 class GameplayScreen : public IScreen {
@@ -18,6 +19,7 @@ class GameplayScreen : public IScreen {
     void run(bool isDebug, Steam& st, bool isArena) override {
         play(isDebug, st, isArena);
     }
+    void setHeads(const std::vector<Head>* heads) { _heads = heads; }
 
     std::optional<bool> play(bool isDebug, Steam& st, bool isArena);
 
@@ -38,4 +40,5 @@ class GameplayScreen : public IScreen {
     InterfaceItems& _hud;
     sf::Keyboard::Key _shootKey = sf::Keyboard::Key::Unknown;
     sf::Mouse::Button _shootMouse = sf::Mouse::Button::Left;
+    const std::vector<Head>* _heads = nullptr;
 };

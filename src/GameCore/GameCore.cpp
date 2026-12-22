@@ -31,7 +31,7 @@ GameCore::GameCore(const GameData& gamedata, bool isDebug) : _world(_walls) {
         if (content[i][0].compare("wall") == 0)
             _walls.loadType(content[i], isDebug);
         if (content[i][0].compare("head") == 0)
-            std::cout << "head to add" << std::endl;
+            _heads.push_back(parseHeads(content[i], isDebug));
     }
 
     _ctx = std::make_unique<GameContext>(*_window, *_menu, _binds, *_map, _discord, _fps, _weapons);
@@ -41,6 +41,7 @@ GameCore::GameCore(const GameData& gamedata, bool isDebug) : _world(_walls) {
     _weaponScreen = std::make_unique<WeaponChoiceScreen>(*_ctx, _player);
     _gameScreen = std::make_unique<GameplayScreen>(*_ctx, _player, _enemies, _walls, _world,
                                                    _raycaster, _hud);
+    _gameScreen->setHeads(&_heads);
 }
 
 GameCore::~GameCore() {

@@ -21,6 +21,9 @@ class Player {
     double posY = 1.0;
     double angle = 0.0;
     float crouchTime = 0.15f;
+    double staminaConsumption = 25.0; // mets ton ancienne valeur
+    double staminaRecovery = 15.0;    // pareil
+    bool exhausted = false;
     double getPosX() const {
         return posX;
     }

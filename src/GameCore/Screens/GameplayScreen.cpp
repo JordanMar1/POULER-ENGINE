@@ -81,6 +81,12 @@ void GameplayScreen::render(mapContent& level, float dt) {
     _enemies.draw(win(), cam, _raycaster, _world);
     _ctx.weapons.drawEquipped(win());
     _hud.render(win(), buildHudStats(_player.player(), _ctx.weapons.equipped()), dt);
+    if (_heads && _player.player().maxHp > 0) {
+        const int percent = static_cast<int>(
+            _player.player().hp * 100 / _player.player().maxHp);
+        for (const Head& head : *_heads)
+            head.draw(win(), percent);
+    }
     _ctx.menu.drawFps(win(), _ctx.window.getFps(), static_cast<int>(_ctx.fps.smoothed()));
     if (_isArena) {
         sf::Text waveText(_arenaFont, "Vague " + std::to_string(_arena.wave()), 32);
