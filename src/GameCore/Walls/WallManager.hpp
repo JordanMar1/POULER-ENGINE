@@ -25,7 +25,7 @@ class WallManager {
     bool isSolidAt(int x, int y) const;
     const Wall* frameAt(int x, int y, WallFrame& base, WallFrame& overlay, float& overlayZ) const;
     bool openDoorLintel(int x, int y, float& limit) const;
-    bool fitsUnderLintel(int x, int y, float height);
+    bool fitsUnderLintel(int x, int y, float height) const;
 
     const Wall* fillerType() const {
         return _fillType;

@@ -40,7 +40,8 @@ void EnemyManager::setVolume(int vol) {
     }
 }
 
-void EnemyManager::update(float dt, Player& player, const LevelWorld& world) {
+void EnemyManager::update(float dt, Player& player, const LevelWorld& world,
+                          const WallManager& walls) {
     const float px = player.getPosX();
     const float py = player.getPosY();
     for (auto& e : _enemies) {
@@ -95,9 +96,16 @@ void EnemyManager::update(float dt, Player& player, const LevelWorld& world) {
                 float nx = e.x + dx / dist * step;
                 float ny = e.y + dy / dist * step;
                 int h = world.tileHeight(static_cast<int>(e.x), static_cast<int>(e.y));
-                if (world.canWalkTo(nx, e.y, h))
+                auto canEnter = [&](float x, float y) {
+                    float limit = 0.f;
+                    if (walls.openDoorLintel(static_cast<int>(x), static_cast<int>(y), limit)) {
+                        return t.getHeight() <= limit;
+                    }
+                    return world.canWalkTo(x, y, h);
+                };
+                if (canEnter(nx, e.y))
                     e.x = nx;
-                if (world.canWalkTo(e.x, ny, h))
+                if (canEnter(e.x, ny))
                     e.y = ny;
             }
             break;

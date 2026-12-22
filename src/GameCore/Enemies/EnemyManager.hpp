@@ -9,7 +9,7 @@ class EnemyManager {
   public:
     void loadType(const std::vector<std::string>& content, bool isDebug);
     void spawn(const std::vector<std::string>& mapArray);
-    void update(float dt, Player& player, const LevelWorld& world);
+    void update(float dt, Player& player, const LevelWorld& world, const WallManager& walls);
     float shoot(float damage, const Camera& cam, const LevelWorld& world, sf::Vector2u winSize);
     void draw(sf::RenderWindow& window, const Camera& cam, const Raycaster& raycaster,
               const LevelWorld& world);
