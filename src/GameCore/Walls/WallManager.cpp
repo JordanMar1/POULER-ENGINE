@@ -17,6 +17,13 @@ void WallManager::loadType(const std::vector<std::string>& content, bool isDebug
     _fillType = findType('W');
 }
 
+bool WallManager::fitsUnderLintel(int x, int y, float height) const {
+    float limit = 0.f;
+    if (!openDoorLintel(x, y, limit))
+        return true;
+    return height / 2.1 <= limit;
+}
+
 Wall* WallManager::findType(char c) const {
     if (c == '\0')
         return nullptr;

@@ -26,7 +26,7 @@ class GameCore {
   private:
     void applySettings();
     void PlayEndCutsc(std::optional<bool> win);
-   std::vector<Head> _heads;
+    std::vector<Head> _heads;
     Binds _binds;
     Discord _discord;
     std::unique_ptr<Window> _window;

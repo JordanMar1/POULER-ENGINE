@@ -99,8 +99,8 @@ void PlayerController::update(float dt, const LevelWorld& world, Binds& binds,
     const bool right = down("right");
     const bool isMoving = forward || backward || left || right;
 
-    const bool sprinting = down("sprint") && isMoving && !crouching &&
-                           _player->stamina > 0.0 && !_player->exhausted;
+    const bool sprinting =
+        down("sprint") && isMoving && !crouching && _player->stamina > 0.0 && !_player->exhausted;
     if (sprinting) {
         _player->stamina -= _player->staminaConsumption * dt;
         if (_player->stamina <= 0.0) {
@@ -108,14 +108,13 @@ void PlayerController::update(float dt, const LevelWorld& world, Binds& binds,
             _player->exhausted = true;
         }
     } else {
-        _player->stamina = std::min(_player->stamina + _player->staminaRecovery * dt,
-                                    _player->maxStamina);
+        _player->stamina =
+            std::min(_player->stamina + _player->staminaRecovery * dt, _player->maxStamina);
         if (_player->stamina >= _player->staminaCooldown)
             _player->exhausted = false;
     }
 
-    const float standSpeed =
-        static_cast<float>(sprinting ? _player->sprintSpeed : _player->speed);
+    const float standSpeed = static_cast<float>(sprinting ? _player->sprintSpeed : _player->speed);
     float moveSpeed =
         standSpeed + (static_cast<float>(_player->crouchSpeed) - standSpeed) * _crouchT;
     float angle = _player->getAngle();

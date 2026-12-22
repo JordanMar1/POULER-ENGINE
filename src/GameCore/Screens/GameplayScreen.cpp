@@ -41,6 +41,7 @@ void GameplayScreen::handleEvents(bool isDebug) {
                 _ctx.weapons.switchWeapon(+1);
             if (key->code == _ctx.binds.getKey("prevWeapon"))
                 _ctx.weapons.switchWeapon(-1);
+            handleWeaponKeys(key->code);
             if (key->code == _ctx.binds.getKey("use"))
                 _walls.use(_player.camera());
         }
@@ -74,6 +75,17 @@ void GameplayScreen::handleShooting(float dt) {
     w->update(dt);
 }
 
+void GameplayScreen::handleWeaponKeys(sf::Keyboard::Key code) {
+    const std::size_t count = std::min<std::size_t>(_ctx.weapons.size(), 10);
+
+    for (std::size_t i = 0; i < count; i++) {
+        if (code == _ctx.binds.getKey("Wp" + std::to_string(i + 1))) {
+            _ctx.weapons.selectSlot(static_cast<int>(i));
+            return;
+        }
+    }
+}
+
 void GameplayScreen::render(mapContent& level, float dt) {
     const Camera& cam = _player.camera();
     win().clear();
@@ -82,8 +94,7 @@ void GameplayScreen::render(mapContent& level, float dt) {
     _ctx.weapons.drawEquipped(win());
     _hud.render(win(), buildHudStats(_player.player(), _ctx.weapons.equipped()), dt);
     if (_heads && _player.player().maxHp > 0) {
-        const int percent = static_cast<int>(
-            _player.player().hp * 100 / _player.player().maxHp);
+        const int percent = static_cast<int>(_player.player().hp * 100 / _player.player().maxHp);
         for (const Head& head : *_heads)
             head.draw(win(), percent);
     }

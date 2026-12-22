@@ -82,6 +82,16 @@ class Binds {
         {"Arme precedente", "prevWeapon", sf::Keyboard::Key::U},
         {"Utiliser", "use", sf::Keyboard::Key::F},
         {"Changement rapide", "fastWeapon", sf::Mouse::Wheel::Vertical},
+        {"Arme 1", "Wp1", sf::Keyboard::Key::Num1},
+        {"Arme 2", "Wp2", sf::Keyboard::Key::Num2},
+        {"Arme 3", "Wp3", sf::Keyboard::Key::Num3},
+        {"Arme 4", "Wp4", sf::Keyboard::Key::Num4},
+        {"Arme 5", "Wp5", sf::Keyboard::Key::Num5},
+        {"Arme 6", "Wp6", sf::Keyboard::Key::Num6},
+        {"Arme 7", "Wp7", sf::Keyboard::Key::Num7},
+        {"Arme 8", "Wp8", sf::Keyboard::Key::Num8},
+        {"Arme 9", "Wp9", sf::Keyboard::Key::Num9},
+        {"Arme 10", "Wp10", sf::Keyboard::Key::Num0},
     };
     Set _page = Set::binds;
     sf::FloatRect pageButtonRect(const sf::RenderWindow& win) const;
