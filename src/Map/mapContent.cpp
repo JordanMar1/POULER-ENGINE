@@ -64,6 +64,12 @@ mapContent::mapContent(const std::vector<std::string> content, bool isDebug) {
                 i++;
             }
         }
+        if (content[i] == "type") {
+            if (content[i + 1] == "arena")
+                _arena = true;
+            if (content[i + 1] == "default")
+                _arena = false;
+        }
         if ((content[i] == "skybox" || content[i] == "floor") && i + 3 < n &&
             content[i + 1] == "l") {
             TexEntry e;

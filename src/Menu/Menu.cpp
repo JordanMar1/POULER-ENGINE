@@ -114,8 +114,8 @@ bool Menu::loadFont(sf::Font& font, const std::vector<std::string>& content, con
 
 void Menu::loadFonts(const std::vector<std::string>& content, bool isDebug) {
     struct Entry {
-        sf::Font* font;
-        const char* key;
+        sf::Font* font = NULL;
+        const char* key = NULL;
         bool loaded = false;
     };
     std::array<Entry, 5> entries{{{&_menuFont, "menu_font"},

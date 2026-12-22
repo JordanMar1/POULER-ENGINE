@@ -13,13 +13,28 @@ void LevelChoiceScreen::handleEvents(bool isDebug) {
                 _ctx.window.toggleFps(isDebug);
             if (key->code == sf::Keyboard::Key::F11)
                 _ctx.window.toggleFullscreen(isDebug);
-            if (key->code == sf::Keyboard::Key::Z)
+            if (key->code == sf::Keyboard::Key::Z) {
                 _arenaValue = !_arenaValue;
-            if (key->code == sf::Keyboard::Key::Up)
-                _ctx.chosenLevel =
-                    (_ctx.chosenLevel == 0) ? _ctx.map.getNbLvl() - 1 : _ctx.chosenLevel - 1;
-            if (key->code == sf::Keyboard::Key::Down)
-                _ctx.chosenLevel = (_ctx.chosenLevel + 1) % _ctx.map.getNbLvl();
+                const auto startLevel = _ctx.chosenLevel;
+                while (_ctx.map.getMap(_ctx.chosenLevel)._arena.value_or(_arenaValue) !=
+                       _arenaValue) {
+                    _ctx.chosenLevel = (_ctx.chosenLevel + 1) % _ctx.map.getNbLvl();
+                    if (_ctx.chosenLevel == startLevel) {
+                        _arenaValue = !_arenaValue;
+                        break;
+                    }
+                }
+            }
+            if (key->code == sf::Keyboard::Key::Up || key->code == sf::Keyboard::Key::Down) {
+                const auto nbLvl = _ctx.map.getNbLvl();
+                const auto step = (key->code == sf::Keyboard::Key::Up) ? nbLvl - 1 : 1;
+                for (auto i = decltype(nbLvl){0}; i < nbLvl; ++i) {
+                    _ctx.chosenLevel = (_ctx.chosenLevel + step) % nbLvl;
+                    if (_ctx.map.getMap(_ctx.chosenLevel)._arena.value_or(_arenaValue) ==
+                        _arenaValue)
+                        break;
+                }
+            }
             if (key->code == sf::Keyboard::Key::Enter)
                 _ctx.state = GameState::WeaponChoice;
             if (key->code == sf::Keyboard::Key::Escape) {
@@ -46,7 +61,7 @@ void LevelChoiceScreen::run(bool isDebug, Steam& st, bool isArena) {
         _ctx.map.displayMaps(isDebug, _ctx.chosenLevel, win(), menu.getFont(3, _arenaValue),
                              menu.getColor(3, _arenaValue), menu.getBColor(3, _arenaValue),
                              menu.getBSize(3), menu.getColor(5, _arenaValue),
-                             menu.getBColor(5, _arenaValue), menu.getBSize(5));
+                             menu.getBColor(5, _arenaValue), menu.getBSize(5), _arenaValue);
         st.update();
         win().display();
     }

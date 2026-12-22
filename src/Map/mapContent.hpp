@@ -3,6 +3,7 @@
 #include <SFML/Audio/Music.hpp>
 #include <SFML/Graphics/Image.hpp>
 #include <SFML/Graphics/Texture.hpp>
+#include <optional>
 #include <vector>
 #include <string>
 #include <memory>
@@ -32,6 +33,7 @@ class mapContent {
     std::optional<std::string> _begCutsc;
     std::optional<std::string> _endCutsc;
     std::optional<std::string> _deathCutsc;
+    std::optional<bool> _arena;
     float _stairSize = 5.0f;
     int _maxStepUp = 2;
     void playMusic();

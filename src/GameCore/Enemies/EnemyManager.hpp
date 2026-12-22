@@ -15,7 +15,9 @@ class EnemyManager {
               const LevelWorld& world);
     void setVolume(int vol);
     void spawnAt(std::size_t type, float x, float y, bool hunter = true);
-    std::size_t typeCount() const { return _types.size(); }
+    std::size_t typeCount() const {
+        return _types.size();
+    }
     std::size_t aliveCount() const;
     bool isOccupied(float x, float y) const;
     void removeDead();

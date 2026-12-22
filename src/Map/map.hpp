@@ -14,7 +14,7 @@ class Map {
     mapContent& getMap(int id);
     void displayMaps(bool isDebug, int choosedLevel, sf::RenderWindow& win, sf::Font font,
                      sf::Color color, sf::Color ol, float osize, sf::Color sColor,
-                     sf::Color sBColor, float sBColorS);
+                     sf::Color sBColor, float sBColorS, bool arena);
     int getNbLvl() const;
 
   private:

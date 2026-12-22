@@ -19,7 +19,7 @@ mapContent& Map::getMap(int id) {
 
 void Map::displayMaps(bool isDebug, int choosedLevel, sf::RenderWindow& win, const sf::Font font,
                       sf::Color color, sf::Color ol, float osize, sf::Color sColor,
-                      sf::Color sBColor, float sBColorS) {
+                      sf::Color sBColor, float sBColorS, bool arena) {
     int nbMaps = static_cast<int>(mapContents.size());
     if (nbMaps == 0)
         return;
@@ -27,28 +27,22 @@ void Map::displayMaps(bool isDebug, int choosedLevel, sf::RenderWindow& win, con
     float startX = 100.f;
     float startY = 150.f;
     float spacing = 50.f;
+    int row = 0;
     for (int i = 0; i < nbMaps; i++) {
+        if (mapContents[i]._arena.value_or(arena) != arena)
+            continue;
         sf::Text text(font);
         text.setCharacterSize(characterSize);
-        std::string levelName = mapContents[i]._name;
-        if (i == choosedLevel) {
-            text.setString("> " + levelName);
-            text.setFillColor(sColor);
-            text.setOutlineColor(sBColor);
-            text.setOutlineThickness(sBColorS);
-            text.setStyle(sf::Text::Regular);
-        } else {
-            text.setString("  " + levelName);
-            text.setFillColor(color);
-            text.setOutlineColor(ol);
-            text.setOutlineThickness(osize);
-            text.setStyle(sf::Text::Regular);
-        }
+        const bool selected = (i == choosedLevel);
+        text.setString((selected ? "> " : "  ") + mapContents[i]._name);
+        text.setFillColor(selected ? sColor : color);
+        text.setOutlineColor(selected ? sBColor : ol);
+        text.setOutlineThickness(selected ? sBColorS : osize);
         sf::FloatRect bounds = text.getLocalBounds();
-        text.setOrigin(sf::Vector2f(bounds.position.x, bounds.position.y));
-        float posY = startY + (i * spacing);
-        text.setPosition(sf::Vector2f(startX, posY));
+        text.setOrigin(bounds.position);
+        text.setPosition(sf::Vector2f(startX, startY + row * spacing));
         win.draw(text);
+        ++row;
     }
 }
 

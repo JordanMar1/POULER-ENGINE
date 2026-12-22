@@ -47,8 +47,9 @@ void WeaponChoiceScreen::drawWeapons(bool isArena) {
     for (size_t i = 0; i < _ctx.weapons.size(); i++) {
         Weapon& w = _ctx.weapons.at(i);
         w.drawSelect(win(), x, y,
-            _ctx.weapons.isSelected(static_cast<int>(i)) ? (isArena ?sf::Color::Green : sf::Color::Red)
-                                                                  : sf::Color::White,
+                     _ctx.weapons.isSelected(static_cast<int>(i))
+                         ? (isArena ? sf::Color::Green : sf::Color::Red)
+                         : sf::Color::White,
                      static_cast<int>(i) == _cursor);
         if ((i + 1) % 5 == 0) {
             y += 50 + w.getIconHeight();
@@ -88,8 +89,9 @@ void WeaponChoiceScreen::layoutPlayButton() {
 void WeaponChoiceScreen::drawPlayButton(bool isArena) {
     if (!_playText || win().getSize() != _buttonLayoutSize)
         layoutPlayButton();
-    _button.setOutlineColor(_cursor == static_cast<int>(_ctx.weapons.size()) ? (isArena ?sf::Color::Green : sf::Color::Red)
-                                                                             : sf::Color::White);
+    _button.setOutlineColor(_cursor == static_cast<int>(_ctx.weapons.size())
+                                ? (isArena ? sf::Color::Green : sf::Color::Red)
+                                : sf::Color::White);
     win().draw(_button);
     win().draw(*_playText);
 }

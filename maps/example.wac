@@ -215,24 +215,24 @@
 :type:1:
 :content:
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-W        1    W                                           A W
+W        1    W                                           c W
 W             W                                             W
 W  S          W                                             W
 W             W                   c                         W
 W             W      c                                      W
 W             W                                             W
 W             W                                             W
-W             D                       A                   A W
+W             D                       c                   c W
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-W1    W           eW            A           W               W
-W     W            W                        W               W
+W1    W           eW            c           W               W
+W     Wc        c  W                        W               W
 WWWWW WWWWW WWWWWWWW                        WWWWWWWWWW   WWWW
 W                                           W               W
 W                  WWWWWWWWWWWWWWWWWWWWWWWWWW               W
 W                  W          W             W               W
 W                             W             W               W
-W                  W                 A                      W
+W                  W                 c                      W
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
 :end:
 :heatmap:
@@ -261,6 +261,7 @@ WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
 :floor:l:0-9:assets/maps/floor.jpg:d:
 :skybox:l:10-19:assets/maps/roof.jpg:
 :floor:l:10-19:assets/maps/prosecutor.jpg:
+:type:default:
 #map:
 :name:Arene circulaire:
 :id:1:
@@ -356,6 +357,7 @@ WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW:
 :music:assets/sounds/menu.ogg:
 :skybox:l:0-9:assets/maps/skybox.jpg:d:
 :floor:l:0-9:assets/maps/floor.jpg:d:
+:type:arena:
 #player:
 :max_hp:100:
 :height:1:

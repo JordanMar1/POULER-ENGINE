@@ -36,7 +36,7 @@ void Steam::shutdown() {
 #endif
 }
 
-void Steam::setStatus([[maybe_unused]] std::string st) {
+void Steam::setStatus([[maybe_unused]] const std::string& st) {
     if (_isPb)
         return;
 #ifdef POULER_STEAM

@@ -123,8 +123,8 @@ std::optional<bool> GameplayScreen::play(bool isDebug, Steam& st, bool isArena) 
         handleEvents(isDebug);
         _player.update(dt, _world, _ctx.binds, win());
         _enemies.update(dt, _player.player(), _world);
-        if (isArena && _arena.update(dt, _enemies, _player.player().getPosX(),
-                                     _player.player().getPosY()))
+        if (isArena &&
+            _arena.update(dt, _enemies, _player.player().getPosX(), _player.player().getPosY()))
             _ctx.weapons.resetAll();
         _walls.update(dt);
         handleShooting(dt);
