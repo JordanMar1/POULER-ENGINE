@@ -19,7 +19,9 @@ class GameplayScreen : public IScreen {
     void run(bool isDebug, Steam& st, bool isArena) override {
         play(isDebug, st, isArena);
     }
-    void setHeads(const std::vector<Head>* heads) { _heads = heads; }
+    void setHeads(const std::vector<Head>* heads) {
+        _heads = heads;
+    }
 
     std::optional<bool> play(bool isDebug, Steam& st, bool isArena);
 
@@ -29,6 +31,7 @@ class GameplayScreen : public IScreen {
   private:
     void handleShooting(float dt);
     void render(mapContent& level, float dt);
+    void handleWeaponKeys(sf::Keyboard::Key code);
     ArenaDirector _arena;
     sf::Font _arenaFont;
     bool _isArena = false;
