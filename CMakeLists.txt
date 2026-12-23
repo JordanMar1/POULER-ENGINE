@@ -1,17 +1,29 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.22)
 
 project(poulerEngine LANGUAGES CXX)
 
-find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System Audio)
 find_package(Threads REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
     libavformat libavcodec libswscale libswresample libavutil)
 
-# ==============================================================================
-# 1. Dépendances (récupérées avec git)
-# ==============================================================================
+# 1. Dependencies
 include(FetchContent)
+
+find_package(SFML 3 QUIET COMPONENTS Graphics Window System Audio)
+
+
+if(NOT SFML_FOUND)
+    set(BUILD_SHARED_LIBS OFF)
+    set(SFML_BUILD_NETWORK OFF)
+    FetchContent_Declare(
+        SFML
+        GIT_REPOSITORY https://github.com/SFML/SFML.git
+        GIT_TAG        3.0.2
+        GIT_SHALLOW    TRUE
+    )
+    FetchContent_MakeAvailable(SFML)
+endif()
 
 FetchContent_Declare(
     discord_rpc_src
@@ -29,9 +41,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(discord_rpc_src rapidjson_src)
 
-# ==============================================================================
 # 2. Discord RPC
-# ==============================================================================
 set(DRPC ${discord_rpc_src_SOURCE_DIR}/src)
 
 set(DISCORD_SRC
@@ -83,9 +93,7 @@ if(WIN32)
     target_link_libraries(discord_rpc_lib PRIVATE advapi32 psapi)
 endif()
 
-# ==============================================================================
-# 3. Exécutable principal (poulerEngine)
-# ==============================================================================
+# 3. binary
 add_executable(poulerEngine
     src/main.cpp
     src/Error/ErrorHandler.cpp
@@ -141,9 +149,7 @@ target_link_libraries(poulerEngine PRIVATE
     Threads::Threads
 )
 
-# ==============================================================================
-# 4. Steamworks (activé seulement si le SDK est présent)
-# ==============================================================================
+# 4. Steamworks (if files are installed on /src/steam/sdk)
 set(STEAM_SDK ${CMAKE_CURRENT_SOURCE_DIR}/src/steam/sdk)
 
 if(EXISTS ${STEAM_SDK}/public/steam/steam_api.h)
